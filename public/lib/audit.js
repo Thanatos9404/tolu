@@ -1,0 +1,149 @@
+// Receipt arithmetic is independent of OCR and speech. Amounts are always integer
+// paise. Quantities are measured in thousandths, rounded half up once per line.
+export const billLimits = Object.freeze({ rows: 100, paise: 999_999_999, qty: 100_000, name: 80 });
+
+export class BillError extends RangeError {
+  constructor(code, field) {
+    super(code + ' (' + field + ')');
+    this.code = code;
+    this.field = field;
+  }
+}
+
+// Bengali, Devanagari, Gujarati, Gurmukhi, Kannada, Malayalam, Odia, Tamil,
+// Telugu and Arabic digits often appear in typed and copied amounts.
+const zeros = [0x966, 0x9e6, 0xae6, 0xa66, 0xce6, 0xd66, 0xb66, 0xbe6, 0xc66, 0x660, 0x6f0];
+function normalDigits(raw) {
+  return String(raw ?? '').normalize('NFKC').replace(/\p{Nd}/gu, digit => {
+    const code = digit.codePointAt(0);
+    const zero = zeros.find(n => n <= code && code <= n + 9);
+    return zero ? String(code - zero) : digit;
+  });
+}
+
+function decimal(raw, places, field, code, maximum) {
+  let value = normalDigits(raw).trim();
+  if (!value) return null;
+  if (places === 2) value = value.replace(/^(?:₹|INR|Rs\.?)\s*/i, '');
+  const [int, frac = '', ...more] = value.split('.');
+  // Accept either Indian or Western grouping but don't reinterpret 12,50 as 1250.
+  if (value.length > 32 || more.length || (!int && !frac) ||
+      (int && !/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(int)) ||
+      !/^\d*$/.test(frac) || frac.length > places) throw new BillError(code, field);
+  const result = Number(int.replaceAll(',', '') + frac.padEnd(places, '0'));
+  if (!Number.isSafeInteger(result) || result > maximum) throw new BillError(code, field);
+  return result;
+}
+
+export function parseMoney(raw, field = 'price') {
+  return decimal(raw, 2, field, 'money', billLimits.paise);
+}
+
+export function parseQuantity(raw, field = 'qty') {
+  const q = decimal(raw, 3, field, 'quantity', billLimits.qty * 1000);
+  if (q === 0) throw new BillError('quantity', field);
+  return q === null ? null : q / 1000;
+}
+
+function paise(amount, field) {
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > billLimits.paise) {
+    throw new BillError('money', field);
+  }
+  return amount;
+}
+
+function thousandths(qty, field) {
+  if (typeof qty !== 'number' || !Number.isFinite(qty) || qty <= 0 ||
+      qty > billLimits.qty || Math.round(qty * 1000) / 1000 !== qty) {
+    throw new BillError('quantity', field);
+  }
+  return Math.round(qty * 1000);
+}
+
+export function lineAmount(qty, price, field = 'items') {
+  const units = thousandths(qty, field + '.qty');
+  const cents = paise(price, field + '.price');
+  const value = Math.round(units * cents / 1000);
+  // All valid results have an exact integer product below 10^12.
+  if (value > billLimits.paise) throw new BillError('large', field + '.price');
+  return value;
+}
+
+function keyFor(name) {
+  // Only match repeated labels and obvious spacing/unit variants. Never guess
+  // that two different flavours or pack sizes are interchangeable.
+  return normalDigits(name).toLowerCase().trim().replace(/\s+/gu, ' ')
+    .replace(/(\d)\s+(?=(?:kg|ml|gm|g|l|pcs?)\b)/giu, '$1');
+}
+
+function summarize(lines, field, needsName) {
+  if (!Array.isArray(lines) || lines.length > billLimits.rows) throw new BillError('rows', field);
+  const groups = new Map();
+  let sum = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const row = lines[i], at = field + '.' + i;
+    if (!row || typeof row.name !== 'string' || row.name.length > billLimits.name ||
+        (needsName && !row.name.trim())) throw new BillError('name', at + '.name');
+    const amount = lineAmount(row.qty, row.price, at);
+    sum += amount;
+    if (sum > billLimits.paise) throw new BillError('large', at + '.price');
+    const name = row.name.trim();
+    if (!name) continue;
+    const key = keyFor(name);
+    const group = groups.get(key) ?? { name, units: 0, cost: 0, lines: [] };
+    group.units += Math.round(row.qty * 1000);
+    group.cost += amount;
+    group.lines.push(i);
+    groups.set(key, group);
+  }
+  return { sum, groups };
+}
+
+/**
+ * audit({items, total?, fees?, discount?, expected?})
+ * - items and expected are lists of {name, qty, price} in paise per unit.
+ * - total is the final printed amount. A missing total is different from zero.
+ * - fees are additional charges only. Discount is a positive amount to subtract.
+ * - expected is a pre-adjustment list. Equal totals can hide different items.
+ * - A positive mathDelta means the receipt's total exceeds the computed total.
+ * - A positive planDelta means the printed amount exceeds the basket cost.
+ */
+export function audit({ items, total = null, fees = 0, discount = 0, expected = [] } = {}) {
+  if (!Array.isArray(items) || !items.length) throw new BillError('empty', 'items');
+  if (total !== null) paise(total, 'total');
+  paise(fees, 'fees');
+  paise(discount, 'discount');
+  const plan = summarize(expected, 'expected', true);
+  const hasPlan = expected.length > 0;
+  const bill = summarize(items, 'items', hasPlan);
+  const calculated = bill.sum + fees - discount;
+  if (calculated < 0) throw new BillError('negative', 'discount');
+  if (calculated > billLimits.paise) throw new BillError('large', 'fees');
+  const differences = [], repeats = [];
+  const keys = new Set([...bill.groups.keys(), ...plan.groups.keys()]);
+  for (const key of keys) {
+    const planned = plan.groups.get(key), billed = bill.groups.get(key);
+    if (billed?.lines.length > 1) repeats.push({ name: billed.name, lines: [...billed.lines] });
+    if (!hasPlan) continue;
+    const quantity = (billed?.units ?? 0) / 1000;
+    const plannedQty = (planned?.units ?? 0) / 1000;
+    const amount = billed?.cost ?? 0, plannedAmount = planned?.cost ?? 0;
+    if (quantity === plannedQty && amount === plannedAmount) continue;
+    const kind = !planned ? 'unplanned' : !billed ? 'missing' :
+      quantity > plannedQty ? 'extra' : quantity < plannedQty ? 'fewer' : 'price';
+    differences.push({
+      name: billed?.name ?? planned.name, kind, quantity, plannedQty,
+      amount, plannedAmount, delta: amount - plannedAmount,
+      billedLines: billed?.lines ?? [], plannedLines: planned?.lines ?? []
+    });
+  }
+  return {
+    subtotal: bill.sum, fees, discount, calculated, total,
+    expected: hasPlan ? plan.sum : null,
+    mathDelta: total === null ? null : total - calculated,
+    planDelta: hasPlan && total !== null ? total - plan.sum : null,
+    itemDelta: hasPlan ? bill.sum - plan.sum : null,
+    differences, repeats
+  };
+}
+
