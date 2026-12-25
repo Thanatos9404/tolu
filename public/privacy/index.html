@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privacy and limits — Tolu</title>
+  <link rel="icon" href="/assets/logo.svg"><link rel="stylesheet" href="/bill/bill.css"><link rel="stylesheet" href="/privacy/privacy.css">
+</head><body>
+  <main>
+    <a href="/" class="brand"><img width="38" height="38" alt="" src="/assets/logo.svg">Tolu</a>
+    <h1>Your list, your call.</h1>
+    <p class="lead">Use the calculators without an account. You can type directly into the number fields without sending the contents of your basket to an AI service.</p>
+    <h2>What stays on your device</h2>
+    <p>The calculators run in your browser. This tab may remember the latest list, the receipt draft and the basket you moved between tools. Undo history lives in page memory. We remember the interface language on this device and cache the app and public examples for offline use.</p>
+    <p>Use the button below to remove Tolu’s saved drafts and language choice from this tab and reload the home page. Close other Tolu tabs on a shared device. Browsers may restore tabs after a restart. Clear site data in your browser to remove the offline files too.</p>
+    <button id="forget">Clear saved Tolu data</button><p id="result" role="status"></p>
+    <h2>What goes online</h2>
+    <ul>
+      <li><b>Photo</b> sends the cropped image when you ask Tolu to read it. Cover addresses, phone numbers, payment details and QR codes first. We re-encode the image to remove camera metadata.</li>
+      <li><b>Speak</b> sends up to 20 seconds of audio when you choose Transcribe. You can correct the words before asking for the numbers.</li>
+      <li><b>Paste text</b> sends the text for extraction when you ask Tolu to read it.</li>
+      <li><b>Listen</b> uses a recorded clip for the sample or sends a sentence built from numbers, units and your chosen language. The shopkeeper tool translates a fixed question. Neither feature needs your name.</li>
+    </ul>
+    <p>These requests go through a Cloudflare Worker to Sarvam AI. Tolu does not store your input or results on an application server. Provider processing and retention are governed by <a href="https://docs.sarvam.ai/api/platform/data-retention">Sarvam’s retention settings</a>. Do not send sensitive information. Closing a dialog cannot recall information already sent.</p>
+    <h2>What we count</h2>
+    <p>A daily, salted identifier derived from your network address helps limit requests. The quota store holds counters and temporary request IDs. The identifier changes each day. We do not use advertising trackers. Hosting providers may retain network and operational records.</p>
+    <p>The online demo has per-user and shared limits. If it gets busy or the demo credits run out, you can still do the maths directly. The separate Cowork tool accepts only pack calculations and does not call the paid speech or language APIs.</p>
+    <h2>Before you pay</h2>
+    <p>Compare equivalent products. Check the size, sale conditions, discounts and receipt lines yourself. Language models can miss a digit. A difference from your plan is a reason to check what you bought. Only you can confirm that a charge is incorrect.</p>
+    <nav><a href="/packs/">Compare packs</a><a href="/bill/">Check a bill</a></nav>
+  </main>
+  <script type="module" src="/privacy/clear.js"></script>
+</body></html>

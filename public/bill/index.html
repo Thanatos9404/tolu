@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bill Check — Tolu</title>
+  <meta name="description" content="Check your grocery bill against your planned basket. Add up the lines, spot changed prices and hear the difference in your language.">
+  <meta name="theme-color" content="#fffbef">
+  <link rel="canonical" href="https://tolu.ringback-cloud.workers.dev/bill/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/lib/assist.css">
+  <link rel="stylesheet" href="/bill/bill.css">
+  <script type="module" src="/bill/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/>
+    </symbol>
+    <symbol id="slip" viewBox="0 0 24 24">
+      <path d="M4 21V3Q4 1 6 2l3 1.6L12 2l3 1.6L18 2q2-1 2 1v18q0 2-2 1l-3-1.6-3 1.6-3-1.6L6 22q-2 1-2-1Z"/><path d="M8.5 8H16m-7.5 4H16m-7.5 4H12"/>
+    </symbol>
+    <symbol id="basket" viewBox="0 0 24 24">
+      <path d="M6 9 10 3m8 6-4-6M3 9h18q1.5 0 1.5 1.6T21 12H3q-1.5 0-1.5-1.5T3 9Zm.6 3L5 19q.3 1.6 2 1.6h10q1.7 0 2-1.6l1.4-7M9 15v2.5m6-2.5v2.5"/>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="undo-icon" viewBox="0 0 24 24"><path d="m8 3-5 5 5 5M3 8h11a6 6 0 0 1 0 12H9"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M10 3q1 9 9 10-8 1-9 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></symbol>
+  </svg>
+  <a class="skip" href="#workspace" data-msg="skip">Skip to bill</a>
+  <header class="bar frame">
+    <a class="brand" href="/"><img src="/assets/logo.svg" width="38" height="38" alt="">Tolu</a>
+    <nav class="tools">
+      <a href="/packs/" data-msg="packs">Pack Picker</a>
+      <a href="/bill/" aria-current="page" data-msg="bill">Bill Check</a>
+    </nav>
+    <label class="language">
+      <svg aria-hidden="true"><use href="#globe"/></svg>
+      <select id="language" aria-label="Language"></select>
+      <svg aria-hidden="true"><use href="#down"/></svg>
+    </label>
+  </header>
+
+  <main class="frame" id="workspace">
+    <div class="intro">
+      <div>
+        <h1><span data-msg="title">Check your bill.</span><svg viewBox="0 0 180 15" preserveAspectRatio="none" aria-hidden="true"><path d="M5 9Q64 -3 170 6Q180 7 177 11Q176 14 170 13Q85 6 7 14Q0 13 5 9"/></svg></h1>
+        <p data-msg="tagline">Add up the receipt and see what changed from your list.</p>
+      </div>
+      <div class="actions">
+        <button class="link" type="button" id="undo" hidden><svg aria-hidden="true"><use href="#undo-icon"/></svg><span data-msg="undo">Undo</span></button>
+        <button class="link" type="button" id="clear" data-msg="clear" hidden>Start over</button>
+        <button class="subtle" type="button" id="example"><svg aria-hidden="true"><use href="#star"/></svg><span data-msg="try">Try a sample bill</span></button>
+      </div>
+    </div>
+
+    <noscript>Turn on JavaScript to use Bill Check. Manual calculations run on your device.</noscript>
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <div class="workspace">
+      <section class="receipt" aria-labelledby="receipt-heading">
+        <div class="section-title">
+          <svg aria-hidden="true"><use href="#slip"/></svg>
+          <h2 data-msg="receipt" id="receipt-heading">Your receipt</h2>
+          <span id="badge" class="badge" hidden></span>
+        </div>
+        <div id="assist"></div>
+        <p class="review" id="review" data-msg="review" hidden>Check each number against your receipt. Fix anything that looks off.</p>
+        <button class="link from-plan" id="copy-plan" type="button" hidden><svg aria-hidden="true"><use href="#basket"/></svg><span data-msg="copy">Use my planned items</span></button>
+
+        <form id="receipt-form" autocomplete="off" novalidate>
+          <datalist id="suggestions"></datalist>
+          <div class="line labels" aria-hidden="true">
+            <span data-msg="item">Item</span><span data-msg="qty">Qty</span><span data-msg="each">₹ each</span><span data-msg="amount">Amount</span>
+          </div>
+          <div id="items" class="rows"></div>
+          <div class="row-buttons">
+            <button type="button" class="link add" id="add"><svg aria-hidden="true"><use href="#plus"/></svg><span data-msg="add">Add item</span></button>
+            <button type="button" class="link" id="extras-toggle" aria-expanded="false" aria-controls="extras"><span data-msg="extras">Discount &amp; fees</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+          </div>
+          <div id="extras" hidden>
+            <label><span data-msg="discount">Discount (₹)</span><input id="discount" inputmode="decimal" placeholder="0" maxlength="16" data-path="discount"></label>
+            <label><span data-msg="fees">Extra charges (₹)</span><input id="fees" inputmode="decimal" placeholder="0" maxlength="16" data-path="fees"></label>
+            <small data-msg="extrasHint">Only include charges or discounts outside the item prices.</small>
+          </div>
+          <div class="tally">
+            <div class="subtotal"><span data-msg="calculated">Calculated total</span><strong id="estimate">—</strong></div>
+            <label class="printed" for="total"><span data-msg="printed">Printed total</span><span class="money-field"><span aria-hidden="true">₹</span><input id="total" inputmode="decimal" placeholder="0.00" maxlength="16" data-path="total"></span></label>
+          </div>
+          <p class="form-error" id="error" role="alert" hidden></p>
+          <button class="primary" id="check" type="submit"><span data-msg="check">Check bill</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </form>
+      </section>
+
+      <aside class="report" aria-label="Bill Check">
+        <section class="answer" id="answer" tabindex="-1" aria-labelledby="verdict">
+          <div class="welcome" id="welcome">
+            <img src="/assets/tolu.webp" width="146" height="146" alt="">
+            <h2 id="welcome-title" data-msg="welcome">Let’s check the maths.</h2>
+            <p id="welcome-text" data-msg="welcomeText">Scan, speak or type the items and total from your bill.</p>
+          </div>
+          <div class="answer-body" id="details" hidden>
+            <img class="friend" src="/assets/detective.webp" width="104" height="104" alt="">
+            <div class="answer-top">
+              <span data-msg="result">Bill check</span>
+              <span class="badge" id="outcome-badge" hidden></span>
+            </div>
+            <h2 id="verdict"><strong id="figure"></strong><span id="meaning"></span></h2>
+            <dl id="breakdown"></dl>
+            <div class="finding" id="finding"></div>
+            <div id="changes"></div>
+            <div id="linked"></div>
+            <p id="name-hint" class="small" hidden data-msg="hint">Match names and pack sizes to compare the same items.</p>
+            <div class="voice-row">
+              <button type="button" class="audio" id="speak" data-msg="speak">Hear the check</button>
+              <button type="button" class="link" id="edit"><span data-msg="editBill">Edit bill</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+            <div id="ask-shopkeeper"></div>
+          </div>
+        </section>
+        <section class="plan" aria-labelledby="plan-heading">
+          <div class="section-title">
+            <svg aria-hidden="true"><use href="#basket"/></svg>
+            <h2 id="plan-heading" data-msg="plan">Planned basket</h2>
+            <strong id="plan-total"></strong>
+          </div>
+          <div id="plan-summary"></div>
+          <button type="button" class="link" id="plan-toggle" aria-expanded="false" aria-controls="plan-edit"><span id="plan-action">Add a list</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+          <div id="plan-edit" hidden>
+            <p class="small" data-msg="hint">Match names and pack sizes to compare the same items.</p>
+            <div class="line labels" aria-hidden="true">
+              <span data-msg="item">Item</span><span data-msg="qty">Qty</span><span data-msg="each">₹ each</span>
+            </div>
+            <div id="expected" class="rows"></div>
+            <div class="row-buttons">
+              <button type="button" class="link add" id="plan-add"><svg aria-hidden="true"><use href="#plus"/></svg><span data-msg="add">Add item</span></button>
+              <button type="button" class="link" id="plan-clear" data-msg="removeList">Remove list</button>
+            </div>
+            <p class="form-error" id="plan-error" role="alert" hidden></p>
+            <button type="button" class="subtle" data-msg="done" id="plan-done">Done</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <footer>
+      <svg aria-hidden="true"><use href="#lock"/></svg>
+      <span data-msg="private">Manual entries stay in this tab. Start over to clear them.</span>
+      <a href="/privacy/" data-msg="privacy">Privacy</a>
+    </footer>
+  </main>
+
+  <template id="row">
+    <div class="line shopping-line">
+      <input class="name" type="text" maxlength="80" autocomplete="off" dir="auto">
+      <input class="qty" inputmode="decimal" maxlength="12" autocomplete="off">
+      <input class="price" inputmode="decimal" maxlength="16" placeholder="0.00" autocomplete="off">
+      <output class="amount">—</output>
+      <button type="button" class="remove"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+  </template>
+</body>
+</html>
+

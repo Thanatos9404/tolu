@@ -1,0 +1,51 @@
+.tolu-actions,.tolu-dialog,.tolu-help,.tolu-read-status{font-family:Manrope,system-ui,sans-serif;line-height:1.42;letter-spacing:normal;text-align:left}
+.tolu-actions{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.tolu-actions button,.tolu-dialog button,.tolu-help button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;min-height:44px;border:1px solid #cbdad0;border-radius:14px;color:#075837;background:white;font-family:inherit;font-weight:800;font-size:14px;line-height:1.3;padding:10px 14px;transition:background .15s,transform .15s;white-space:normal}
+.tolu-actions button{flex:1 1 auto}
+.tolu-actions button:hover,.tolu-help button:hover,.tolu-dialog button:hover{background:#e9f6e9;transform:translateY(-1px)}
+.tolu-actions svg,.tolu-help svg,.tolu-dialog svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tolu-dialog[open]{display:block}
+.tolu-dialog{position:fixed;inset:0;width:min(535px,calc(100vw - 24px));max-width:none;max-height:92dvh;background:#fffef8;color:#122e22;border:1px solid #d5dfce;border-radius:26px;box-shadow:0 20px 75px #08261930;overflow:auto;margin:auto;padding:24px;overscroll-behavior:contain;font-size:15px}
+.tolu-dialog *,.tolu-actions *,.tolu-help *{box-sizing:border-box}
+.tolu-dialog::backdrop{background:#092e24a8;backdrop-filter:blur(5px)}
+.tolu-dialog [hidden],.tolu-actions [hidden],.tolu-help [hidden]{display:none!important}
+.tolu-dialog .tolu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.tolu-dialog .tolu-head h2{font-size:clamp(21px,4vw,26px);line-height:1.2;letter-spacing:-.6px;font-weight:800;margin:0}
+.tolu-dialog .tolu-close{border-radius:50%;width:40px;min-height:40px;flex:none;padding:5px}
+.tolu-dialog button.tolu-primary{background:#09744b;border-color:#09744b;color:white;padding:13px 17px}
+.tolu-dialog button.tolu-recording{background:#ae331c;color:white}
+.tolu-dialog button:disabled,.tolu-help button:disabled{opacity:.6;cursor:wait;transform:none}
+.tolu-dialog button.tolu-primary:hover{background:#095737}
+.tolu-dialog .tolu-pane{display:grid;gap:13px}
+.tolu-dialog .tolu-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tolu-dialog .tolu-row>*{flex:1 0 auto;max-width:100%}
+.tolu-dialog p,.tolu-help p{margin:0;font-size:14px;line-height:1.5;font-weight:600;color:#395247}
+.tolu-dialog label,.tolu-help label{display:grid;gap:6px;font-size:13px;font-weight:800;text-align:left;color:inherit}
+.tolu-dialog textarea,.tolu-dialog select,.tolu-help select{width:100%;display:block;min-height:46px;border:1px solid #b9cec1;border-radius:12px;font:600 16px/1.5 Manrope,system-ui,sans-serif;background:white;color:#103c27;padding:10px;appearance:auto}
+.tolu-dialog textarea{resize:vertical;min-height:132px}
+.tolu-dialog .tolu-message,.tolu-dialog .tolu-disclosure{font-size:13px;margin:14px 0 0;line-height:1.55}
+.tolu-dialog .tolu-disclosure{border-top:1px solid #e3e5de;padding-top:12px}
+.tolu-dialog .tolu-disclosure a{color:#075d39;text-decoration:underline}
+.tolu-dialog .tolu-message:empty,.tolu-read-status:empty{display:none}
+.tolu-dialog .tolu-message,.tolu-read-status{background:#eff5ea;color:#164830;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700}
+.tolu-read-status{margin-top:10px}
+.tolu-dialog .tolu-message.bad,.tolu-read-status.bad{background:#ffe8db;color:#89240f}
+.tolu-dialog .tolu-sample{font-size:13px;padding:8px;background:none;border:0;text-decoration:underline;text-underline-offset:3px;min-height:34px}
+.tolu-dialog input[type=file]{display:none}
+.tolu-dialog audio{width:100%;height:44px}
+.tolu-dialog canvas{margin:auto;display:block;max-height:35dvh;max-width:100%;border-radius:8px}
+.tolu-dialog input[type=range]{width:100%;accent-color:#09744b}
+.tolu-dialog .tolu-crop{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tolu-dialog .tolu-crop label{min-width:0}
+.tolu-dialog .tolu-preview{display:grid;gap:6px;max-height:215px;overflow:auto}
+.tolu-dialog .tolu-preview button,.tolu-dialog .tolu-preview p{justify-content:space-between;text-align:left;font-size:14px;color:#122e22;background:#f6f5e9;border:1px solid transparent;padding:10px;border-radius:10px;overflow-wrap:anywhere}
+.tolu-dialog .tolu-preview button[aria-pressed=true]{border-color:#075837;background:#e8f5e5}
+.tolu-dialog .tolu-preview button span:last-child{white-space:nowrap}
+.tolu-help{padding-top:14px;border-top:1px solid #92b29d66;max-width:100%;color:inherit}
+.tolu-help summary{cursor:pointer;font-size:14px;font-weight:800;line-height:1.5}
+.tolu-help .tolu-question{background:#fffef5;border:1px solid #dfe9df;padding:14px;border-radius:15px;margin-top:10px;display:flex;flex-direction:column;gap:10px;color:#102d22;overflow-wrap:anywhere}
+.tolu-help .tolu-question p[lang]{color:#103c27;font-size:19px;line-height:1.5;font-weight:750}
+.tolu-help button{width:100%}
+@media(max-width:560px){.tolu-dialog{padding:18px;border-radius:22px}.tolu-actions{gap:5px}.tolu-actions button{font-size:13px;padding:9px 8px;gap:4px}.tolu-actions svg{width:17px;height:17px}}
+@media(prefers-reduced-motion:reduce){.tolu-dialog *,.tolu-help *,.tolu-actions *{transition:none!important;transform:none!important}}
+

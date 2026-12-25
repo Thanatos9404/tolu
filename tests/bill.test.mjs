@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { audit, parseMoney, parseQuantity, lineAmount, billLimits, BillError } from '../public/lib/audit.js';
+import { audit, parseMoney, parseQuantity, lineAmount, billLimits, BillError, matchChoices } from '../public/lib/audit.js';
+import { dictionaries } from '../public/bill/words.js';
+import { languages } from '../public/lib/language.js';
+
+test('all 11 app languages include every Bill Check label and error message', () => {
+  for (const code of Object.keys(languages)) {
+    for (const key of Object.keys(dictionaries.en)) {
+      assert.ok(dictionaries[code]?.[key]?.trim(), code + ' missing ' + key);
+    }
+  }
+});
 
 const pack = (name, qty, price) => ({ name, qty, price });
 const expected = [pack('Atta 5 kg', 1, 27800), pack('Atta 2 kg', 1, 11900)];
@@ -58,6 +68,34 @@ test('combine repeated labels without concealing repeated rows', () => {
   assert.equal(r.mathDelta, null);
 });
 
+test('different scripts require confirmation and preserve receipt labels', () => {
+  const plans = [pack('आटा 5 kg', 1, 27800), pack('आटा 2 kg', 1, 11900)];
+  const before = audit({ items, expected: plans, total: 51600 });
+  assert.deepEqual(before.differences.map(d => d.kind), ['unplanned', 'unplanned', 'missing', 'missing']);
+  assert.deepEqual(before.links, []);
+  const choices = items.map(item => matchChoices(item, plans));
+  assert.equal(choices[0].suggested, plans[0].name);
+  assert.equal(choices[1].suggested, plans[1].name);
+  const confirmed = items.map((row, i) => ({ ...row, match: choices[i].suggested }));
+  const after = audit({ items: confirmed, expected: plans, total: 51600 });
+  assert.equal(after.mathDelta, before.mathDelta);
+  assert.equal(after.planDelta, before.planDelta);
+  assert.equal(after.differences.length, 1);
+  assert.equal(after.differences[0].kind, 'extra');
+  assert.equal(after.differences[0].delta, 11900);
+  assert.deepEqual(after.links[1], { index: 1, printed: 'Atta 2 kg', planned: 'आटा 2 kg' });
+  assert.equal(confirmed[1].name, 'Atta 2 kg');
+  assert.deepEqual(audit({ items: confirmed, expected }).links, []);
+});
+
+test('conflicting sizes and ambiguous prices get no one-tap suggestion', () => {
+  const list = [pack('Flour 2 kg', 1, 11900), pack('Bajra 2 kg', 1, 11900)];
+  assert.equal(matchChoices(pack('आटा 5 kg', 1, 11900), [list[0]]).suggested, null);
+  assert.equal(matchChoices(pack('आटा 2 kg', 1, 11900), list).suggested, null);
+  assert.equal(matchChoices(pack('आटा', 1, 11900), list).suggested, null);
+  assert.equal(matchChoices(pack('आटा २ किलो', 1, 12100), expected).suggested, 'Atta 2 kg');
+});
+
 test('no assumed plan, missing total, zero price, full discount and no label are distinct', () => {
   const sample = [pack('', 1, 900), pack('', 2, 0)];
   const r = audit({ items: sample, discount: 900, total: 0 });
@@ -86,6 +124,7 @@ test('parse typed prices and quantities without floating-point coercion', () => 
     ['₹1,23,456.78', 12345678], ['12,34,567', 123456700], ['1,234,567.89', 123456789],
     ['  ₹ ०१.५० ', 150], ['४६', 4600], ['৭.৫', 750], ['੩', 300], ['૮', 800], ['୭', 700],
     ['௬', 600], ['೬', 600], ['൬', 600], ['౬', 600], ['.25', 25], ['Rs. 1.2', 120],
+    ['₹꯳꯹꯷', 39700], ['₹᱓᱙᱗', 39700], ['₹۱٬۲۳۴٫۵۶', 123456],
     ['0', 0], ['99,99,999.99', billLimits.paise], ['1.', 100], [null, null], ['', null]
   ]) assert.equal(parseMoney(text), expected, text);
   assert.equal(parseQuantity('0.125'), 0.125);

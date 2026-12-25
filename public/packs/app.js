@@ -1,0 +1,285 @@
+import { solve } from '../lib/optimizer.js';
+import { parseMoney, parseQuantity } from '../lib/audit.js';
+import { mountLanguages, getLang } from '../lib/language.js';
+import { mountAssist, bindSpeech, mountQuestion } from '../lib/assist.js';
+import { words } from './words.js';
+
+const $=id=>document.getElementById(id);
+const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
+const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const factors={kg:1000,g:1,L:1000,ml:1,pcs:1};
+const base=u=>u==='kg'?'g':u==='L'?'ml':u;
+const family=u=>Object.keys(factors).filter(k=>base(k)===base(u));
+const blankRow=unit=>({unit,size:'',price:'',limit:''});
+const fromRs=n=>n==null?'':String(n/100);
+const convert=(value,unit)=>value==null?'':String(value/factors[unit]);
+const spec=(n,u)=>n>=1000&&u!=='pcs'?(u==='ml'?'L':'kg'):u;
+const samples={
+  atta:['Atta','7','kg','400',[['2','kg','119'],['5','kg','278'],['10','kg','501.50']]],
+  milk:['Milk','1.2','L','80',[['200','ml','14'],['500','ml','31'],['1','L','65']]],
+  soap:['Soap','5','pcs','150',[['1','pcs','34'],['3','pcs','93'],['5','pcs','149']]]
+};
+function preset(key){
+  const [name,need,unit,budget,offers]=samples[key];
+  return {name,need,unit,budget,offers:offers.map(([size,unit,price])=>({size,unit,price,limit:''})),source:key,limited:false};
+}
+function empty(){
+  return {name:'',need:'',unit:'kg',budget:'',offers:[blankRow('kg'),blankRow('kg')],source:'manual',limited:false};
+}
+const storage='tolu.packs.v1';
+function load(){
+  const query=new URL(location.href).searchParams;
+  if(Object.hasOwn(samples,query.get('demo')))return preset(query.get('demo'));
+  if(query.has('new'))return empty();
+  try{
+    const v=JSON.parse(sessionStorage.getItem(storage));
+    if(v&&typeof v.name==='string'&&Object.hasOwn(factors,v.unit)&&Array.isArray(v.offers)&&v.offers.length&&v.offers.length<=6&&
+      v.offers.every(o=>o&&family(v.unit).includes(o.unit)&&['size','price','limit'].every(k=>typeof o[k]==='string')))return v;
+  }catch{}
+  return preset('atta');
+}
+let state=load(),t=words(getLang()),selection=null,undo=[],timer,lastBefore,focusBefore;
+const isSample=()=>Object.hasOwn(samples,state.source);
+const itemLabel=()=>isSample()?t[state.source==='atta'?'flour':state.source]:state.name;
+function save(){
+  try{sessionStorage.setItem(storage,JSON.stringify(state));}catch{}
+  const url=new URL(location.href);
+  if(url.searchParams.has('demo')||url.searchParams.has('new')){
+    url.searchParams.delete('demo');url.searchParams.delete('new');history.replaceState(null,'',url);
+  }
+}
+function remember(old=state){
+  if(!old)return;
+  const s=JSON.stringify(old);
+  if(undo.at(-1)!==s)undo.push(s);
+  if(undo.length>25)undo.shift();
+  $('undo').hidden=false;
+}
+function capture(){if(!focusBefore)focusBefore=JSON.stringify(state);}
+function checkpoint(){
+  if(focusBefore&&focusBefore!==JSON.stringify(state))remember(JSON.parse(focusBefore));
+  focusBefore=null;
+}
+function fmt(amount,u,local=true) {
+  const unit=spec(amount,u);return (amount/factors[unit])+' '+(local?t[unit]:unit);
+}
+function options(select,value,all=false){
+  select.replaceChildren(...(all?Object.keys(factors):family(value)).map(key=>new Option(t[key],key)));
+  select.value=value;
+}
+function field(row,key,i){
+  const input=el('input',key==='limit'?'stock':'');input.value=row[key];input.type='text';
+  input.maxLength=key==='price'?15:12;input.autocomplete='off';
+  input.placeholder=key==='price'?'0.00':key==='limit'?'∞':'0';
+  input.inputMode=key==='limit'?'numeric':'decimal';
+  input.setAttribute('aria-label',t[key==='limit'?'stock':key]+' '+(i+1));
+  input.dataset.key=key;
+  input.oninput=()=>{row[key]=input.value;changed();};
+  return input;
+}
+function renderOffers(){
+  $('offers').replaceChildren(...state.offers.map((o,i)=>{
+    const row=el('div','p-row'),number=el('span','num',i+1);
+    const twin=el('span','twin'),units=el('select');
+    options(units,o.unit);
+    units.setAttribute('aria-label',t.unit+' '+(i+1));
+    units.onchange=()=>{remember();o.unit=units.value;changed();};
+    const remove=el('button','discard','×');
+    remove.type='button';remove.setAttribute('aria-label',t.remove+' '+(i+1));remove.disabled=state.offers.length===1;
+    remove.onclick=()=>{remember();state.offers.splice(i,1);state.source='manual';draw();
+      $('offers').children[Math.min(i,state.offers.length-1)].querySelector('input').focus();};
+    twin.append(field(o,'size',i),units);
+    row.append(number,twin,field(o,'price',i),field(o,'limit',i),remove);
+    return row;
+  }));
+  $('addpack').hidden=state.offers.length>=6;
+  $('packs').classList.toggle('limited',state.limited);$('stock-hint').hidden=!state.limited;
+}
+function labels(){
+  t=words(getLang());
+  for(const n of document.querySelectorAll('[data-i]'))n.textContent=t[n.dataset.i];
+  $('language').setAttribute('aria-label',t.language);$('item').placeholder=t.placeholder;
+  $('targetUnit').setAttribute('aria-label',t.unit);$('budget').placeholder=t.optional;
+  $('share').textContent=navigator.share?t.share:t.copy;
+  $('mark').textContent=isSample()?t.sample:state.source==='assist'?t.draft:t.edited;
+  $('mark').hidden=!isSample()&&state.source!=='assist';
+  $('samples').hidden=!isSample()&&!state.fromSample;
+  $('example').hidden=isSample()||!!state.fromSample;
+  $('sample-info').hidden=!isSample();
+  for(const b of $('samples').children)b.setAttribute('aria-pressed',String(b.dataset.s===state.source));
+  $('caution').hidden=state.source!=='assist';
+  $('undo').hidden=!undo.length;
+}
+function draw(){
+  clearTimeout(timer);labels();
+  $('item').value=itemLabel();$('need').value=state.need;$('budget').value=state.budget;
+  $('limits').checked=state.limited;options($('targetUnit'),state.unit,true);
+  renderOffers();update(false);
+}
+function changed(){
+  if(isSample()){state.name=$('item').value;state.source='manual';state.fromSample=true;labels();}
+  $('hand-msg').textContent='';selection=null;
+  stopSpeech();save();clearTimeout(timer);
+  timer=setTimeout(()=>update(false),95);
+}
+function quantity(val,u){
+  const n=parseQuantity(val);
+  if(n==null||!Number.isInteger(Math.round(n*factors[u]*1000)/1000))throw Error('alert');
+  const amount=Math.round(n*factors[u]);
+  if(amount<=0||amount>100000)throw Error('range');
+  return amount;
+}
+function parsed(){
+  const need=quantity(state.need,state.unit);const budget=parseMoney(state.budget);
+  if(budget>100000000)throw Error('range');
+  const offers=[];
+  for (const o of state.offers){
+    if(!o.size.trim()&&!o.price.trim()&&!(state.limited&&o.limit.trim()))continue;
+    const size=quantity(o.size,o.unit),price=parseMoney(o.price);
+    if(!price)throw Error('alert');
+    if(price>100000000)throw Error('range');
+    let limit=null;
+    if(state.limited&&o.limit.trim()){
+      const stock=parseMoney(o.limit);
+      if(stock==null||stock%100!==0||stock>100000000)throw Error('alert');
+      limit=stock/100;
+    }
+    offers.push({size,price,limit});
+  }
+  if(!offers.length)throw Error('noPrice');
+  return {need,budget,offers,unit:base(state.unit)};
+}
+function explanation(input,result){
+  const {offers,unit}=input,{best,singles,runnerUp}=result;
+  const math=$('math');math.replaceChildren();
+  const per=unit==='pcs'?1:1000;
+  const unitPrice=o=>o.price*per/o.size;
+  const ranked=offers.map((o,i)=>({i,o})).filter(v=>v.o.limit!==0).sort((a,b)=>unitPrice(a.o)-unitPrice(b.o));
+  const line=(left,right)=>{
+    const div=el('div','explain-line');div.append(el('span','',left),el('b','',right));math.append(div);
+  };
+  for(const {o} of ranked)line(fmt(o.size,unit)+' · '+money(o.price),money(Math.round(unitPrice(o)))+' / '+fmt(per,unit).replace(/^1 /,''));
+  const cheapest=ranked[0],single=cheapest&&singles[cheapest.i];
+  if(single&&best&&single.cost>best.cost){
+    math.append(el('p','',t.cheapestRate+' · '+fmt(cheapest.o.size,unit)+'. '+t.only+' · '+fmt(single.quantity,unit)+' · '+money(single.cost)+' ('+money(single.cost-best.cost)+' '+t.excess+').'));
+  }
+  if(runnerUp&&best){
+    const mix=runnerUp.counts.map((c,i)=>c?c+' × '+fmt(offers[i].size,unit):'').filter(Boolean).join(' + ');
+    line(t.alternative+' · '+mix,money(runnerUp.cost));
+  }
+  $('why').hidden=!ranked.length;
+}
+function display(input,result){
+  const {need,budget,offers,unit}=input,{best,withinBudget,affordable}=result;
+  // If there's no budget and stock falls short, all remaining packs together
+  // are the largest possible partial basket. Show the actual shortfall.
+  let stockOnly=null;
+  if(!best&&budget==null&&offers.every(o=>o.limit!=null)&&offers.some(o=>o.limit>0)){
+    stockOnly={counts:offers.map(o=>o.limit),quantity:offers.reduce((n,o)=>n+o.size*o.limit,0),
+      cost:offers.reduce((n,o)=>n+o.price*o.limit,0)};
+  }
+  const fallback=!withinBudget&&affordable?.quantity>0;
+  const plan=fallback?affordable:best||stockOnly;
+  const panel=$('plan-panel');
+  $('empty-plan').hidden=true;panel.hidden=false;panel.classList.toggle('warn',!withinBudget);
+  $('plan-title').textContent=withinBudget?t.choose:fallback?t.less:best?t.cheapest:t.noStock;
+  const pay=$('pay');pay.textContent=plan?money(plan.cost):'—';pay.classList.toggle('long',pay.textContent.length>8);
+  $('left').textContent=!plan?t.sold:budget==null?fmt(plan.quantity,unit):money(Math.abs(budget-plan.cost))+' '+(plan.cost>budget?t.over:t.left);
+  $('take').replaceChildren();$('summary').replaceChildren();$('take').hidden=!plan;$('summary').hidden=!plan;
+  $('under').hidden=withinBudget||!best&&!fallback;
+  $('under').textContent=withinBudget?'':[
+    fallback?t.lessHint:best?t.cannot:t.noStock,
+    best?t.atLeast+' '+fmt(need,unit)+' · '+money(best.cost)+' ('+money(result.shortfall)+' '+t.over+').':''
+  ].filter(Boolean).join(' ');
+  const sendable=!!(plan&&(withinBudget||fallback||stockOnly));
+  $('send').hidden=$('share').hidden=!sendable;$('speak').hidden=!plan||plan.cost>999999999;
+  $('hand-msg').textContent='';
+  $('ask-shopkeeper').hidden=!plan;
+  if(!plan){$('why').hidden=true;return;}
+  const rows=plan.counts.map((count,i)=>({count,...offers[i]})).filter(o=>o.count).sort((a,b)=>b.size-a.size);
+  for(const o of rows){
+    const line=el('div','plan-line-item'),label=el('span');
+    label.append(el('b','',o.count+' ×'),document.createTextNode(fmt(o.size,unit)+(itemLabel().trim()?' '+itemLabel().trim():'')));
+    line.append(label,el('strong','',money(o.count*o.price)));$('take').append(line);
+  }
+  const diff=plan.quantity-need;
+  $('summary').append(el('span','',t.total+' · '+fmt(plan.quantity,unit)),
+    el('span','',!diff?t.exact:fmt(Math.abs(diff),unit)+' '+(diff>0?t.extra:t.short)));
+  selection={kind:'packs',unit,rows:rows.map(({count,size})=>({count,size})),budget,total:plan.cost};
+  lastBefore={cost:plan.cost,items:rows.map(o=>({name:(state.name.trim()||t.pack)+' '+fmt(o.size,unit,false),qty:o.count,price:o.price}))};
+  explanation(input,result);mountQuestion($('ask-shopkeeper'),'price');
+}
+function update(explicit){
+  clearTimeout(timer);selection=null;lastBefore=null;
+  $('error').hidden=true;
+  try {
+    const input=parsed();const result=solve(input);display(input,result);
+    if(explicit){
+      $('plan-panel').focus({preventScroll:true});
+      if(matchMedia('(max-width:820px)').matches)$('plan-panel').scrollIntoView({block:'start'});
+    }
+  }catch(e){
+    $('empty-plan').hidden=false;$('plan-panel').hidden=$('why').hidden=true;
+    if(explicit){$('error').hidden=false;$('error').textContent=['range','noPrice'].includes(e.message)?t[e.message]:t.alert;$('error').scrollIntoView({block:'nearest'});}
+  }
+}
+function replace(next,kind='sample'){
+  checkpoint();remember();stopSpeech();state=next;save();draw();
+  if(kind==='new')$('item').focus();
+  if(kind==='assist'){$('caution').scrollIntoView({block:'nearest'});if(!state.need)$('need').focus();}
+}
+function importDraft(d){
+  const unit=d.unit||'g',next=empty();next.source='assist';next.name=d.name||'';
+  next.unit=spec(d.need??(unit==='pcs'?1:1000),unit);
+  next.need=convert(d.need,next.unit);next.budget=fromRs(d.budget);
+  next.offers=d.offers.map(o=>{
+    const u=spec(o.size||0,unit);
+    return {unit:u,size:convert(o.size,u),price:fromRs(o.price),limit:''};
+  });
+  replace(next,'assist');
+}
+$('picker').addEventListener('focusin',e=>{if(e.target.matches('input[type=text],input:not([type])'))capture();});
+$('picker').addEventListener('focusout',checkpoint);
+for(const [id,key] of [['item','name'],['need','need'],['budget','budget']]){
+  $(id).oninput=()=>{state[key]=$(id).value;changed();};
+}
+$('targetUnit').onchange=()=>{
+  remember();const prior=state.unit;state.unit=$('targetUnit').value;
+  if(base(prior)!==base(state.unit)){
+    for(const o of state.offers){o.unit=state.unit;o.size='';}
+    renderOffers();
+  }
+  changed();
+};
+$('limits').onchange=()=>{remember();state.limited=$('limits').checked;renderOffers();changed();};
+$('addpack').onclick=()=>{
+  if(state.offers.length>=6)return;
+  remember();state.offers.push(blankRow(state.unit));renderOffers();changed();
+  $('offers').lastElementChild.querySelector('input').focus();
+};
+$('clear').onclick=()=>replace(empty(),'new');
+$('example').onclick=()=>replace(preset('atta'));
+for(const b of $('samples').children)b.onclick=()=>replace(preset(b.dataset.s));
+$('undo').onclick=()=>{if(undo.length){stopSpeech();state=JSON.parse(undo.pop());save();draw();}};
+$('picker').onsubmit=e=>{e.preventDefault();stopSpeech();save();update(true);};
+$('send').onclick=()=>{
+  if(!lastBefore||!selection)return;
+  if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
+  try{sessionStorage.setItem('tolu.cart.v1',JSON.stringify(lastBefore.items));}
+  catch{$('hand-msg').textContent=t.noStorage;return;}
+  location.assign('/bill/?cart=1&lang='+getLang());
+};
+$('share').onclick=async()=>{
+  if(!lastBefore||!selection)return;
+  const text=['Tolu · '+money(lastBefore.cost),...lastBefore.items.map(o=>o.qty+' × '+o.name+' @ '+money(o.price))].join('\n');
+  try{
+    if(navigator.share)await navigator.share({title:'Tolu',text});
+    else {await navigator.clipboard.writeText(text);$('hand-msg').textContent=t.copied;}
+  }catch(e){if(e.name!=='AbortError')$('hand-msg').textContent=text;}
+};
+mountLanguages($('language'),()=>{stopSpeech();draw();});
+mountAssist($('assist'),{kind:'packs',onResult:importDraft});
+const stopSpeech=bindSpeech($('speak'),()=>selection);
+window.addEventListener('pageshow',e=>{if(e.persisted){$('language').value=getLang();draw();}});
+draw();
+

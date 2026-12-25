@@ -1,0 +1,28 @@
+const CACHE='tolu-2026.12.26-v3';
+const CORE=[
+  '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
+  '/landing.css','/landing.js','/packs/packs.css','/packs/app.js','/packs/words.js',
+  '/bill/bill.css','/bill/app.js','/bill/words.js','/privacy/privacy.css','/privacy/clear.js',
+  '/lib/language.js','/lib/media.js','/lib/assist.js','/lib/assist.css','/lib/optimizer.js','/lib/audit.js',
+  ...['font.woff2','title.woff2','logo.svg','landing-market.svg','landing-atta.svg','tolu.webp',
+    'detective.webp','icon-192.png','icon-512.png','voice/atta.json','cashier.json','bill.jpg','shelf.jpg'].map(x=>'/assets/'+x)
+];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const c=await caches.open(CACHE);
+  await c.addAll(CORE);
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for (const k of await caches.keys())if(k.startsWith('tolu-')&&k!==CACHE)await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const r=event.request,url=new URL(r.url);
+  if(r.method!=='GET'||url.origin!==self.location.origin||!CORE.includes(url.pathname))return;
+  // Never cache API requests, user data, query strings, or private media.
+  event.respondWith((async()=>{
+    const c=await caches.open(CACHE);
+    const cached=await c.match(url.pathname);
+    return cached||fetch(r);
+  })());
+});

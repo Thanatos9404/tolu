@@ -12,7 +12,7 @@ export class BillError extends RangeError {
 
 // Bengali, Devanagari, Gujarati, Gurmukhi, Kannada, Malayalam, Odia, Tamil,
 // Telugu and Arabic digits often appear in typed and copied amounts.
-const zeros = [0x966, 0x9e6, 0xae6, 0xa66, 0xce6, 0xd66, 0xb66, 0xbe6, 0xc66, 0x660, 0x6f0];
+const zeros = [0x966, 0x9e6, 0xae6, 0xa66, 0xce6, 0xd66, 0xb66, 0xbe6, 0xc66, 0x660, 0x6f0, 0xabf0, 0x1c50];
 function normalDigits(raw) {
   return String(raw ?? '').normalize('NFKC').replace(/\p{Nd}/gu, digit => {
     const code = digit.codePointAt(0);
@@ -22,7 +22,7 @@ function normalDigits(raw) {
 }
 
 function decimal(raw, places, field, code, maximum) {
-  let value = normalDigits(raw).trim();
+  let value = normalDigits(raw).trim().replaceAll('٫', '.').replaceAll('٬', ',');
   if (!value) return null;
   if (places === 2) value = value.replace(/^(?:₹|INR|Rs\.?)\s*/i, '');
   const [int, frac = '', ...more] = value.split('.');
@@ -76,6 +76,24 @@ function keyFor(name) {
     .replace(/(\d)\s+(?=(?:kg|ml|gm|g|l|pcs?)\b)/giu, '$1');
 }
 
+/** Show one possible match when there is a clear pack size or price cue.
+ * Even a unique suggestion is only a question. The shopper must opt in.
+ * A match points to the planned label and never overwrites the printed one.
+ */
+export function matchChoices(item, expected) {
+  const choices = [...new Set(expected.map(row => row.name.trim()).filter(Boolean))];
+  const signature = name => keyFor(name).match(/\d+(?:\.\d+)?/g)?.join('/') ?? '';
+  const digits = signature(item.name);
+  const compatible = expected.filter(row => {
+    const planned = signature(row.name);
+    return !digits || !planned || digits === planned;
+  });
+  const sameSize = compatible.filter(row => digits && digits === signature(row.name));
+  const samePrice = (sameSize.length ? sameSize : compatible).filter(row => row.price === item.price);
+  const names = new Set((samePrice.length ? samePrice : sameSize).map(row => row.name.trim()));
+  return { choices, suggested: names.size === 1 ? [...names][0] : null };
+}
+
 function summarize(lines, field, needsName) {
   if (!Array.isArray(lines) || lines.length > billLimits.rows) throw new BillError('rows', field);
   const groups = new Map();
@@ -105,6 +123,8 @@ function summarize(lines, field, needsName) {
  * - total is the final printed amount. A missing total is different from zero.
  * - fees are additional charges only. Discount is a positive amount to subtract.
  * - expected is a pre-adjustment list. Equal totals can hide different items.
+ * - For different scripts, set item.match to an existing planned name only
+ *   after confirmation. An outdated match cannot hide a missing item.
  * - A positive mathDelta means the receipt's total exceeds the computed total.
  * - A positive planDelta means the printed amount exceeds the basket cost.
  */
@@ -115,7 +135,16 @@ export function audit({ items, total = null, fees = 0, discount = 0, expected = 
   paise(discount, 'discount');
   const plan = summarize(expected, 'expected', true);
   const hasPlan = expected.length > 0;
-  const bill = summarize(items, 'items', hasPlan);
+  const links = [];
+  const resolved = items.map((row, index) => {
+    if (!row || typeof row.name !== 'string' || !row.name.trim() || row.name.length > billLimits.name ||
+        typeof row.match !== 'string' || row.match.length > billLimits.name ||
+        !row.match.trim() || !plan.groups.has(keyFor(row.match))) return row;
+    const name = plan.groups.get(keyFor(row.match)).name;
+    links.push({ index, printed: row.name, planned: name });
+    return { ...row, name };
+  });
+  const bill = summarize(resolved, 'items', hasPlan);
   const calculated = bill.sum + fees - discount;
   if (calculated < 0) throw new BillError('negative', 'discount');
   if (calculated > billLimits.paise) throw new BillError('large', 'fees');
@@ -143,7 +172,7 @@ export function audit({ items, total = null, fees = 0, discount = 0, expected = 
     mathDelta: total === null ? null : total - calculated,
     planDelta: hasPlan && total !== null ? total - plan.sum : null,
     itemDelta: hasPlan ? bill.sum - plan.sum : null,
-    differences, repeats
+    differences, repeats, links
   };
 }
 

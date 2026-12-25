@@ -1,0 +1,32 @@
+{
+  "name": "Tolu · Grocery pack and bill checker",
+  "short_name": "Tolu",
+  "id": "/",
+  "start_url": "/packs/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffbef",
+  "theme_color": "#09744b",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Compare packs",
+      "url": "/packs/"
+    },
+    {
+      "name": "Check a bill",
+      "url": "/bill/"
+    }
+  ]
+}

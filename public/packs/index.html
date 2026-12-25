@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pack Picker — Tolu</title>
+  <meta name="description" content="Compare grocery pack prices and find the cheapest mix to buy for your quantity and budget. Enter prices, speak or snap the shelf.">
+  <meta name="theme-color" content="#fffbee">
+  <link rel="canonical" href="https://tolu.ringback-cloud.workers.dev/packs/">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/lib/assist.css">
+  <link rel="stylesheet" href="/bill/bill.css">
+  <link rel="stylesheet" href="/packs/packs.css">
+  <script type="module" src="/packs/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2 12h20"/></symbol>
+    <symbol id="basket" viewBox="0 0 24 24"><path d="M6 9 10 3m8 6-4-6M3 9h18q1.5 0 1.5 1.6T21 12H3q-1.5 0-1.5-1.5T3 9Zm.6 3L5 19q.3 1.6 2 1.6h10q1.7 0 2-1.6L21 12M9 15v2m6-2v2"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M10 3q1 9 9 10-8 1-9 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 8h4l6-5v18l-6-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="slip" viewBox="0 0 24 24"><path d="M4 21V3L8 5l4-2 4 2 4-2v18l-4-2-4 2-4-2zM8 10h8M8 14h5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <a class="skip" href="#workspace" data-i="skip">Skip to packs</a>
+  <header class="bar frame">
+    <a class="brand" href="/"><img alt="" src="/assets/logo.svg" width="38" height="38">Tolu</a>
+    <nav class="tools">
+      <a href="/packs/" aria-current="page" data-i="name">Pack Picker</a>
+      <a href="/bill/" data-i="bill">Bill Check</a>
+    </nav>
+    <label class="language">
+      <svg aria-hidden="true"><use href="#globe"/></svg>
+      <select id="language" aria-label="Language"></select>
+      <svg aria-hidden="true"><use href="#down"/></svg>
+    </label>
+  </header>
+  <main class="frame" id="workspace">
+    <div class="intro">
+      <div><h1><span data-i="title">Pick your packs.</span><svg viewBox="0 0 180 15" preserveAspectRatio="none" aria-hidden="true"><path d="M5 9Q64 -3 170 6Q180 7 177 11Q176 14 170 13Q85 6 7 14Q0 13 5 9"/></svg></h1>
+        <p data-i="tagline">Find the cheapest way to buy as much as you need.</p></div>
+      <div class="actions">
+        <button type="button" id="undo" class="link" data-i="undo" hidden>Undo</button>
+        <button type="button" id="clear" class="link" data-i="reset">Start over</button>
+        <button type="button" id="example" class="subtle"><svg aria-hidden="true"><use href="#star"/></svg><span data-i="try">Try an example</span></button>
+      </div>
+    </div>
+    <noscript>Turn on JavaScript to use Pack Picker. Manual calculations run on your device.</noscript>
+    <div class="workspace">
+      <form class="pack-sheet" novalidate id="picker">
+        <div class="section-title"><svg aria-hidden="true"><use href="#basket"/></svg><h2 data-i="shelf">Shelf prices</h2><span class="badge" id="mark"></span></div>
+        <div id="assist"></div>
+        <div class="sample-row" id="samples">
+          <button type="button" data-s="atta" data-i="flour">Atta</button>
+          <button type="button" data-s="milk" data-i="milk">Milk</button>
+          <button type="button" data-s="soap" data-i="soap">Soap</button>
+        </div>
+        <p id="caution" hidden class="notice" data-i="review"></p>
+        <div class="goal">
+          <label class="item-label"><span data-i="item">Grocery</span><input id="item" maxlength="45" autocomplete="off" dir="auto" placeholder="e.g. Atta"></label>
+          <label><span data-i="target">I need at least</span><span class="twin"><input id="need" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="7" required><select id="targetUnit" aria-label="Unit"></select></span></label>
+          <label><span data-i="budget">Budget (₹)</span><input id="budget" inputmode="decimal" maxlength="15" autocomplete="off" placeholder="Optional"></label>
+        </div>
+        <div id="packs">
+          <div class="p-row p-labels" aria-hidden="true"><span></span><span data-i="size">Pack size</span><span data-i="price">Price (₹)</span><span class="stock" data-i="stock">In stock</span><span></span></div>
+          <div id="offers"></div>
+        </div>
+        <div class="pack-buttons">
+          <button type="button" class="link" id="addpack"><svg aria-hidden="true"><use href="#plus"/></svg><span data-i="add">Add a pack</span></button>
+          <label><input type="checkbox" id="limits"><span data-i="limit">Stock limits</span></label>
+        </div>
+        <p id="stock-hint" class="small" hidden data-i="blank"></p>
+        <p role="alert" class="form-error" id="error" hidden></p>
+        <button class="go-find" type="submit"><span data-i="compare">Compare packs</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+      <div class="result-column">
+        <div id="empty-plan" hidden><img width="138" height="138" src="/assets/tolu.webp" alt=""><h2 data-i="empty"></h2><p data-i="help"></p></div>
+        <section id="plan-panel" tabindex="-1" aria-labelledby="plan-title" hidden>
+          <div id="result-main" aria-live="polite" aria-atomic="true">
+            <div class="plan-tag"><svg aria-hidden="true"><use href="#check"/></svg><span id="plan-title"></span></div>
+            <div class="plan-pay"><div><strong id="pay"></strong><span id="left"></span></div><img src="/assets/tolu.webp" width="104" height="104" alt=""></div>
+            <div id="take"></div>
+            <div id="summary"></div>
+          </div>
+          <div class="plan-bottom">
+            <p id="under" hidden></p>
+            <div class="plan-buttons">
+              <button class="listen" id="speak" type="button"><svg aria-hidden="true"><use href="#speaker"/></svg><span data-i="speak">Hear my list</span></button>
+              <button class="share" id="share" type="button" data-i="copy">Copy list</button>
+            </div>
+            <button class="to-bill" id="send" type="button"><svg aria-hidden="true"><use href="#slip"/></svg><span data-i="check"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <p role="status" id="hand-msg"></p>
+            <div id="ask-shopkeeper"></div>
+          </div>
+        </section>
+        <p class="small" id="sample-info" data-i="note"></p>
+        <details class="explain" id="why" hidden>
+          <summary data-i="why">Why this mix?</summary>
+          <div id="math"></div>
+        </details>
+      </div>
+    </div>
+    <div class="p-footer"><span data-i="private"></span> <a href="/privacy/" data-i="privacy">Privacy</a></div>
+  </main>
+</body>
+</html>
