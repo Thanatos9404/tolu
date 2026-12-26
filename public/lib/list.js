@@ -3,6 +3,7 @@
 import { audit, billLimits, BillError, lineAmount } from './audit.js';
 
 export const listKey = 'tolu.list.v1';
+export const pendingKey = 'tolu.pick.v1';
 export const emptyList = () => ({ items: [], budget: null, sample: false });
 
 function rowsOf(items, fromPick = false) {
@@ -21,6 +22,8 @@ function rowsOf(items, fromPick = false) {
     // Preset labels can change scripts. A shopper renaming one creates a normal custom row.
     if (typeof item.presetKey === 'string' && /^(atta|milk|soap|cartons|flour)\/(g|ml|pcs)\/[1-9]\d{0,5}$/.test(item.presetKey)) {
       row.presetKey = item.presetKey;
+    } else if (item.fromPicker === true && /\s\d+(?:\.\d{1,3})? (?:kg|g|ml|L|pcs)$/.test(row.name)) {
+      row.fromPicker = true;
     }
     return row;
   });
@@ -73,6 +76,68 @@ export function savePick(storage, items) {
     }
     return true;
   } catch { return false; }
+}
+
+// An entire revised comparison is different from another tap on the same
+// comparison. Only group rows previously sent by Pack Picker. A manually
+// entered name such as "rice 5 kg" must not cause a silent replacement.
+const family = row => {
+  if (row.presetKey) {
+    const [name, unit] = row.presetKey.split('/');
+    const item = name === 'flour' ? 'atta' : name === 'cartons' ? 'milk' : name;
+    return 'example/' + item + '/' + unit;
+  }
+  if (!row.fromPicker) return null;
+  const parts = /^(.+)\s\d+(?:\.\d{1,3})? (kg|g|ml|L|pcs)$/.exec(row.name);
+  if (!parts) return null;
+  const unit = ({ kg:'g', L:'ml' })[parts[2]] || parts[2];
+  return 'custom/' + parts[1].normalize('NFC').toLowerCase() + '/' + unit;
+};
+function mixKey(rows) {
+  return rows.map(row=>JSON.stringify([
+    row.presetKey ? row.presetKey.split('/').slice(1) : row.name, row.qty, row.price
+  ])).sort().join('\n');
+}
+function possible(list,items) {
+  try { return checkedList({ ...list, items }); } catch { return null; }
+}
+export function revision(current, offered) {
+  const list = checkedList(current), incoming = rowsOf(offered,true);
+  if (!incoming.length) throw new BillError('rows','items');
+  const key = family(incoming[0]);
+  if (!key || incoming.some(row=>family(row)!==key)) return null;
+  const previous = list.items.filter(row=>family(row)===key);
+  if (!previous.length) return null;
+  if (mixKey(previous) === mixKey(incoming)) return { same:true };
+  const unrelated = list.items.filter(row=>family(row)!==key);
+  const at = list.items.findIndex(row=>family(row)===key);
+  const locked = previous.some(row=>row.checked);
+  const replacement = [...unrelated];
+  replacement.splice(at,0,...incoming);
+  return {
+    same:false, previous, incoming, locked,
+    replace:locked ? null : possible(list,replacement),
+    both:possible(list,[...list.items,...incoming])
+  };
+}
+export function preparePick(storage, items) {
+  try {
+    const pick=rowsOf(items,true);
+    const review=revision(readList(storage),pick);
+    storage.removeItem(pendingKey);
+    if (review?.same) return 'same';
+    if (!review) return savePick(storage,pick) ? 'added' : 'failed';
+    // Leave the saved list unchanged until the shopper chooses on My list.
+    storage.setItem(pendingKey,JSON.stringify(pick));
+    return 'review';
+  } catch { return 'failed'; }
+}
+export function takePending(storage, current) {
+  const raw=storage.getItem(pendingKey);
+  if (raw===null) return null;
+  storage.removeItem(pendingKey);
+  const change=revision(current,JSON.parse(raw));
+  return change?.same ? null : change;
 }
 
 export function totals(list) {

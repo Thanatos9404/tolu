@@ -41,6 +41,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:browser` | Chrome suites covering keyboard, focus after input errors, offline storage, failed assistance, narrow and wide viewports, stress cases and 240 layout states. Live calls are blocked. |
 | `npm run test:practice` | English and Hindi, four shelf scenarios, six widths including 320 pixels, keyboard controls and offline handoff without overwriting an earlier draft. |
 | `npm run test:counter` | 265 layouts of the shopkeeper card across 11 languages, 6 widths, keyboard navigation, offline use, partial purchases and absence of household budget or unrecognized free text. |
+| `npm run test:readout` | 10 browser checks of partial quantities, changed budgets and bills, interrupted playback, service limits and offline captions in 11 languages. The numeric formatter runs locally. Network speech and audio playback are simulated. |
 | `npm run test:dialogs` | 22 assistance flows, 154 layout states and 44 simulated responses. These check the interface, not provider accuracy. |
 | `npm run test:demo` | Playback and chapters from 320 to 1,360 CSS pixels, English captions, offline transcript and a route back to the calculator. |
 | `python -m unittest discover -s integrations/studio` | Five offline dubbing tests covering configuration, request handling and resumption. |

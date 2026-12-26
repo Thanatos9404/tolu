@@ -11,6 +11,10 @@
 .pack-sheet .twin select{appearance:auto;border:0;border-left:1px solid #dde2d9;background:transparent;font-size:14px;font-weight:700;max-width:50%;min-width:53px;padding:4px 2px 4px 7px;margin-right:5px}
 .pack-sheet .twin:focus-within,.pack-sheet input:not([type=checkbox]):focus{background:#f2faf2;box-shadow:0 0 0 3px #14845124;border-color:#178853;outline:0}
 .pack-sheet .twin input:focus{box-shadow:none!important}
+@media(forced-colors:active){
+  .pack-sheet input:not([type=checkbox]):focus-visible,.pack-sheet .twin:focus-within{outline:3px solid Highlight!important;outline-offset:2px}
+  .pack-sheet .twin input:focus-visible{outline:1px dotted CanvasText!important;outline-offset:-3px}
+}
 .sample-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0 -4px}
 .sample-row button{font-size:13px;font-weight:750;border-radius:99px;border:1px solid #dbe1d6;background:#fffdf3;padding:6px 17px;color:#3f5647;min-height:36px}
 .sample-row button[aria-pressed=true],.sample-row button:hover{background:#e1f5df;border-color:#a4d6aa;color:#105c39}

@@ -26,6 +26,8 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 
 **Noisy counter?** Choose **Show shopkeeper** in [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?round=tight&lang=hi). Switch the card to the language the shopkeeper reads. The large print shows just the selected packs, quantity, prices, total and a short question. It marks a partial purchase. Your budget, balance and any custom text stay off the card. Closing it returns to the full comparison. Keep your phone in your hand.
 
+**Changed your mind?** Add the [₹397 plan](https://tolu.ringback-cloud.workers.dev/packs/?round=atta) to your list. Go back to Pack Picker, lower the budget to ₹390 and add the revised plan. The list shows **Replace · ₹357** and **Keep both · ₹754** before you decide. Undo brings back the previous list. A ticked pack stays put until you untick it.
+
 **Try a change of plan.** [Pick the packs yourself](https://tolu.ringback-cloud.workers.dev/practice/) in Hindi or English. Tap the large bag and see how the lowest rate per kilo can cost more than you have. Try ₹390, then see what changes when the last small carton of milk sells out. These four practice situations work offline once cached.
 
 These are fictional shelf and till examples. [Dated retail examples](docs/field-examples.md) show when small packs win, when bulk wins, and what changes if a store runs out. See [what we tested](docs/verification.md) for live service evidence, offline checks and limits.
@@ -55,7 +57,7 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). With Google Chrome installed, run
 | Photograph the shelf | A separate [Token Factory vision call](src/sarvam.js) reads the pack labels. Tolu asks for the required amount if it is missing. |
 | Inspect a receipt | [Document AI Extract](src/sarvam.js) reads quantities, unit prices, fees and discounts. Source coordinates link results to the photo. |
 | Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js) translate fixed questions. One quantity question is [available offline](public/assets/cashier.json) in all 22 scheduled Indian languages plus English. |
-| Hear the result | [Bulbul](src/speech.js) reads a limited sentence made from the calculated numbers. The example clips are pre-generated. |
+| Hear the result | [Bulbul](src/speech.js) reads a [short summary](public/lib/readout.js) of quantities, shortages, costs and bill differences. The exact 7 kg demonstration uses pre-generated audio. Offline, a text caption remains available to screen readers. |
 | Learn how it works in Hindi | [Content Studio dubbing](integrations/studio/) turns the synthetic English narration into a Hindi soundtrack. The landing page lets you switch audio at the same point in the film. This is a production step, so a viewer never triggers a dubbing job. |
 | Change your budget mid-conversation | A private [Voice Agents simulation](integrations/voice/) called Pack Picker twice in Hindi. The same 7 kg request had a different answer at ₹390. |
 | Recheck a shelf when stock runs out | [Tolu Pantry Planner in Cowork](docs/cowork.md) used the calculator on each turn of a private Hindi test. Losing one carton changed the affordable quantity from 1 L to 500 ml. |
@@ -65,6 +67,8 @@ The core interfaces and answer audio cover **Hindi, Bengali, Gujarati, Kannada, 
 **What went wrong in Telugu?** In a [23-language text check](tests/language-bench/), one 2 kg bag came back as 1 kg. After standardizing units, all 23 specific examples produced the right quantities, offers and ₹397 plan. We kept both sets of results. The review screen lets you compare against the original note, and a size inconsistent with a fully specified list of weights needs to be filled in by hand.
 
 The [read-only MCP tool](src/mcp.js) runs the same [pack calculation](public/lib/optimizer.js) as the browser. Both private agents use it. Their linked transcripts show synthetic tests. No phone number, assistant account or API key is required to [try the same decisions](https://tolu.ringback-cloud.workers.dev/practice/) yourself.
+
+The [launch film](https://youtu.be/7ed3ixH_aPA) uses Sarvam’s latest TTS model for its original narration. We used stock voices. The film audio is already rendered and separate from the app’s readout requests.
 
 ## How the numbers hold up
 

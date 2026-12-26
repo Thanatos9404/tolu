@@ -136,10 +136,38 @@ export const listLabels = {
   }
 };
 
+// Keep numbers out of translation. The two totals come directly from the checked list.
+const change = {
+  en:['Change these packs?', 'Already on your list', 'New choice', 'Replace', 'Keep both', 'Some of these packs are ticked. Untick them before replacing.'],
+  hi:['ये पैक बदलें?', 'सूची में पहले से', 'नया चुनाव', 'बदलें', 'दोनों रखें', 'कुछ पैक पर टिक लगा है। बदलने से पहले टिक हटाएँ।'],
+  bn:['এই প্যাকগুলো বদলাবেন?', 'তালিকায় আছে', 'নতুন পছন্দ', 'বদলান', 'দুটোই রাখুন', 'কিছু প্যাকে টিক দেওয়া আছে। বদলানোর আগে টিক তুলে দিন।'],
+  gu:['આ પૅક બદલવા છે?', 'યાદીમાં પહેલેથી છે', 'નવી પસંદગી', 'બદલો', 'બંને રાખો', 'કેટલાક પૅક પર ટિક છે. બદલતાં પહેલાં ટિક દૂર કરો.'],
+  kn:['ಈ ಪ್ಯಾಕ್‌ಗಳನ್ನು ಬದಲಿಸಬೇಕೇ?', 'ಪಟ್ಟಿಯಲ್ಲಿ ಈಗಾಗಲೇ ಇವೆ', 'ಹೊಸ ಆಯ್ಕೆ', 'ಬದಲಿಸಿ', 'ಎರಡನ್ನೂ ಇಡಿ', 'ಕೆಲವು ಪ್ಯಾಕ್‌ಗಳಿಗೆ ಗುರುತು ಇದೆ. ಬದಲಿಸುವ ಮೊದಲು ಗುರುತು ತೆಗೆದುಹಾಕಿ.'],
+  ml:['ഈ പാക്കുകൾ മാറ്റണോ?', 'പട്ടികയിലുള്ളത്', 'പുതിയ തിരഞ്ഞെടുപ്പ്', 'മാറ്റുക', 'രണ്ടും വയ്ക്കുക', 'ചില പാക്കുകൾ ടിക്ക് ചെയ്തിട്ടുണ്ട്. മാറ്റുന്നതിനു മുമ്പ് ടിക്ക് നീക്കുക.'],
+  mr:['हे पॅक बदलावेत का?', 'यादीत आधीच आहेत', 'नवीन निवड', 'बदला', 'दोन्ही ठेवा', 'काही पॅकवर खूण आहे. बदलण्याआधी खूण काढा.'],
+  od:['ଏହି ପ୍ୟାକେଟ୍‌ଗୁଡ଼ିକ ବଦଳାଇବେ?', 'ତାଲିକାରେ ଅଛି', 'ନୂଆ ପସନ୍ଦ', 'ବଦଳାନ୍ତୁ', 'ଦୁଇଟି ରଖନ୍ତୁ', 'କିଛି ପ୍ୟାକେଟ୍‌ରେ ଟିକ୍ ଅଛି। ବଦଳାଇବା ପୂର୍ବରୁ ଟିକ୍ ହଟାନ୍ତୁ।'],
+  pa:['ਇਹ ਪੈਕ ਬਦਲੀਏ?', 'ਸੂਚੀ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਹਨ', 'ਨਵੀਂ ਚੋਣ', 'ਬਦਲੋ', 'ਦੋਵੇਂ ਰੱਖੋ', 'ਕੁਝ ਪੈਕਾਂ ਉੱਤੇ ਨਿਸ਼ਾਨ ਲੱਗਾ ਹੈ। ਬਦਲਣ ਤੋਂ ਪਹਿਲਾਂ ਨਿਸ਼ਾਨ ਹਟਾਓ।'],
+  ta:['இந்தப் பொட்டலங்களை மாற்றவா?', 'பட்டியலில் உள்ளவை', 'புதிய தேர்வு', 'மாற்று', 'இரண்டையும் வை', 'சில பொட்டலங்களில் குறி உள்ளது. மாற்றுவதற்கு முன் குறியை நீக்கவும்.'],
+  te:['ఈ ప్యాక్‌లు మార్చాలా?', 'ఇప్పటికే జాబితాలో ఉన్నాయి', 'కొత్త ఎంపిక', 'మార్చండి', 'రెండూ ఉంచండి', 'కొన్ని ప్యాక్‌లపై టిక్ ఉంది. మార్చే ముందు టిక్ తీసేయండి.']
+};
+
+// Only translate a preset identity created by Tolu. Never translate or
+// rewrite a name the shopper typed, including a renamed sample.
+export function localItem(row, code) {
+  if (!row.presetKey) return row;
+  const t = packWords(code), [kind,unit,size] = row.presetKey.split('/');
+  const name = ['atta','flour'].includes(kind) ? t.flour : kind==='soap' ? t.soap : t.milk;
+  const whole = unit!=='pcs' && Number(size)>=1000;
+  const measure = whole ? (unit==='g'?'kg':'L') : unit;
+  const label = Number(size)/(whole?1000:1) + ' ' + t[measure];
+  return {...row, name:kind==='soap'&&size==='1' ? name : name+' '+label};
+}
+
 export function listWords(code) {
   const locale = Object.hasOwn(listLabels, code) ? code : 'en';
   const bill = billWords(locale), pack = packWords(locale);
   const { optional, left, over, share, copy, copied, compare, note, flour, milk, soap, kg, ml } = pack;
-  return { ...bill, ...listLabels[locale], packs: pack.name, example: pack.try, optional, left, over, share,
+  const [revise,previous,latest,replace,both,locked]=change[locale];
+  return { ...bill, ...listLabels[locale], revise,previous,latest,replace,both,locked, packs: pack.name, example: pack.try, optional, left, over, share,
     copy, copied, compare, note, flour, milk, soap, kg, ml, transferError: pack.noStorage };
 }

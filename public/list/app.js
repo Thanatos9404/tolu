@@ -1,7 +1,7 @@
 import { billLimits, lineAmount, parseMoney, parseQuantity } from '../lib/audit.js';
 import { getLang, mountLanguages } from '../lib/language.js';
-import { checkedList, emptyList, forBill, listText, money, oneLess, readList, totals, writeList } from '../lib/list.js';
-import { listWords } from './words.js';
+import { checkedList, emptyList, forBill, listText, money, oneLess, readList, takePending, totals, writeList } from '../lib/list.js';
+import { listWords, localItem } from './words.js';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
@@ -99,6 +99,8 @@ function grocery(row, index) {
 }
 
 function render() {
+  const lang = getLang();
+  list = { ...list, items: list.items.map(row=>localItem(row,lang)) };
   $('groceries').replaceChildren(...list.items.map(grocery));
   if (document.activeElement !== $('budget') && $('budget-error').hidden) {
     $('budget').value = list.budget === null ? '' : String(list.budget / 100);
@@ -290,6 +292,7 @@ $('item-form').addEventListener('submit', event => {
     const previous = items[index];
     items[index] = { name, qty, price, checked: !!previous?.checked };
     if (previous?.name === name && previous.presetKey) items[index].presetKey = previous.presetKey;
+    if (previous?.name === name && previous.fromPicker) items[index].fromPicker = true;
     applyRows(items, index);
   } catch (e) {
     if (e.code === 'quantity') showEditError('qty', t.errQty);
@@ -325,6 +328,44 @@ $('share').addEventListener('click', async () => {
   }
 });
 
+function reviewChoice(proposal) {
+  const dialog = $('revision');
+  const rows = (target, items) => {
+    $(target).replaceChildren(...items.map(row=>{
+      const p = make('p'), saved = localItem(row,getLang());
+      p.append(make('bdi','',(row.checked?'✓ ':'')+row.qty+' × '+saved.name),
+        make('strong','',money(lineAmount(row.qty,row.price))));
+      return p;
+    }));
+  };
+  rows('prior-rows',proposal.previous);
+  rows('incoming-rows',proposal.incoming);
+  const offer = (id,choice) => {
+    const button = $(id);
+    button.hidden = !choice;
+    button.onclick = null;
+    if (!choice) return;
+    button.querySelector('strong').textContent = money(totals(choice).total);
+    button.onclick = () => {
+      commit(choice);
+      dialog.close();
+      $('undo').focus({preventScroll:true});
+    };
+  };
+  offer('replace-pick',proposal.replace);
+  offer('keep-both',proposal.both);
+  $('revision-note').textContent = proposal.locked ? t.locked :
+    !proposal.replace || !proposal.both ? t.errRows : '';
+  $('decline-pick').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => {
+    if (document.activeElement === document.body) $('groceries').querySelector('input')?.focus();
+    $('prior-rows').replaceChildren();
+    $('incoming-rows').replaceChildren();
+    $('replace-pick').onclick = $('keep-both').onclick = null;
+  }, { once:true });
+  dialog.showModal();
+}
+
 load();
 mountLanguages($('language'), () => { localize(); render(); });
 localize();
@@ -336,6 +377,17 @@ if (start.searchParams.has('demo')) {
 }
 render();
 document.querySelector('.workspace').inert = false;
+if (start.searchParams.get('review') === '1') {
+  start.searchParams.delete('review');
+  history.replaceState(history.state, '', start);
+  try {
+    const proposal = takePending(sessionStorage,list);
+    if (proposal && !problem) reviewChoice(proposal);
+  } catch { $('action-msg').textContent=t.transferError; }
+}
+window.addEventListener('pagehide', () => {
+  if ($('revision').open) $('revision').close();
+});
 window.addEventListener('pageshow', event => {
   if (!event.persisted || document.body.hidden) return;
   // Another visit to Pack Picker might have changed this tab's list.

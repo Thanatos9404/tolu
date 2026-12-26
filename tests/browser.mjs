@@ -219,6 +219,61 @@ await test('repeat-basket',async p=>{
   assert.equal(await txt(p,'#grand'),'₹397');
   assert.ok(await p.locator('#groceries input').first().isChecked());
 });
+await test('change-plan',async p=>{
+  const choose=async()=>{
+    await go(p,'/packs/?round=tight');
+    await p.click('#keep');
+    await p.waitForSelector('#revision[open]');
+    assert.equal(await p.evaluate(()=>sessionStorage.getItem('tolu.pick.v1')),null);
+    assert.ok(!p.url().includes('review'));
+  };
+  await go(p,'/packs/?round=atta');
+  await p.click('#keep');await p.waitForSelector('#groceries .product-info');
+  assert.equal(await txt(p,'#grand'),'₹397');
+  await choose();
+  assert.equal(await txt(p,'#replace-pick strong'),'₹357');
+  assert.equal(await txt(p,'#keep-both strong'),'₹754');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'revision-title');
+  await snapshot(p,'change-plan-320');
+  await p.keyboard.press('Escape');
+  assert.equal(await txt(p,'#grand'),'₹397');
+  await choose();
+  await p.locator('#replace-pick').press('Enter');
+  assert.equal(await txt(p,'#grand'),'₹357');
+  assert.equal(await p.locator('#groceries li').count(),1);
+  await p.click('#undo');
+  assert.equal(await txt(p,'#grand'),'₹397');
+  await choose();await p.click('#keep-both');
+  assert.equal(await txt(p,'#grand'),'₹754');
+  await p.click('#undo');await p.locator('#groceries input').first().check();
+  await choose();
+  assert.equal(await p.isVisible('#replace-pick'),false);
+  assert.match(await txt(p,'#revision-note'),/tick/);
+  await p.click('#decline-pick');
+  assert.equal(await txt(p,'#grand'),'₹397');
+  assert.ok(await p.locator('#groceries input').first().isChecked());
+  await p.selectOption('#language','hi');
+  assert.match(await txt(p,'#groceries'),/आटा/);
+  await p.locator('#groceries input').first().uncheck();
+  await choose();await snapshot(p,'change-plan-hi');
+  await p.click('#replace-pick');await p.click('#checkout');
+  await p.waitForFunction(()=>document.querySelector('#plan-total')?.textContent.includes('357'));
+  assert.equal(await txt(p,'#plan-total'),'₹357');
+},{width:320,height:630});
+await test('proposal-scripts',async p=>{
+  await go(p,'/list/?demo=trip');
+  for(const code of languages){
+    await go(p,'/packs/?round=tight&lang='+code);
+    await p.click('#keep');
+    await p.waitForSelector('#revision[open]');
+    assert.equal(await txt(p,'#replace-pick strong'),'₹453');
+    assert.equal(await txt(p,'#keep-both strong'),'₹850');
+    const wide=await p.locator('#revision').evaluate(d=>[d,...d.querySelectorAll('*')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.tagName));
+    assert.deepEqual(wide,[],code+' '+wide.join(','));
+    await p.click('#decline-pick');
+    assert.equal(await txt(p,'#grand'),'₹493');
+  }
+},{width:320,height:568});
 await test('measure-warning',async p=>{
   const original='7 kg atta. 2 kg ₹119, 5 kg ₹278, 10 kg ₹501.50';
   await p.route(base+'/api/read',async route=>{

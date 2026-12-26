@@ -128,6 +128,22 @@
     <a href="/privacy/" data-i="privacy">Privacy</a>
   </footer>
 
+  <dialog id="revision" aria-labelledby="revision-title" aria-describedby="revision-note">
+    <h2 id="revision-title" data-i="revise" tabindex="-1" autofocus>Change these packs?</h2>
+    <div class="pick-block">
+      <h3 data-i="previous">Already on your list</h3>
+      <div id="prior-rows"></div>
+    </div>
+    <div class="pick-block incoming">
+      <h3 data-i="latest">New choice</h3>
+      <div id="incoming-rows"></div>
+    </div>
+    <p id="revision-note" role="status"></p>
+    <p class="projected" data-i="total">Full list total</p>
+    <button id="replace-pick" class="subtle green" type="button"><span data-i="replace">Replace</span><strong></strong></button>
+    <button id="keep-both" class="subtle" type="button"><span data-i="both">Keep both</span><strong></strong></button>
+    <button id="decline-pick" class="link" type="button" data-i="cancel">Cancel</button>
+  </dialog>
   <dialog id="editor" aria-labelledby="edit-title">
     <form id="item-form" novalidate>
       <h2 id="edit-title">Add item</h2>

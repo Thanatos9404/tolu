@@ -183,7 +183,7 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 #bill-cost { white-space: nowrap; font-weight: 800 }
 #action-msg:not(:empty) { margin-top: 15px; font-size: 14px; font-weight: 700 }
 #plain { width: 100%; height: auto; font-size: 14px; margin-top: 7px }
-#editor {
+#editor, #revision {
   width: min(445px, calc(100% - 26px));
   max-width: none;
   max-height: calc(100dvh - 26px);
@@ -193,8 +193,21 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
   padding: clamp(18px, 5vw, 29px);
   box-shadow: 0 20px 60px #06362933;
 }
-#editor::backdrop { background: #0626178f }
-body:has(#editor[open]) { overflow: hidden }
+#editor::backdrop, #revision::backdrop { background: #0626178f }
+body:has(dialog[open]) { overflow: hidden }
+#revision { overscroll-behavior:contain; }
+#revision h2 { font-size:clamp(21px,5vw,26px); line-height:1.3; margin:0 0 17px }
+#revision h2:focus { outline:0 }
+.pick-block { margin-top:10px; border-radius:15px; background:#f7f4e9; padding:12px 14px }
+.pick-block.incoming { background:#e5f8e7 }
+.pick-block h3, .projected { margin:0 0 6px; color:#355548; font-size:14px; font-weight:750 }
+.pick-block p { display:flex; align-items:baseline; justify-content:space-between; gap:11px; margin:3px 0; font-size:16px }
+.pick-block bdi { min-width:0 }
+.pick-block strong { white-space:nowrap }
+#revision-note { margin:14px 0; color:#8c4317; font-weight:700; font-size:14px }
+#revision .subtle { width:100%; min-height:49px; margin-top:7px; gap:9px; justify-content:space-between; flex-wrap:wrap; text-align:start }
+#revision .subtle strong { white-space:nowrap }
+#decline-pick { display:block; margin:8px auto 0; min-height:42px; padding:4px 16px }
 #item-form {
   display: grid;
   gap: 16px;

@@ -1,3 +1,4 @@
+import { readout, offlineNotice } from './readout.js';
 import { helpWords } from './help-words.js';
 import { getLang, allLanguages } from './language.js';
 import { cropImage, photo, toWav, toBase64 } from './media.js';
@@ -345,14 +346,16 @@ export function bindSpeech(button,getData) {
     snapshot=current();const payload=JSON.parse(snapshot),token=new AbortController();
     active=token;old=[...button.childNodes];button.textContent=tr(9);button.setAttribute('aria-busy','true');
     status.classList.remove('bad');status.textContent=words().preparing;
+    let caption;
     try {
-      let src,caption;
-      if(payload.kind==='packs'&&payload.unit==='g'&&payload.total===39700&&payload.budget===40000&&
+      let src;
+      if(payload.kind==='packs'&&payload.unit==='g'&&payload.need===7000&&payload.total===39700&&payload.budget===40000&&
         payload.rows.length===2&&payload.rows.every(r=>r.count===1)&&payload.rows.map(r=>r.size).sort((a,b)=>a-b).join(',')==='2000,5000'){
         src='/assets/voice/'+payload.lang+'.mp3';
         caption=(await (await fetch('/assets/voice/atta.json')).json())[payload.lang];
       } else {
         let result=cache.get(snapshot);
+        if(!result && navigator.onLine===false)throw new Error('offline');
         if(!result)result=await api('speak',payload,token.signal);
         if(token!==active)return;
         if(cache.size>=5)cache.delete(cache.keys().next().value);
@@ -366,7 +369,16 @@ export function bindSpeech(button,getData) {
       await player.play().catch(()=>{throw new Error('play');});
     }catch(e){
       if(token!==active)return;
-      stop();status.textContent=friendly(e);status.classList.add('bad');
+      if(snapshot!==current()){stop();return;}
+      // Preserve the answer, even for a disconnected shopper or muted media.
+      // Keep its snapshot so the next edit also clears this local caption.
+      const attempted=snapshot;
+      stop();snapshot=attempted;
+      const disconnected=navigator.onLine===false||e.message==='offline';
+      const note=disconnected?offlineNotice(payload.lang):friendly(e);
+      try{status.textContent=(caption||readout(payload))+' '+note;}
+      catch{status.textContent=note;}
+      status.classList.toggle('bad',!disconnected);
     }
   });
   return stop;

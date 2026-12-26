@@ -5,7 +5,7 @@ import { mountLanguages, getLang } from '../lib/language.js';
 import { mountAssist, bindSpeech, mountQuestion } from '../lib/assist.js';
 import { words } from './words.js';
 import { mountCounter } from './counter.js';
-import { savePick } from '../lib/list.js';
+import { preparePick } from '../lib/list.js';
 import { listWords } from '../list/words.js';
 
 const $=id=>document.getElementById(id);
@@ -263,12 +263,15 @@ function display(input,result){
   }
   $('summary').append(el('span','',t.total+' · '+fmt(plan.quantity,unit)),
     el('span','',!diff?t.exact:fmt(Math.abs(diff),unit)+' '+(diff>0?t.extra:t.short)));
-  selection={kind:'packs',unit,rows:rows.map(({count,size})=>({count,size})),budget,total:plan.cost};
+  selection={kind:'packs',unit,need,rows:rows.map(({count,size})=>({count,size})),budget,total:plan.cost};
+  if(diff<0 && budget!=null && best && best.cost>budget && best.cost<=999999999){
+    selection.fullTotal=best.cost;
+  }
   const presetKey=isSample()?state.source:state.sampleName;
   const presetRow=Object.hasOwn(samples,presetKey);
   lastBefore={cost:plan.cost,items:rows.map(o=>({
     name:(itemLabel().trim()||'Pack')+' '+fmt(o.size,unit,presetRow),qty:o.count,price:o.price,
-    ...(presetRow?{presetKey:presetKey+'/'+unit+'/'+o.size}:{})
+    ...(presetRow?{presetKey:presetKey+'/'+unit+'/'+o.size}:{fromPicker:true})
   }))};
   explanation(input,result);mountQuestion($('ask-shopkeeper'),'price');
 }
@@ -345,9 +348,10 @@ $('keep').onclick=()=>{
   if(!lastBefore||!selection)return;
   if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
   try{
-    if(savePick(sessionStorage,lastBefore.items)){
+    const action=preparePick(sessionStorage,lastBefore.items);
+    if(action!=='failed'){
       save();
-      location.assign('/list/?lang='+getLang());
+      location.assign('/list/?lang='+getLang()+(action==='review'?'&review=1':''));
       return;
     }
   }catch { /* Site storage blocked. */ }

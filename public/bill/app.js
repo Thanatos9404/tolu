@@ -383,10 +383,24 @@ function present(result) {
   finding.append(description);
   renderChanges(result);
 }
+function speechNumbers(value) {
+  const { total, calculated, expected, differences } = value;
+  const detail = { total, calculated, expected };
+  // A single matched row can be identified without sending the item name.
+  // Avoid attributing changes to a row when several lines are grouped.
+  const change = differences.length === 1 ? differences[0] : null;
+  if (total === calculated && expected != null &&
+      (change?.kind === 'extra' || change?.kind === 'fewer') &&
+      change.billedLines.length === 1 && change.plannedLines.length === 1 &&
+      Number.isInteger(change.quantity) && Number.isInteger(change.plannedQty)) {
+    detail.quantityChange = {
+      line: change.billedLines[0] + 1, planned: change.plannedQty, billed: change.quantity
+    };
+  }
+  return detail;
+}
 function publishSpeech(value) {
-  const detail = value ? {
-    total: value.total, calculated: value.calculated, expected: value.expected
-  } : null;
+  const detail = value ? speechNumbers(value) : null;
   const key = lang + JSON.stringify(detail);
   if (key === previousSpeech) return;
   previousSpeech = key;
@@ -583,7 +597,7 @@ translate(lang);
 mountLanguages($('language'), translate);
 mountAssist($('assist'), { kind: 'bill', onResult: applyAssisted });
 bindSpeech($('speak'), () => last && state.checked ? {
-  kind: 'bill', total: last.total, calculated: last.calculated, expected: last.expected
+  kind: 'bill', ...speechNumbers(last)
 } : null);
 readyToCheck = true;
 previousSpeech = '';

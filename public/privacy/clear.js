@@ -1,6 +1,6 @@
 document.getElementById('forget').onclick=()=>{
   try {
-    for(const k of ['tolu.packs.v1','tolu.bill.v1','tolu.cart.v1','tolu.list.v1'])sessionStorage.removeItem(k);
+    for(const k of ['tolu.packs.v1','tolu.bill.v1','tolu.cart.v1','tolu.list.v1','tolu.pick.v1'])sessionStorage.removeItem(k);
     localStorage.removeItem('tolu.language');
     sessionStorage.setItem('tolu.reset',String(Date.now()));
     location.replace('/');
