@@ -222,7 +222,7 @@ await test('repeat-basket',async p=>{
   await p.locator('#groceries button.edit').first().click();
   await p.locator('#item-form button[type=submit]').click();
   await p.click('#packs-link');await p.waitForSelector('#offers [data-key=size]');
-  await p.fill('#budget','४०१');await checkPack(p,'₹397');
+  await p.fill('#budget','४०१');await checkPack(p,'₹397');await p.check('#shelf-checked');
   await p.click('#keep');await p.waitForSelector('#groceries .product-info');assert.equal(await txt(p,'#grand'),'₹397');
   await p.selectOption('#language','en');
   await p.click('#packs-link');await p.waitForSelector('#offers [data-key=size]');await p.click('#keep');
@@ -349,7 +349,7 @@ await test('privacy',async p=>{
   const restores=[];
   p.on('console',m=>{if(m.text().startsWith('qa.pageshow:'))restores.push(m.text().slice(12));});
   await p.addInitScript(()=>window.addEventListener('pageshow',event=>console.log('qa.pageshow:'+event.persisted)));
-  await go(p,'/packs/?demo=atta&lang=ta');await p.fill('#item','Test-only ginger');await checkPack(p,'₹397');await p.click('#send');await p.click('#copy-plan');
+  await go(p,'/packs/?demo=atta&lang=ta');await p.fill('#item','Test-only ginger');await checkPack(p,'₹397');await p.check('#shelf-checked');await p.click('#send');await p.click('#copy-plan');
   await p.fill('#total','397');await checkBill(p,'₹397');
   await go(p,'/privacy/');await p.click('#forget');await p.waitForURL(base+'/');
   const storage=await p.evaluate(()=>[Object.keys(sessionStorage),Object.keys(localStorage)]);
@@ -364,7 +364,7 @@ await test('privacy',async p=>{
 });
 await test('denied-storage',async p=>{
   await p.addInitScript(()=>{for(const key of ['localStorage','sessionStorage'])Object.defineProperty(window,key,{get(){throw new DOMException('Storage disabled for this fixture','SecurityError');}});});
-  await go(p,'/packs/?demo=atta');await p.fill('#need','७');await checkPack(p,'₹397');
+  await go(p,'/packs/?demo=atta');await p.fill('#need','७');await checkPack(p,'₹397');await p.check('#shelf-checked');
   await p.click('#send');assert.match(await txt(p,'#hand-msg'),/storage|tab/i);
   await go(p,'/bill/?cart=1');assert(await p.isVisible('#notice'));
   await field(p,0,'name').fill('Rice');await field(p,0,'price').fill('19.98');await p.fill('#total','20');await checkBill(p,'₹0.02');
@@ -405,7 +405,7 @@ await test('offline',async(p,ctx)=>{
   assert(keys.some(k=>k.endsWith('/packs/')));assert(keys.some(k=>k.endsWith('/bill/')));assert(!keys.some(k=>k.includes('/api/')));
   log.notes.push(['offline','cached resources',keys.length]);await ctx.setOffline(true);
   await go(p,'/packs/?demo=atta&lang=hi');await checkPack(p,'₹397');
-  await p.fill('#budget','390');await checkPack(p,'₹357');await p.fill('#budget','400');await checkPack(p,'₹397');
+  await p.fill('#budget','390');await checkPack(p,'₹357');await p.fill('#budget','400');await checkPack(p,'₹397');await p.check('#shelf-checked');
   await p.click('#send');await p.click('#copy-plan');await field(p,1,'qty').fill('२');await p.check('#lines-verified');await p.fill('#total','५१६');await checkBill(p,'₹119');
   await p.click('#ask-shopkeeper summary');const sel=p.locator('#ask-shopkeeper label select');
   const codes=await sel.locator('option').evaluateAll(options=>options.map(o=>o.value));
@@ -446,6 +446,7 @@ await test('stress',async p=>{
     assert(await p.locator('.plan-line-item strong').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.getBoundingClientRect().height<parseFloat(getComputedStyle(n).fontSize)*2)));
   }
   await snapshot(p,'extreme-stock',true);
+  assert(await p.locator('#send').isDisabled());await p.check('#shelf-checked');
   await p.click('#send');await p.click('#copy-plan');await p.click('#extras-toggle');await p.click('#plan-toggle');
   await field(p,1,'name').fill('X'.repeat(80));await p.fill('#total','1000000.99');await checkBill(p,'₹9,99,603.99');
   for(const lang of ['en','ta','ml','kn','te']){await p.selectOption('#language',lang);await layout(p,'bill+long-item',lang,320);}

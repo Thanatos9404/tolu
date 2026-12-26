@@ -27,6 +27,12 @@ try {
     await p.waitForURL(base + '/demo/');
     await p.evaluate(() => document.fonts.ready);
     await p.waitForFunction(() => !!document.querySelector('video').duration);
+    const cta = await p.locator('header .watch').evaluate(el => {
+      const r=document.createRange(); r.selectNodeContents(el);
+      const outer=el.getBoundingClientRect(),inner=r.getBoundingClientRect();
+      return outer.width>=80 && inner.left>=outer.left-1 && inner.right<=outer.right+1 && inner.bottom<=outer.bottom+1;
+    });
+    assert.ok(cta, 'The demonstration link should contain its entire label at '+width+'px');
     const video = p.locator('video');
     const snapshot = await video.evaluate(v => ({ duration: v.duration, paused: v.paused, track: v.textTracks[0].language }));
     assert.ok(snapshot.duration > 77 && snapshot.duration < 78);

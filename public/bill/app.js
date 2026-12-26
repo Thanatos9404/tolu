@@ -115,6 +115,7 @@ function restore() {
       audit({ items: cart, expected: cart });
       state.expected = rawRows(cart);
       state.source = 'cart';
+      state.exampleCart = cart.some(row=>row.example===true);
     } catch {
       if (undo.length) state = undo.pop();
       showNotice('unavailable');
@@ -458,9 +459,10 @@ function publishSpeech(value) {
   document.dispatchEvent(new CustomEvent('tolu:bill', { detail }));
 }
 function refresh() {
-  $('badge').hidden = !['sample', 'assist'].includes(state.source);
-  $('badge').textContent = state.source === 'sample' ? t.sample : t.draft;
-  $('outcome-badge').hidden = state.source !== 'sample';
+  const example = state.source === 'sample' || state.exampleCart === true;
+  $('badge').hidden = !example && state.source !== 'assist';
+  $('badge').textContent = example ? t.sample : t.draft;
+  $('outcome-badge').hidden = !example;
   $('outcome-badge').textContent = t.sample;
   $('review').hidden = state.source !== 'assist' || state.checked;
   $('undo').hidden = !undo.length;
@@ -493,7 +495,7 @@ function refresh() {
     $('welcome-text').textContent = fromCart ? t.readyText : t.welcomeText;
   }
   publishSpeech(display && !pending ? last : null);
-  setCashier(display && !pending ? cashierView(last) : null, lang, state.source === 'sample');
+  setCashier(display && !pending ? cashierView(last) : null, lang, state.source === 'sample' || state.exampleCart === true);
   if (readyToCheck) persist();
 }
 function onEdit() {

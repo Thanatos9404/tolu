@@ -23,6 +23,7 @@ function rowsOf(items, fromPick = false) {
     if (sum > billLimits.paise) throw new BillError('large', at + '.price');
     const row = { name: name.trim(), qty, price, checked: fromPick ? false : item.checked };
     // A preference about budget suggestions belongs only to this list row.
+    if (item.example === true) row.example = true;
     if (!fromPick && item.keepQty === true) row.keepQty = true;
     // Preset labels can change scripts. A shopper renaming one creates a normal custom row.
     if (typeof item.presetKey === 'string' && /^(atta|milk|soap|cartons|flour)\/(g|ml|pcs)\/[1-9]\d{0,5}$/.test(item.presetKey)) {
@@ -42,7 +43,7 @@ export function checkedList(input) {
   }
   if (typeof sample !== 'boolean') throw new BillError('invalid', 'sample');
   const items = rowsOf(input.items);
-  return { items, budget, sample: sample && items.length > 0 };
+  return { items, budget, sample: items.length > 0 && (sample || items.some(item=>item.example===true)) };
 }
 
 export function readList(storage) {
@@ -206,5 +207,5 @@ export function listText(list, words) {
     if (unpriced < valid.items.length) lines.push(words.knownTotal + ' · ' + money(subtotal));
     lines.push(words.pricesToCheck + ' · ' + unpriced);
   } else lines.push(words.total + ' · ' + money(total));
-  return ['Tolu · ' + words.title, ...lines].join('\n');
+  return ['Tolu · ' + words.title + (valid.sample && words.sample ? ' · ' + words.sample : ''), ...lines].join('\n');
 }

@@ -4,6 +4,7 @@ import { parseMoney, parseQuantity } from '../lib/audit.js';
 import { mountLanguages, getLang } from '../lib/language.js';
 import { mountAssist, bindSpeech, mountQuestion } from '../lib/assist.js';
 import { words } from './words.js';
+import { checkExample } from '../lib/check-example.js';
 import { helpWords } from '../lib/help-words.js';
 import { mountCounter } from './counter.js';
 import { shelfBook } from './shelf-book.js';
@@ -63,10 +64,22 @@ function load(){
       return empty();
     }
   }
-  return match ? linkedShelf() : preset('atta');
+  return match ? linkedShelf() : empty();
 }
 let state=load(),t=words(getLang()),selection=null,undo=[],timer,lastBefore,focusBefore;
 const isSample=()=>Object.hasOwn(samples,state.source);
+// A partial edit can leave example prices, quantities or the sample budget.
+const editedExample=()=>state.fromSample===true && !state.shelfChecked;
+const examplePrices=()=>isSample()||!!state.savedCode||editedExample();
+function reviewShelf(){
+  const review=state.fromSample===true, pending=editedExample();
+  $('shelf-review').hidden=!review;
+  $('shelf-checked').checked=review&&!!state.shelfChecked;
+  const [hint,confirm]=checkExample[getLang()];
+  $('shelf-warning').textContent=hint;
+  $('shelf-confirm').textContent=confirm;
+  for(const id of ['keep','share','send'])$(id).disabled=pending;
+}
 // Keep a preset's identity stable across languages until its name is edited.
 // Otherwise changing just the budget could add the same flour to a list twice.
 const itemLabel=()=>{
@@ -149,11 +162,12 @@ function labels(){
   }
   $('targetUnit').setAttribute('aria-label',t.unit);$('budget').placeholder=t.optional;
   $('share').textContent=navigator.share?t.share:t.copy;
-  $('mark').textContent=state.savedCode?shelfBook.badge():isSample()?t.sample:state.source==='assist'?t.draft:t.edited;
-  $('mark').hidden=!isSample()&&state.source!=='assist';
+  $('mark').textContent=state.savedCode?shelfBook.badge():examplePrices()?t.sample:state.source==='assist'?t.draft:t.edited;
+  $('mark').hidden=!examplePrices()&&state.source!=='assist';
+  reviewShelf();
   $('samples').hidden=!isSample()&&!state.fromSample;
   $('example').hidden=!!match||isSample()||!!state.fromSample;
-  $('sample-info').hidden=!isSample()&&!state.savedCode;
+  $('sample-info').hidden=!examplePrices();
   for(const b of $('samples').children)b.setAttribute('aria-pressed',String(b.dataset.s===state.source));
   $('caution').hidden=state.source!=='assist';
   $('reference').querySelector('summary').textContent=helpWords(getLang()).original;
@@ -166,17 +180,21 @@ function draw(){
   renderOffers();update(false);
 }
 function editedSample(renamed=false){
+  if(state.savedCode){
+    delete state.savedCode;
+    state.fromSample=true;
+  }
   if(isSample()){
     state.sampleName=state.source;
     state.source='manual';
     state.fromSample=true;
   }
+  if(state.fromSample)delete state.shelfChecked;
   if(renamed)delete state.sampleName;
 }
 function changed(renamed=false){
   clearFieldError();
-  if(state.savedCode){delete state.savedCode;labels();}
-  if(isSample()||renamed){editedSample(renamed);labels();}
+  if(examplePrices()||state.fromSample||renamed){editedSample(renamed);labels();}
   $('hand-msg').textContent='';selection=null;
   stopSpeech();save();clearTimeout(timer);
   timer=setTimeout(()=>update(false),95);
@@ -290,7 +308,7 @@ function display(input,result){
     setCounterPlan({
       unit, partial:diff<0, rows:rows.map(({count,size,price})=>({count,size,price})),
       name:['atta','flour'].includes(key)?'flour':['milk','cartons'].includes(key)?'milk':key==='soap'?'soap':null,
-      tag:isSample()||state.savedCode?'sample':state.source==='assist'?'draft':null
+      tag:examplePrices()?'sample':state.source==='assist'?'draft':null
     });
   }
   $('summary').append(el('span','',t.total+' · '+fmt(plan.quantity,unit)),
@@ -303,6 +321,7 @@ function display(input,result){
   const presetRow=Object.hasOwn(samples,presetKey);
   lastBefore={cost:plan.cost,items:rows.map(o=>({
     name:(itemLabel().trim()||'Pack')+' '+fmt(o.size,unit,presetRow),qty:o.count,price:o.price,
+    ...(examplePrices()?{example:true}:{}),
     ...(presetRow?{presetKey:presetKey+'/'+unit+'/'+o.size}:{fromPicker:true})
   }))};
   explanation(input,result);mountQuestion($('ask-shopkeeper'),'price');
@@ -399,9 +418,15 @@ $('clear').onclick=()=>replace(empty(),'new');
 $('example').onclick=()=>replace(preset('atta'));
 for(const b of $('samples').children)b.onclick=()=>replace(preset(b.dataset.s));
 $('undo').onclick=()=>{if(undo.length){stopSpeech();forgetNote();state=JSON.parse(undo.pop());save();draw();}};
+$('shelf-checked').onchange=()=>{
+  if(!state.fromSample)return;
+  remember();stopSpeech();
+  state.shelfChecked=$('shelf-checked').checked;
+  save();labels();update(false);
+};
 $('picker').onsubmit=e=>{e.preventDefault();stopSpeech();save();update(true);};
 $('keep').onclick=()=>{
-  if(!lastBefore||!selection)return;
+  if(editedExample()||!lastBefore||!selection)return;
   if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
   if(match){
     try{
@@ -428,7 +453,7 @@ $('keep').onclick=()=>{
   $('hand-msg').textContent=t.noStorage;
 };
 $('send').onclick=()=>{
-  if(!lastBefore||!selection)return;
+  if(editedExample()||!lastBefore||!selection)return;
   if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
   try{sessionStorage.setItem('tolu.cart.v1',JSON.stringify(lastBefore.items));}
   catch{$('hand-msg').textContent=t.noStorage;return;}
@@ -436,7 +461,12 @@ $('send').onclick=()=>{
 };
 $('share').onclick=async()=>{
   if(!lastBefore||!selection)return;
-  const text=['Tolu · '+money(lastBefore.cost),...lastBefore.items.map(o=>o.qty+' × '+o.name+' @ '+money(o.price))].join('\n');
+  if(editedExample())return;
+  const {unit,need,rows}=selection;
+  const amount=rows.reduce((sum,row)=>sum+row.count*row.size,0);
+  const text=['Tolu · '+money(lastBefore.cost)+(examplePrices()?' · '+t.sample:''),
+    ...(amount<need?[fmt(need-amount,unit)+' '+t.short]:[]),
+    ...lastBefore.items.map(o=>o.qty+' × '+o.name+' @ '+money(o.price))].join('\n');
   try{
     if(navigator.share)await navigator.share({title:'Tolu',text});
     else {await navigator.clipboard.writeText(text);$('hand-msg').textContent=t.copied;}

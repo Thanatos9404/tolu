@@ -50,6 +50,16 @@ await ctx.route('**/*',async r=>{
 page.on('pageerror',e=>results.unhandled.push(e.message));
 await page.addInitScript(()=>{
  window.testAudio=[];
+ // Never activate actual speech on the computer running browser tests.
+ const state=window.voices={available:[],spoken:[],cancelled:0};
+ Object.defineProperty(window,'speechSynthesis',{value:{
+   getVoices:()=>state.available,
+   speak(speech){state.spoken.push([speech.lang,speech.text]);state.live=speech;speech.onstart?.();},
+   cancel(){state.cancelled++;state.live=null;}
+ }});
+ Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {
+   constructor(text){this.text=text;}
+ }});
  window.Audio=class {
    constructor(src){this.src=src}
    async play(){
@@ -137,7 +147,7 @@ try{
  const online=results.calls.length;
  await ctx.setOffline(true);
  await go(sample);
- assert.match(await say(),/397.*Connect to hear/);
+ assert.match(await say(),/^Connect to hear.*397/);
  await shot('disconnected-sample');
  await loc('#budget').fill('390');assert.equal(await loc('.tolu-read-status').innerText(),'');
  await compare();
@@ -150,6 +160,36 @@ try{
   assert.ok(await loc('.tolu-read-status').evaluate(n=>n.scrollWidth<=n.clientWidth+1&&document.documentElement.scrollWidth<=320));
   if(lang==='hi')await shot('disconnected-hindi');
  }
+ await page.setViewportSize({width:320,height:568});
+ await page.evaluate(()=>{window.voices.available=[
+   {lang:'hi-IN',localService:false},{lang:'en-US',localService:true},
+   {lang:'hi-Latn-IN',localService:true}
+ ];});
+ await loc('#language').selectOption('hi');
+ await compare();
+ await loc('#speak').evaluate(n=>n.scrollIntoView({block:'end'}));
+ assert.ok((await say()).includes(offlineNotice('hi')));
+ const visible=()=>loc('.tolu-read-status').evaluate(n=>{
+   const r=n.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1;
+ });
+ await page.waitForFunction(()=>document.querySelector('.tolu-read-status').getBoundingClientRect().bottom<=innerHeight+1);
+ assert.equal(await visible(),true);
+ assert.equal(await page.evaluate(()=>window.voices.spoken.length),0);
+ await page.evaluate(()=>window.voices.available.push({lang:'hi-IN',localService:true}));
+ assert.match(await say(),/डिवाइस/);
+ const [local,spoken]=await page.evaluate(()=>window.voices.spoken[0]);
+ assert.equal(local,'hi-IN');
+ assert.match(spoken,/357/);
+ assert.ok(!spoken.includes(offlineNotice('hi')));
+ await loc('#budget').fill('389');
+ assert.equal(await page.evaluate(()=>window.voices.cancelled),1);
+ assert.equal(await loc('.tolu-read-status').innerText(),'');
+ await compare();
+ await say();await page.evaluate(()=>window.voices.live.onerror());
+ assert.ok((await loc('.tolu-read-status').innerText()).startsWith(offlineNotice('hi')));
+ await say();await stop();
+ assert.equal(await page.evaluate(()=>window.voices.cancelled),3);
+ pass('Only a matching installed voice gets numbers offline, 320×568 visible caption, errors, edits and stop');
  await go('/bill/?demo=atta&lang=hi');
  let caption=await say();assert.match(caption,/119 रुपये.*पंक्ति 2/);assert.ok(caption.includes(offlineNotice('hi')));
  await loc('#total').fill('517');assert.equal(await loc('.tolu-read-status').innerText(),'');

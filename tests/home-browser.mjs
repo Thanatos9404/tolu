@@ -155,7 +155,7 @@ for(const code of locales) {
   const other=code==='en'?'te':'en';
   await p.locator('#lang').selectOption(other);
   assert.equal(await p.locator('#page-lang').inputValue(),code);
-  assert.equal(await p.locator('#language-link').getAttribute('href'),'/packs/?lang='+other);
+  assert.equal(await p.locator('#language-link').getAttribute('href'),'/packs/?demo=atta&lang='+other);
   assert.equal(await p.evaluate(()=>localStorage.getItem('tolu.language')),code);
 }
 console.log('Finished',layouts.length,'layouts. Problems',issues.length);
@@ -210,10 +210,27 @@ await c.close();
   await q.locator('#page-lang').selectOption('kn');
   assert.equal(new URL(q.url()).hash,'#example');
   await q.locator('.actions .primary').click();
-  await q.locator('#pay').waitFor();
+  await q.locator('#empty-plan').waitFor();
+  assert.equal(await q.locator('#item').inputValue(),'');
   assert.equal(await q.locator('#language').inputValue(),'kn');
   await k.close();
   console.log('PASS denied storage, invalid query and transfer');
+  for (const [locale,code] of [['hi-IN','hi'],['te-IN','te'],['or-IN','od'],['en-IN','en'],['pa-PK','en'],['fr-FR','en']]) {
+    const {p,c}=await context({locale,serviceWorkers:'block'});
+    await p.goto(url+'/');
+    assert.equal(await p.locator('#page-lang').inputValue(),code,locale);
+    assert.equal(await p.locator('#lang').inputValue(),code==='en'?'hi':code,locale);
+    assert.equal(await p.evaluate(()=>localStorage.getItem('tolu.language')),null);
+    await p.goto(url+'/packs/');
+    assert.equal(await p.locator('#language').inputValue(),code,locale);
+    await p.goto(url+'/?lang=bn');
+    assert.equal(await p.locator('#page-lang').inputValue(),'bn');
+    await p.locator('#page-lang').selectOption('en');
+    await p.goto(url+'/');
+    assert.equal(await p.locator('#page-lang').inputValue(),'en');
+    await c.close();
+  }
+  console.log('PASS first visit device language, Odia, script fallback and explicit override');
 }
 assert.deepEqual(errors,[]);assert.deepEqual(rejected,[]);assert.equal(issues.length,0);
 }finally{

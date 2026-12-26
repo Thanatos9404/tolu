@@ -20,6 +20,20 @@ Two private Sarvam applications also used the deployed MCP endpoint. [One Hindi 
 
 The [multilingual text check](../tests/language-bench/) records the pilot error and the effect of the unit normalization change. Both predictions files can be scored locally. The scope is one synthetic flour request per language, with the offers in different orders, using 14 numeral sets in total.
 
+## What happens with a weak connection?
+
+A simulated 320 × 568 px phone started with no saved language. A supported local language opened directly. A link or a saved choice still took priority. Hindi and Telugu shoppers typed 1.2 L of buttermilk, 200 ml at ₹15 and 500 ml at ₹35. With ₹84 the best fit was 1.1 L for ₹80. At ₹85 the exact quantity became possible. A second small carton on the bill added ₹15.
+
+[Repeat the example-price test](../tests/samples-browser.mjs) with `npm run test:samples` after starting the local Worker. The main Compare button opens an empty shelf. Change the sample product to rice, set the target to 4 kg and edit just the 2 kg price to ₹150. Tolu still identifies the ₹278 option as an example. Moving an edited sample to a list, bill or share requires checking the numbers first. Another edit resets the check. A deliberate example transfer keeps its label. Partial pack messages say how much is missing and leave out the budget.
+
+The [offline install tests](../tests/weak.test.mjs) simulate a missing picture, a stalled picture and a missing calculator. Separate Chrome sessions could open the picker, list and receipt after either picture failure. An incomplete calculator update stays inactive. These are browser tests with synthetic inputs.
+
+Offline readouts try a matching installed voice only when the browser reports local speech support. Otherwise a caption scrolls into view. The [browser voice test](../tests/readout-browser.mjs) simulates installed and remote voices, interruption, loss of connectivity, editing and cancellation. Actual audio depends on the device.
+
+## Four calculator decisions behind the conversations
+
+Run `node integrations/verify.mjs` offline. Add `--public` to repeat the four calls on the deployed calculator after discovery and tool listing. Both paths matched the four documented results on 26 December. The [Voice Agents simulation](../integrations/voice/) and [Cowork web run](cowork.md) are separate, private tests with synthetic groceries. The replay does not start a new conversation or use a Sarvam key.
+
 ## One shelf question, 23 language choices
 
 On the [language sampler](https://tolu.ringback-cloud.workers.dev/#languages), choose a voice and use the text link below **Open Pack Picker**. The example language is independent of the interface language. **Review saved example** opens the draft recorded for that exact request. **Use these numbers** fills the editable price rows. A previous comparison remains available through Undo.

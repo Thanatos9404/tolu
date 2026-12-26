@@ -16,6 +16,7 @@ try{
     issues.push(url.pathname);
     return r.abort();
   });
+  await ctx.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[]}}));
   const p=await ctx.newPage();
   p.setDefaultTimeout(6800);
   p.on('pageerror',err=>issues.push(err.message));

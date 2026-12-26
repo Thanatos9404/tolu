@@ -407,6 +407,7 @@ $('checkout').addEventListener('click', () => {
   if (!list.items.length) return;
   try {
     const cart = forBill(list, checkoutAmount());
+    if(list.sample)for(const row of cart)row.example=true;
     sessionStorage.setItem('tolu.cart.v1', JSON.stringify(cart));
   } catch (error) { $('action-msg').textContent = error.code === 'unpriced' ? t.needPrices : t.transferError; return; }
   location.assign('/bill/?cart=1&lang=' + getLang());

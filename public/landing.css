@@ -629,8 +629,8 @@ html:not([lang=en]) footer nav { white-space: normal; }
 }
 @media (max-width: 389px) {
   header.wrap { gap: 1px; }
-  header .watch { width:44px; border-radius:50%; }
-  header .watch span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; white-space:nowrap; }
+  header .watch[aria-haspopup="dialog"] { width:44px; border-radius:50%; }
+  header .watch[aria-haspopup="dialog"] span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; white-space:nowrap; }
 }
 
 #notes-link {

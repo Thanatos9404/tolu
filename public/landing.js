@@ -1,3 +1,4 @@
+import { deviceLanguage } from './lib/language.js';
 import { homeWords } from './landing-words.js';
 import { sampleAction } from './lib/example-words.js';
 
@@ -6,7 +7,7 @@ const requested = new URLSearchParams(location.search).get('lang');
 function storedLanguage() {
   try { return localStorage.getItem('tolu.language'); } catch { return null; }
 }
-const preference = [requested, storedLanguage()].find(code => Object.hasOwn(homeWords, code));
+const preference = [requested, storedLanguage(), deviceLanguage()].find(code => Object.hasOwn(homeWords, code));
 let labels = homeWords[preference || 'en'];
 
 // Change only direct text nodes. Keep icons, headings, child controls and
@@ -98,7 +99,7 @@ function changeLanguage() {
   voice.src = "/assets/voice/" + code + ".mp3";
   // A source change can cancel the pending pause event on some browsers.
   updateAudioButton();
-  packLink.href = "/packs/?lang=" + code;
+  packLink.href = "/packs/?demo=atta&lang=" + code;
   const samples = document.querySelector('#notes-link');
   samples.textContent = sampleAction[pageLanguage.value];
   samples.href = '/packs/?note=' + code + '&lang=' + pageLanguage.value;
@@ -163,8 +164,8 @@ function chooseDub(code, play = true) {
   if (playing && play && film.open) playFilm();
 }
 for (const b of dubButtons) b.addEventListener("click", () => chooseDub(b.dataset.dub));
-// Page-language changes are explicit. A visitor without a preference gets
-// the original English home page with Hindi as the first voice sample.
+// New visitors with a supported device language can read the first screen.
+// English keeps Hindi as the first voice sample until a preference is set.
 for (const option of language.options) pageLanguage.append(option.cloneNode(true));
 pageLanguage.parentElement.hidden = false;
 renderLanguage(preference);
@@ -179,7 +180,7 @@ pageLanguage.addEventListener('change', () => {
 window.addEventListener('pageshow', event => {
   if (!event.persisted) return;
   const explicit = new URLSearchParams(location.search).get('lang');
-  const next = [explicit, storedLanguage()].find(code => Object.hasOwn(homeWords, code));
+  const next = [explicit, storedLanguage(), deviceLanguage()].find(code => Object.hasOwn(homeWords, code));
   if ((next || 'en') !== pageLanguage.value) renderLanguage(next);
 });
 watch.addEventListener("click", event => {

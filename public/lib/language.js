@@ -14,11 +14,23 @@ export function langTag(code,text='') {
   if (code==='sd') return /\p{Script=Devanagari}/u.test(text)?'sd-Deva':'sd-Arab';
   return ({od:'or',mni:'mni-Mtei',sat:'sat-Olck',ks:'ks-Arab'})[code] || code;
 }
+// Use only a supported primary locale. An explicit choice always wins.
+// A Punjabi preference must match the Gurmukhi interface script.
+export function deviceLanguage(locale=globalThis.navigator?.language) {
+  if (!locale) return;
+  try {
+    const {language, script} = new Intl.Locale(locale).maximize();
+    const code = language==='or'?'od':language;
+    if (code==='en'||!Object.hasOwn(languages,code)) return;
+    const expected = new Intl.Locale(language+'-IN').maximize().script;
+    if (expected && expected===script) return code;
+  } catch { /* Invalid or unsupported locale. Use the default interface. */ }
+}
 export function getLang() {
   let stored;
   try {stored=localStorage.getItem('tolu.language')} catch {}
   const query=new URL(location.href).searchParams.get('lang');
-  return [query,stored,'en'].find(l=>Object.hasOwn(languages,l));
+  return [query,stored,deviceLanguage(),'en'].find(l=>Object.hasOwn(languages,l));
 }
 export function mountLanguages(select,onChange=()=>{}) {
   // Back/forward navigation may restore a frozen page with an old basket.

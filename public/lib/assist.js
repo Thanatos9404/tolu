@@ -1,3 +1,4 @@
+import { deviceVoice } from './check-example.js';
 import { readout, offlineNotice } from './readout.js';
 import { helpWords } from './help-words.js';
 import { reviewOf } from './review.js';
@@ -402,12 +403,35 @@ document.addEventListener('tolu:language',()=>{
   if(billState)addShopkeeper(document.getElementById('ask-shopkeeper'),billState.total!==billState.calculated?'math':'extra');
 });
 
+// Use only a matching voice that the browser identifies as installed locally.
+// Never send the text to an online browser voice when Sarvam is unreachable.
+function localVoice(lang) {
+  try {
+    const target=new Intl.Locale(langTag(lang)+'-IN').maximize();
+    return window.speechSynthesis?.getVoices().find(v=>{
+      if(v.localService!==true)return false;
+      try{
+        const use=new Intl.Locale(v.lang.replaceAll('_','-')).maximize();
+        return use.language===target.language && use.script===target.script;
+      }catch{return false;}
+    });
+  }catch{return null;}
+}
 export function bindSpeech(button,getData) {
   const status=el('div','tolu-read-status');status.setAttribute('role','status');button.after(status);
-  let player,active,snapshot,old;
+  let player,active,snapshot,old,utterance,timeout;
+  const reveal=()=>status.scrollIntoView({block:'nearest',inline:'nearest'});
+  function stopLocal(){
+    clearTimeout(timeout);
+    if(!utterance)return;
+    utterance.onend=utterance.onerror=utterance.onstart=null;
+    utterance=null;
+    try{window.speechSynthesis.cancel();}catch{}
+  }
   const cache=new Map();
   const stop=()=>{
     active?.abort();active=null;
+    stopLocal();
     if(player){player.onended=null;player.pause();player.removeAttribute('src');player=null;}
     if(old){button.replaceChildren(...old);old=null;}
     snapshot=null;button.removeAttribute('aria-busy');status.textContent='';
@@ -424,6 +448,8 @@ export function bindSpeech(button,getData) {
     snapshot=current();const payload=JSON.parse(snapshot),token=new AbortController();
     active=token;old=[...button.childNodes];button.textContent=tr(9);button.setAttribute('aria-busy','true');
     status.classList.remove('bad');status.textContent=words().preparing;
+    // Voice enumeration can complete asynchronously during a tap.
+    if(navigator.onLine===false)localVoice(payload.lang);
     let caption;
     try {
       let src;
@@ -445,18 +471,38 @@ export function bindSpeech(button,getData) {
       player=new Audio(src);player.onended=stop;
       button.removeAttribute('aria-busy');
       await player.play().catch(()=>{throw new Error('play');});
+      if(token===active)reveal();
     }catch(e){
       if(token!==active)return;
       if(snapshot!==current()){stop();return;}
       // Preserve the answer, even for a disconnected shopper or muted media.
       // Keep its snapshot so the next edit also clears this local caption.
       const attempted=snapshot;
-      stop();snapshot=attempted;
       const disconnected=navigator.onLine===false||e.message==='offline';
       const note=disconnected?offlineNotice(payload.lang):friendly(e);
-      try{status.textContent=(caption||readout(payload))+' '+note;}
-      catch{status.textContent=note;}
-      status.classList.toggle('bad',!disconnected);
+      try{caption=caption||readout(payload);}catch{}
+      const displayText=()=>{
+        if(token!==active)return;
+        stop();snapshot=attempted;
+        status.textContent=disconnected?[note,caption].filter(Boolean).join(' '):[caption,note].filter(Boolean).join(' ');
+        status.classList.toggle('bad',!disconnected);
+        reveal();
+      };
+      const voice=disconnected&&caption&&localVoice(payload.lang);
+      if(!voice||!window.SpeechSynthesisUtterance)return displayText();
+      try{
+        const speech=new SpeechSynthesisUtterance(caption);
+        speech.voice=voice;speech.lang=voice.lang;
+        speech.onend=()=>{if(token===active)stop();};
+        speech.onerror=displayText;
+        speech.onstart=()=>clearTimeout(timeout);
+        utterance=speech;
+        button.removeAttribute('aria-busy');
+        status.textContent=deviceVoice[payload.lang]+' '+caption;
+        reveal();
+        timeout=setTimeout(displayText,4500);
+        window.speechSynthesis.speak(speech);
+      }catch{displayText();}
     }
   });
   return stop;

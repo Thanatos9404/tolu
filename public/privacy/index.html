@@ -9,7 +9,7 @@
     <h1>Your list, your call.</h1>
     <p class="lead">Use the calculators without an account. You can type directly into the number fields without sending the contents of your basket to an AI service.</p>
     <h2>What stays on your device</h2>
-    <p>The calculators run in your browser. This tab may remember the shopping list, budget, receipt draft and the basket you moved between tools. Undo history lives in page memory. We remember the interface language on this device and cache the app and public examples for offline use. Audio, video and AI assistance need a connection.</p>
+    <p>The calculators run in your browser. This tab may remember the shopping list, budget, receipt draft and the basket you moved between tools. Undo history lives in page memory. We remember the interface language on this device and cache the app and public examples for offline use. Video, recordings and new AI readings need a connection. When offline, the app can read the answer using an installed voice if the browser reports a local match. Otherwise the answer stays on screen.</p>
     <p>If you choose to share or copy your list, your device passes the text to the app you select or your clipboard. Check the text and recipient before sending it. Clearing Tolu data cannot remove copies you have shared.</p>
     <p>Use the button below to remove Tolu’s saved drafts and language choice from this tab and reload the home page. Close other Tolu tabs on a shared device. Browsers may restore tabs after a restart. Clear site data in your browser to remove the offline files too.</p>
     <button id="forget">Clear saved Tolu data</button><p id="result" role="status"></p>
@@ -18,7 +18,7 @@
       <li><b>Photo</b> sends the cropped image when you ask Tolu to read it. Cover addresses, phone numbers, payment details and QR codes first. We re-encode the image to remove camera metadata.</li>
       <li><b>Speak</b> sends up to 20 seconds of audio when you choose Transcribe. You can correct the words before asking for the numbers.</li>
       <li><b>Paste text</b> sends your words to Sarvam when you choose online extraction. In My list, <b>Split lines on this device</b> works locally. <b>Read with Sarvam</b> sends the shopping note. Leave out contact details and private messages. Tolu keeps only the items you confirm in this tab.</li>
-      <li><b>Listen</b> uses a recorded clip for the sample or sends a sentence built from numbers, units and your chosen language. The shopkeeper tool translates a fixed question. Neither feature needs your name.</li>
+      <li><b>Listen</b> plays a recorded example or sends numbers, units and the language you choose. Tolu turns them into a sentence on its server for Sarvam to speak. Shopkeeper translations use fixed questions. Neither feature needs your name.</li>
     </ul>
     <p>These requests go through a Cloudflare Worker to Sarvam AI. Tolu does not store your input or results on an application server. Provider processing and retention are governed by <a href="https://docs.sarvam.ai/api/platform/data-retention">Sarvam’s retention settings</a>. Do not send sensitive information. Closing a dialog cannot recall information already sent.</p>
     <h2>What we count</h2>

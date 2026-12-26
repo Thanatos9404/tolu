@@ -1,0 +1,110 @@
+// Only public GETs during setup, everything else happens offline.
+// The clipboard is replaced inside the test page.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {languages} from '../public/lib/language.js';
+import {checkExample} from '../public/lib/check-example.js';
+import {words} from '../public/packs/words.js';
+import {listWords} from '../public/list/words.js';
+import {sharedNote} from '../public/list/shared-note.js';
+
+const origin=process.argv.find(arg=>arg.startsWith('http'))||'http://127.0.0.1:8787';
+assert.ok(['https://tolu.ringback-cloud.workers.dev','http://127.0.0.1:8787'].includes(origin));
+const browser=await chromium.launch({channel:'chrome',headless:true}),problems=[];
+try{
+  const c=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  await c.route('**/*',r=>{
+    const request=r.request(),u=new URL(request.url());
+    if(u.origin===origin&&request.method()==='GET'&&!u.pathname.startsWith('/api/'))return r.continue();
+    problems.push(u.pathname);return r.abort();
+  });
+  await c.addInitScript(()=>{
+    Object.defineProperty(navigator,'share',{value:undefined});
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}});
+  });
+  const p=await c.newPage();
+  p.setDefaultTimeout(8000);
+  p.on('pageerror',e=>problems.push(e.message));
+  const go=slug=>p.goto(origin+slug),el=id=>p.locator('#'+id),click=id=>el(id).click(),txt=id=>el(id).innerText();
+  const copied=async()=>{await click('share');return p.evaluate(()=>window.copied);};
+  const compare=async()=>p.locator('.go-find').click();
+  const gate=async pending=>{
+    for(const id of ['keep','share','send'])assert.equal(await el(id).isDisabled(),pending,id);
+    assert.equal(await el('mark').isVisible(),pending);
+    assert.equal(await el('sample-info').isVisible(),pending);
+  };
+  await go('/');
+  await p.waitForFunction(()=>!!navigator.serviceWorker?.controller,null,{timeout:23000});
+  await c.setOffline(true);
+  await p.locator('.actions .primary').click();
+  await el('empty-plan').waitFor();
+  assert.equal(await el('item').inputValue(),'');
+  assert.equal(await el('budget').inputValue(),'');
+  assert.deepEqual(await p.locator('#offers input').evaluateAll(ns=>ns.map(n=>n.value)),Array(6).fill(''));
+  await go('/packs/');
+  await el('empty-plan').waitFor();
+  await click('example');
+  assert.equal(await txt('pay'),'₹397');
+  assert.ok((await copied()).includes(words('en').sample));
+  await click('send');
+  await el('badge').waitFor();
+  await click('copy-plan');
+  await el('total').fill('397');
+  await click('check');
+  assert.ok(await el('outcome-badge').isVisible());
+  assert.ok((await txt('outcome-badge')).length);
+  for(const locale of Object.keys(languages)){
+    await go('/packs/?demo=atta&lang='+locale);
+    await el('item').fill(({hi:'चावल',te:'బియ్యం'})[locale]||'Rice');
+    await el('need').fill('4');
+    await p.locator('#offers [data-key=price]').first().fill('150');
+    await compare();
+    await gate(true);
+    assert.equal(await txt('pay'),'₹278');
+    assert.equal(await txt('shelf-warning'),checkExample[locale][0]);
+    assert.equal(await txt('shelf-confirm'),checkExample[locale][1]);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await click('counter-open');
+    assert.equal(await txt('counter-example'),words(locale).sample);
+    await click('counter-close');
+    await p.reload();
+    await el('shelf-review').waitFor();
+    await gate(true);
+    await el('shelf-checked').check();
+    await gate(false);
+    await p.locator('#offers [data-key=price]').nth(1).fill('215');
+    await compare();
+    assert.equal(await txt('pay'),'₹215');
+    await gate(true);
+    await el('shelf-checked').check();
+    await gate(false);
+    await click('undo');
+    await gate(true);
+    await click('clear');
+    assert.equal(await el('item').inputValue(),'');
+    assert.ok(await el('shelf-review').isHidden());
+    await go('/packs/?round=tight&lang='+locale);
+    const partial=await copied();
+    assert.ok(partial.includes('1 '+words(locale).kg+' '+words(locale).short),partial);
+    assert.ok(!/390|₹33\b/.test(partial),partial);
+    assert.ok(partial.includes(words(locale).sample));
+  }
+  await go('/packs/?demo=atta&lang=hi');
+  await click('keep');await el('sample').waitFor();
+  const list=await copied();
+  assert.ok(list.split('\n')[0].includes(listWords('hi').sample));
+  assert.equal(sharedNote(list).length,2);
+  await click('checkout');await el('badge').waitFor();
+  await go('/packs/?new=1&lang=hi');
+  await el('item').fill('चावल');
+  await el('need').fill('४');
+  await p.locator('#offers [data-key=size]').first().fill('२');
+  await p.locator('#offers [data-key=price]').first().fill('१५०');
+  await compare();await gate(false);
+  assert.equal(await txt('pay'),'₹300');
+  assert.ok(!(await copied()).includes(words('hi').sample));
+  await click('send');await el('copy-plan').waitFor();
+  assert.ok(await el('badge').isHidden());
+  assert.deepEqual(problems,[]);
+  console.log('PASS 11 languages · new shelf, example prices, checked handoff, edits, undo, offline replay, shortfall, list and bill labels');
+}finally{await browser.close();}

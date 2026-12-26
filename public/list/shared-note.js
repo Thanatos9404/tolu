@@ -23,7 +23,7 @@ export function sharedEntry(label,quantity) {
 export function sharedNote(source) {
   const text=checkNote(source).replace(/\r\n?/g,'\n');
   const lines=text.split('\n'), first=lines[0];
-  const words=formats.find(t=>first==='Tolu'+sep+t.title);
+  const words=formats.find(t=>first==='Tolu'+sep+t.title||first==='Tolu'+sep+t.title+sep+t.sample);
   if (!words) {
     // A damaged header or a partial copy should never add the heading,
     // totals, or quantities written inside a product name as groceries.
@@ -50,7 +50,7 @@ export function sharedNote(source) {
       if (!m) fail('shared');
       return {name:bits.join(sep),qty:parseQuantity(m[1]),price:parseMoney(m[2]),checked};
     });
-    canonical=listText({items,budget:null,sample:false},words);
+    canonical=listText({items,budget:null,sample:first!=='Tolu'+sep+words.title},words);
   } catch { fail('shared'); }
   if (canonical!==text) fail('shared');
   return items.map(({name,qty,checked})=>{
