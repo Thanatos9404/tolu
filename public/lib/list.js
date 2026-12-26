@@ -225,5 +225,9 @@ export function listText(list, words) {
     if (unpriced < valid.items.length) lines.push(words.knownTotal + ' · ' + money(subtotal));
     lines.push(words.pricesToCheck + ' · ' + unpriced);
   } else lines.push(words.total + ' · ' + money(total));
-  return ['Tolu · ' + words.title + (valid.sample && words.sample ? ' · ' + words.sample : ''), ...lines].join('\n');
+  // A sealed pack from a weighed comparison can look identical to an
+  // ordinary pack. Mark the whole message rather than exposing the quote.
+  const header='Tolu · '+words.title+(valid.sample && words.sample?' · '+words.sample:'');
+  const weighed=valid.items.some(row=>row.weigh);
+  return [header+(weighed?' · '+(words.weighed||'By weight'):''),...lines].join('\n');
 }

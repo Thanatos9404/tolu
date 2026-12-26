@@ -31,7 +31,7 @@ export function readMeasure(name) {
 
 function sameRow(a,b) {
   if (!a || !b || a.price !== null || b.price !== null || a.checked || b.checked) return false;
-  if (a.qty !== b.qty || !!a.keepQty !== !!b.keepQty || a.presetKey !== b.presetKey) return false;
+  if (!!a.example !== !!b.example || a.qty !== b.qty || !!a.keepQty !== !!b.keepQty || a.presetKey !== b.presetKey) return false;
   return a.presetKey ? true : a.name === b.name;
 }
 function selected(list,at) {
@@ -84,7 +84,7 @@ function proposal(list,match,pick) {
   if (!Array.isArray(pick) || !pick.length || pick.some(r=>r?.price == null)) throw Error('invalid');
   guardWeighed(list,pick);
   const incoming = checkedList({ budget:null,sample:false,items:pick.map(r=>({
-    name:r.name, qty:r.qty, price:r.price, checked:false, fromPicker:true
+    name:r.name, qty:r.qty, price:r.price, checked:false, fromPicker:true, ...(r.example===true?{example:true}:{})
   })) }).items;
   const replacement = list.items.slice();
   replacement.splice(at,1,...incoming.map(r=>row.keepQty ? {...r,keepQty:true} : r));

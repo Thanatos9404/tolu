@@ -6,7 +6,8 @@ export const films = Object.freeze({
   '/assets/launch.mp4': 8847969,
   '/assets/launch-hi.mp4': 8830774,
   '/assets/walkthrough.mp4': 14434727,
-  '/assets/family.mp4': 4812464
+  '/assets/family.mp4': 4812464,
+  '/assets/checkpoint-2.mp4': 3708562
 });
 
 export function rangeOf(value, size) {

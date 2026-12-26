@@ -400,6 +400,7 @@ $('item-form').addEventListener('submit', event => {
     if (picking ? previous?.keepQty : Number.isInteger(qty) && qty >= 2 && $('keep-qty').checked) {
       items[index].keepQty = true;
     }
+    if (previous?.example === true) items[index].example = true;
     if (previous?.name === name && previous.presetKey) items[index].presetKey = previous.presetKey;
     if (previous?.name === name && previous.fromPicker) items[index].fromPicker = true;
     applyRows(items, index);

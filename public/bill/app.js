@@ -1,3 +1,4 @@
+import { checkExample } from '../lib/check-example.js';
 import { paperReading } from './paper.js';
 import { helpWords } from '../lib/help-words.js';
 import { replayWords } from './replay-words.js';
@@ -135,7 +136,7 @@ const clean = () => ({
   source: 'manual', checked: false, sampleEdited: false, copied:false, linesVerified:false
 });
 const sample = () => ({
-  ...clean(), source: 'sample', checked: true,
+  ...clean(), source: 'sample', checked: true, exampleCart:true,
   items: [{ name: 'Atta 5 kg', qty: '1', price: '278' }, { name: 'Atta 2 kg', qty: '2', price: '119' }],
   expected: [{ name: 'Atta 5 kg', qty: '1', price: '278' }, { name: 'Atta 2 kg', qty: '1', price: '119' }],
   total: '516'
@@ -144,7 +145,7 @@ const sample = () => ({
 function milkSample(){
   const w=listWords(lang), name=w.milk+' 500 '+w.ml;
   return {
-    ...clean(), source:'sample', checked:true, example:'milk',
+    ...clean(), source:'sample', checked:true, example:'milk', exampleCart:true,
     items:[{name,qty:'1',price:'25'}, {name,qty:'1',price:'37'}],
     expected:[{name,qty:'2',price:'31'}],
     total:'62'
@@ -241,6 +242,8 @@ function restore() {
           (saved.source==='cart' || JSON.stringify(saved.items)===JSON.stringify(saved.expected)));
         saved.linesVerified=false;
       }
+      if (saved.source==='sample' && saved.expected.length) saved.exampleCart=true;
+      if (saved.exampleCart && saved.copied && saved.exampleReceipt==null) saved.exampleReceipt=true;
       // Header navigation resumes the current receipt. A new example or
       // checkout replaces it, but the shopper can undo that switch.
       if (!explicit || navigation === 'reload' || navigation === 'back_forward') {
@@ -330,7 +333,7 @@ function hydrateRow(section, data, index) {
     }
     drawRows(section);
     if (section === 'expected') suggestions();
-    onEdit();
+    onEdit(section);
     const next = field(section + '.' + Math.min(index, state[section].length - 1) + '.name');
     (next ?? $('plan-toggle')).focus();
   });
@@ -352,7 +355,7 @@ function add(section) {
   state[section].push(empty());
   if(section==='items')state.linesVerified=false;
   $(section).append(hydrateRow(section, state[section][index], index));
-  onEdit();
+  onEdit(section);
   field(section + '.' + index + '.name').focus();
 }
 function readRows(section) {
@@ -642,7 +645,18 @@ function publishSpeech(value) {
   document.dispatchEvent(new CustomEvent('tolu:bill', { detail }));
 }
 function refresh() {
-  const example = state.source === 'sample' || state.exampleCart === true;
+  // A receipt and a planned basket are independent sources. A fresh scan
+  // cannot certify the plan, and removing the plan cannot certify its copy.
+  if (!state.expected.length) {
+    delete state.exampleCart;
+    delete state.verifiedCart;
+  }
+  const cart = state.exampleCart === true, receipt = state.exampleReceipt === true;
+  const example = state.source === 'sample' || (cart && !state.verifiedCart) || (receipt && !state.verifiedReceipt);
+  $('sample-check').hidden = state.source === 'sample' || !(cart || receipt);
+  $('sample-sources').textContent = [t.sample,cart && t.plan,receipt && t.receipt].filter(Boolean).join(' · ');
+  $('sample-confirm').textContent = checkExample[lang][1];
+  $('example-verified').checked = !example && (cart || receipt);
   $('badge').hidden = !example && state.source !== 'assist';
   $('badge').textContent = example ? t.sample : t.draft;
   $('outcome-badge').hidden = !example;
@@ -682,11 +696,13 @@ function refresh() {
     $('welcome-text').textContent = fromCart ? t.readyText : t.welcomeText;
   }
   publishSpeech(display && !pending ? last : null);
-  setCashier(display && !pending && Math.abs(last.roundOff)<=100 && !last?.differences.some(byWeight) ? cashierView(last) : null, lang, state.source === 'sample' || state.exampleCart === true);
+  setCashier(display && !pending && Math.abs(last.roundOff)<=100 && !last?.differences.some(byWeight) ? cashierView(last) : null, lang, example);
   if (readyToCheck) persist();
 }
-function onEdit() {
+function onEdit(section='items') {
   resetErrors();
+  if (section==='expected') delete state.verifiedCart;
+  else delete state.verifiedReceipt;
   // A deleted or renamed plan item invalidates earlier confirmations.
   const plannedNames = new Set(state.expected.map(row => row.name.trim()));
   for (const row of state.items) if (row.match && !plannedNames.has(row.match)) delete row.match;
@@ -725,13 +741,15 @@ function translate(nextLang) {
   showNotice(notice);
   redraw(false);
 }
-function applyAssisted(data) {
+function applyAssisted(data,_terms,_savedCode,origin) {
   // Submitted values are drafts, even when a sum happens to match.
   if (!Array.isArray(data?.items) || data.items.length > billLimits.rows) {
     report(new BillError('rows', 'items')); return;
   }
   if (hasChanges()) remember();
-  state = { ...draftState(data), expected:state.expected };
+  state = { ...draftState(data), expected:state.expected,
+    exampleCart:state.exampleCart===true, verifiedCart:state.verifiedCart===true,
+    exampleReceipt:!!origin };
   showNotice('');
   redraw();
   $('review').focus({ preventScroll:true });
@@ -752,7 +770,7 @@ function editField(event) {
     if (area === 'items' && key === 'name') delete state.items[index].match;
     if (area === 'expected' && key === 'name') suggestions();
   }
-  onEdit();
+  onEdit(area);
 }
 $('receipt-form').addEventListener('input', editField);
 $('expected').addEventListener('input', editField);
@@ -824,11 +842,19 @@ $('edit').addEventListener('click', () => locate('items', 0, 'name'));
 $('copy-plan').addEventListener('click', () => {
   remember();
   state.items = clone(state.expected);
+  if(state.exampleCart) state.exampleReceipt=true;
   state.copied=true;
   state.linesVerified=false;
   drawRows('items');
   onEdit();
   $('total').focus();
+});
+$('example-verified').addEventListener('change',()=>{
+  if($('sample-check').hidden)return;
+  const checked=$('example-verified').checked;
+  if(state.exampleCart)state.verifiedCart=checked;
+  if(state.exampleReceipt)state.verifiedReceipt=checked;
+  refresh();
 });
 $('lines-verified').addEventListener('change',()=>{
   if(!state.copied)return;
@@ -868,7 +894,7 @@ $('plan-clear').addEventListener('click', () => {
   switchPanel('expected', false);
   drawRows('expected');
   suggestions();
-  onEdit();
+  onEdit('expected');
   $('plan-toggle').focus();
 });
 document.querySelector('.tools [aria-current]').addEventListener('click', event => {

@@ -46,7 +46,7 @@ const storage='tolu.packs.v1';
 let match=null;
 function linkedShelf(){
   const fields=targetFields(match);
-  return {...empty(),...fields,offers:[blankRow(fields.unit),blankRow(fields.unit)]};
+  return {...empty(),...fields,...(match.row.example?{fromSample:true}:{}),offers:[blankRow(fields.unit),blankRow(fields.unit)]};
 }
 function load(){
   const query=new URL(location.href).searchParams;
@@ -75,7 +75,7 @@ let state=load(),t=words(getLang()),selection=null,undo=[],timer,lastBefore,focu
 const isSample=()=>Object.hasOwn(samples,state.source);
 // A partial edit can leave example prices, quantities or the sample budget.
 const editedExample=()=>state.fromSample===true && !state.shelfChecked;
-const examplePrices=()=>isSample()||!!state.savedCode||editedExample();
+const examplePrices=()=>isSample()||!!state.savedCode||state.liveSample===true||editedExample();
 function reviewShelf(){
   const review=state.fromSample===true, pending=editedExample();
   $('shelf-review').hidden=!review;
@@ -171,7 +171,7 @@ function labels(){
   $('mark').textContent=state.savedCode?shelfBook.badge():examplePrices()?t.sample:state.source==='assist'?t.draft:t.edited;
   $('mark').hidden=!examplePrices()&&state.source!=='assist';
   reviewShelf();
-  $('samples').hidden=!isSample()&&!state.fromSample;
+  $('samples').hidden=!!match||(!isSample()&&!state.fromSample);
   $('example').hidden=!!match||isSample()||!!state.fromSample;
   $('sample-info').hidden=!examplePrices();
   for(const b of $('samples').children)b.setAttribute('aria-pressed',String(b.dataset.s===state.source));
@@ -186,8 +186,9 @@ function draw(){
   renderOffers();update(false);
 }
 function editedSample(renamed=false){
-  if(state.savedCode){
+  if(state.savedCode||state.liveSample){
     delete state.savedCode;
+    delete state.liveSample;
     state.fromSample=true;
   }
   if(isSample()){
@@ -386,9 +387,10 @@ function forgetNote(){
   const details=$('reference');
   details.hidden=true;details.open=false;details.querySelector('p').textContent='';
 }
-function enterManually({reason,originalText}){
+function enterManually({reason,originalText,origin}){
   const next=match?linkedShelf():empty();
   next.limited=reason==='stock';
+  if(origin)next.fromSample=true;
   if(reason==='loose'&&base(next.unit)==='g')next.weigh=scale();
   replace(next,'new');
   if(originalText){
@@ -405,15 +407,18 @@ function replace(next,kind='sample'){
   if(kind==='new')$('item').focus();
   if(kind==='assist'){$('caution').scrollIntoView({block:'nearest'});if(!state.need)$('need').focus();}
 }
-function importDraft(d,_terms,savedCode){
+function importDraft(d,_terms,savedCode,origin){
   const unit=d.unit||'g',next=empty();next.source='assist';next.name=d.name||'';
   if(savedCode)next.savedCode=savedCode;
+  else if(origin==='sample')next.liveSample=true;
+  else if(origin==='edited')next.fromSample=true;
   next.unit=spec(d.need??(unit==='pcs'?1:1000),unit);
   next.need=convert(d.need,next.unit);next.budget=fromRs(d.budget);
   if(match){
     const fields=targetFields(match);
     if(!next.name)next.name=fields.name;
     if(!next.budget)next.budget=fields.budget;
+    if(match.row.example&&!origin)next.fromSample=true;
     // A missing or uncertain amount still needs an explicit decision.
   }
   next.offers=d.offers.map(o=>{

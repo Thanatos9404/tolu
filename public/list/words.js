@@ -275,5 +275,5 @@ export function listWords(code) {
   const { optional, left, over, share, copy, copied, compare, note, flour, milk, soap, kg, ml } = pack;
   const [revise,previous,latest,replace,both,locked]=change[locale];
   return { ...bill, ...listLabels[locale], revise,previous,latest,replace,both,locked, packs: pack.name, example: pack.try, optional, left, over, share,
-    copy, copied, compare, note, flour, milk, soap, kg, ml, transferError: pack.noStorage };
+    copy, copied, compare, note, flour, milk, soap, kg, ml, weighed:looseWords[locale].weighed, transferError: pack.noStorage };
 }

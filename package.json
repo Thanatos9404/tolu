@@ -34,6 +34,7 @@
     "test:phrases": "node tests/counter-browser.mjs",
     "test:counter": "node tests/counter.mjs",
     "test:weight-math": "node tests/weight-oracle.mjs && node tests/weight-boundaries.mjs",
+    "test:sample-origin": "node tests/sample-origin.mjs",
     "test:weight-trip": "node tests/weight-trip.mjs",
     "test:loose-counter": "node tests/loose-counter-browser.mjs",
     "test:saved-clip": "node tests/saved-clip.mjs",

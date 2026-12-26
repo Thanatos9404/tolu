@@ -33,10 +33,10 @@ function entry({ pane, heading, code, dialog, focusStep, show, process, button, 
   saved.setAttribute('aria-describedby',savedHint.id);
   const send=button(w.liveButton,()=>{
     if(!area.value.trim()){area.focus();show(t.emptyText,true);return;}
-    const input=area.value.trim();
+    const input=area.value.trim(),origin=area.value===shelfSamples[chosen].text?'sample':'edited';
     process(async signal=>{
       const result=await api('read',{kind:'packs',text:input},signal);
-      if(!signal.aborted)preview(result,null,restore,input);
+      if(!signal.aborted)preview(result,null,restore,input,null,origin);
     },t.reading);
   });
   send.setAttribute('aria-describedby',liveHint.id);

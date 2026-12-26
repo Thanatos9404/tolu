@@ -1,6 +1,7 @@
 import { builtInNote, fixedQuestion, questionChoices, showQuestion } from './counter-questions.js';
 import { deviceVoice, recordingLabel } from './check-example.js';
 import { readout, offlineNotice, packSpeechRequest } from './readout.js';
+import { words as billWords } from '../bill/words.js';
 import { helpWords } from './help-words.js';
 import { amountWords } from '../bill/amount-words.js';
 import { replayWords } from '../bill/replay-words.js';
@@ -205,32 +206,36 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
   });
   window.addEventListener('pageshow',e=>{if(e.persisted)labels();});
 
-  function textEntry(transcript='',fromSpeech=false){
-    if(shopping)return notes.entry({pane,title,dialog,transcript,fromSpeech,focusStep,show,process,
+  // Only the control that provided the data sets its origin. Keep it in
+  // the current edit or retry closure, never in an API request or reply.
+  function textEntry(transcript='',fromSpeech=false,origin){
+    if(shopping)return notes.entry({pane,title,dialog,transcript,fromSpeech,origin,focusStep,show,process,
       button,el,row,api,common:words(),onResult});
     const t=words(),example=packs?t.packExample:t.billExample;
     pane.replaceChildren();title.textContent=fromSpeech?t.heard:tr(2);
     const area=el('textarea'),label=el('label','',fromSpeech?t.editSpeech:packs?t.packHint:t.billHint);
     area.maxLength=950;area.placeholder=example;area.dir='auto';area.value=transcript;area.rows=5;
     label.append(area);
-    const sample=button(tr(10),()=>{area.value=example;show();area.focus();},'tolu-sample');
+    area.oninput=()=>{if(origin)origin='edited';};
+    const sample=button(tr(10),()=>{area.value=example;origin='sample';show();area.focus();},'tolu-sample');
     const submit=button(tr(packs?4:5),()=>{
       if(!area.value.trim()){area.focus();show(t.emptyText,true);return;}
       process(async signal=>{
         const result=await api('read',{kind,text:area.value.trim()},signal);
-        if(!signal.aborted)preview(result,null,()=>textEntry(area.value,fromSpeech),area.value);
+        if(!signal.aborted)preview(result,null,()=>textEntry(area.value,fromSpeech,origin),area.value,null,origin);
       },t.reading);
     },'tolu-primary');
     pane.append(label,fromSpeech?submit:row(sample,submit));
     if(packs&&book&&!fromSpeech){
-      const other=button(book.title(),()=>openBook(getLang(),()=>textEntry(area.value,fromSpeech)),'shelf-open');
+      const other=button(book.title(),()=>openBook(getLang(),()=>textEntry(area.value,fromSpeech,origin)),'shelf-open');
       pane.append(other);
     }
     if(!pane.inert)focusStep();
   }
-  function preview({draft,terms},canvas,back,originalText='',savedCode){
+  function preview({draft,terms},canvas,back,originalText='',savedCode,origin){
     const t=words();pane.replaceChildren();title.textContent=savedCode?book.badge():t.draft;
     if(savedCode)pane.append(el('p','saved-source',book.hint()));
+    else if(origin)title.textContent+=' · '+billWords(getLang()).sample;
     const reason=packs?reviewOf(draft,terms,!!canvas):null;
     const q=questions[getLang()]||questions.en;
     const prompt=el('p',reason?'tolu-message bad tolu-check':'',reason?q[reason]:tr(6));
@@ -262,7 +267,7 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
       },'tolu-primary');
       const enter=button(q.manual,()=>{
         dialog.close();
-        onManual({reason,originalText});
+        onManual({reason,originalText,origin:savedCode?'sample':origin});
       });
       pane.append(row(enter,revise));
       return;
@@ -318,13 +323,13 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
       const round=draft.roundOff?' · '+pricing.round.replace(/,?\s*₹$/u,'')+' '+(draft.roundOff<0?'−':'+')+rs(Math.abs(draft.roundOff)):'';
       pane.append(el('p','',t.printed+' '+rs(draft.total)+' · '+t.fees+' '+rs(draft.fees)+' · '+t.discount+' '+rs(draft.discount)+round));
     }
-    pane.append(row(button(t.back,back),button(tr(3),()=>{dialog.close();onResult(draft,terms,savedCode);},'tolu-primary')));
+    pane.append(row(button(t.back,back),button(tr(3),()=>{dialog.close();onResult(draft,terms,savedCode,origin);},'tolu-primary')));
     dialog.scrollTop=0;
   }
   function picture(){
     const t=words();show();title.textContent=t.photo;
     const choose=el('input');choose.type='file';choose.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';
-    const load=async (file,signal,cropValues=[0,0])=>{
+    const load=async (file,signal,cropValues=[0,0],origin)=>{
       const image=await photo(file);
       if(signal.aborted)return;
       title.textContent=t.photo;
@@ -354,13 +359,13 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
         const c=el('canvas'), pic=new Image();pic.src='data:image/jpeg;base64,'+data;await pic.decode();
         if(signal.aborted)return;
         c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0);
-        preview(result,c,()=>process(next=>load(file,next,cuts)));
+        preview(result,c,()=>process(next=>load(file,next,cuts,origin)),'',null,origin);
       },packs?t.scanShelf:t.scanBill),'tolu-primary');
       pane.append(el('p','',t.trim),previewImage,crop,row(button(t.change,picture),send));
     };
     const sample=button(tr(10),()=>process(async signal=>{
       const r=await fetch('/assets/'+(packs?'shelf':'bill')+'.jpg',{signal});
-      await load(await r.blob(),signal);
+      await load(await r.blob(),signal,[0,0],'sample');
     }),'tolu-sample');
     choose.onchange=()=>{if(choose.files[0])process(signal=>load(choose.files[0],signal));};
     pane.replaceChildren(el('p','',packs?t.packPhoto:t.billPhoto),choose,button(t.take,()=>choose.click(),'tolu-primary'),sample);focusStep();
@@ -374,13 +379,13 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
     const sample=button(packs||shopping?t.noteDemo:t.billDemo,()=>process(async signal=>{
       const r=await fetch('/assets/voice/'+(shopping?'shopping-hi':packs?'offer-hi':'receipt-en')+'.mp3',{signal});
       const blob=await r.blob();if(signal.aborted)return;
-      which.value=packs||shopping?'hi':'en';await review(blob,signal);
+      which.value=packs||shopping?'hi':'en';await review(blob,signal,'sample');
     }),'tolu-sample');
     file.onchange=()=>{
       const blob=file.files[0];file.value='';
       if(blob)process(signal=>review(blob,signal));
     };
-    async function review(blob,signal){
+    async function review(blob,signal,origin){
       if(signal.aborted)return;
       if(blob.size>5000000)throw new Error('clipSize');
       // Review and send the same mono WAV. An unsupported clip cannot be sent.
@@ -389,7 +394,7 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
       audioPlayer(new Blob([audio],{type:'audio/wav'}),recordingLabel[getLang()]);
       const send=button(t.transcribe,()=>process(async signal=>{
         const result=await api('listen',{kind,data:toBase64(audio),lang:which.value},signal);
-        if(!signal.aborted)textEntry(result.transcript,true);
+        if(!signal.aborted)textEntry(result.transcript,true,origin);
       },t.listening),'tolu-primary');
       pane.replaceChildren(label,row(button(t.again,voice),send));
     }

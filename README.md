@@ -10,6 +10,10 @@ Sarvam reads your voice note or receipt photo. You check what it heard. Your pho
 
 Built by Yashvardhan Thanvi for **Save More Money**, track 03 at the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon). [Open Tolu](https://tolu.ringback-cloud.workers.dev/) · [36-second launch](https://youtu.be/7ed3ixH_aPA) · [हिन्दी में देखें](https://tolu.ringback-cloud.workers.dev/assets/launch-hi.mp4)
 
+**Checkpoint 2** · [Watch 15 seconds of the live app](https://tolu.ringback-cloud.workers.dev/assets/checkpoint-2.mp4). A shopper asks “कौन सा लूँ?” (“Which one should I buy?”). Saaras returns the Hindi transcript. After a price check, Pack Picker shows 7 kg for ₹397 with ₹3 left. This is one continuous segment of the 77-second recording, including the service waits. [See how it works](docs/checkpoint-2.md).
+
+[Watch a different trip in Hindi](https://youtube.com/shorts/joyyyJVQTU4). One voice note, three groceries and a ₹5 difference at the till.
+
 ## Start locally
 
 Use Node.js 22.13+ and npm. The calculator, list, bill editor, recorded examples and test suite need no Sarvam account.
@@ -87,7 +91,7 @@ For a live calculator check, add `--public`. It makes six requests to [Tolu’s 
 
 For a count, write `3 × साबुन`. If you paste `3 साबुन`, Tolu asks whether the 3 means three soaps or belongs to the name. It checks a short list of common groceries. Always review the quantities.
 
-**Another person is doing the shopping?** Share the checklist from My list. They can paste the whole message into their own list, even in a different interface language. Tolu checks the format locally. It leaves completed or repeated items unselected, clears old prices and keeps the recipient’s own budget. Review up to 12 items at once. One Undo reverses the import.
+**Another person is doing the shopping?** Share the checklist from My list. They can paste the whole message into their own list, even in a different interface language. Tolu checks the format locally. It leaves completed or repeated items unselected, clears old prices and keeps the recipient’s own budget. Review up to 12 items at once. One Undo reverses the import. A weighed checklist can be read at the shop. The recipient must confirm the weighing rules in Pack Picker to create their own order.
 
 **Shopping before you know all the prices?** [Try this list](https://tolu.ringback-cloud.workers.dev/list/?demo=tea) in a fresh tab or enter ₹160, two milk pouches at ₹31 each, soap at ₹34, and tea with its price blank. The known subtotal is ₹96. That leaves [up to ₹64 for tea](docs/field/tea-hi.png). Tick tea to enter its shelf price. A blank means unknown. Enter ₹0 only for a free item.
 

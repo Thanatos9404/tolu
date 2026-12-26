@@ -23,6 +23,10 @@ export function sharedEntry(label,quantity) {
 export function sharedNote(source) {
   const text=checkNote(source).replace(/\r\n?/g,'\n');
   const lines=text.split('\n'), first=lines[0];
+  // A message cannot prove the scale step, stock, minimum, or consent
+  // to mix. Never turn that order into editable list rows or upload it.
+  if (formats.some(t=>['Tolu'+sep+t.title,'Tolu'+sep+t.title+sep+t.sample].some(
+      title=>first===title+sep+t.weighed))) fail('weighed');
   const words=formats.find(t=>first==='Tolu'+sep+t.title||first==='Tolu'+sep+t.title+sep+t.sample);
   if (!words) {
     // A damaged header or a partial copy should never add the heading,
@@ -55,6 +59,7 @@ export function sharedNote(source) {
   if (canonical!==text) fail('shared');
   return items.map(({name,qty,checked})=>{
     const row=sharedEntry(name,qty);
+    if(first!=='Tolu'+sep+words.title)row.example=true;
     return checked ? {...row,completed:true} : row;
   });
 }

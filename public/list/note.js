@@ -1,3 +1,4 @@
+import { weighReview } from '../lib/weigh-review.js';
 import { getLang } from '../lib/language.js';
 import { billLimits } from '../lib/audit.js';
 import { sharedNote, sharedEntry, reviewChecklist } from './shared-note.js';
@@ -9,6 +10,7 @@ import { listWords } from './words.js';
 const words=()=>noteWords[getLang()]||noteWords.en;
 function error(e) {
   const code=({too_many:'tooMany',too_large:'limit',prices:'noPrices'})[e.message]||e.message;
+  if (code==='weighed') return weighReview[getLang()].fixed;
   if (code==='errRows') return listWords(getLang()).errRows;
   if (Object.hasOwn(words(),code)) return words()[code];
 }
@@ -23,7 +25,7 @@ export function shoppingNotes(current) {
     area.autocomplete='off';area.spellcheck=false;
     // Check the full pasted string. Silently clipping a long note would lose groceries.
     label.append(area);
-    const sample=button(common.sample,()=>{area.value=t.example;show();area.focus();},'tolu-sample');
+    const sample=button(common.sample,()=>{area.value=t.example;ui={...ui,origin:'sample'};show();area.focus();},'tolu-sample');
     const back=resume&&button(t.review,resume,'tolu-primary');
 
     const localReview=source=>{
@@ -81,19 +83,23 @@ export function shoppingNotes(current) {
     // Revalidate structured results before placing them in editable inputs.
     const validate=mode==='shared'?sharedEntry:checkedEntry;
     const rows=checkBatch(items,maxNote.rows,validate);
-    const example=mode==='example',copy=clipWords[getLang()];
+    const saved=mode==='example',copy=clipWords[getLang()];
+    // A live example can still be edited or sent back to the note editor.
+    // Only the prerecorded clip gets the saved Hindi transcript treatment.
+    const example=saved||!!ui.origin||items.some(item=>item.example===true);
+    const heading=t.review+(example?' · '+l.sample:'');
     const original=el('details','tolu-original'),text=el('p','',source);
     text.dir='auto';text.style.whiteSpace='pre-wrap';
-    if(example)text.lang='hi';
-    original.append(el('summary','',example?copy.transcript:t.note),text);
+    if(saved)text.lang='hi';
+    original.append(el('summary','',saved?copy.transcript:t.note),text);
     const list=el('div','note-rows'), controls=[];
     const existing=new Set(current().items.map(x=>noteKey(x.name)));
     const more=button(t.more,()=>{create({name:'',qty:1});controls.at(-1).name.focus();});
     const edit=button(t.edit,()=>{
       // Reopen the same edited rows when the original note has not changed.
       const saved=[...pane.childNodes];
-      entry({...ui,transcript:source},()=>{
-        pane.replaceChildren(...saved);title.textContent=t.review;show();focusStep();
+      entry({...ui,transcript:source,origin:example?'sample':undefined},()=>{
+        pane.replaceChildren(...saved);title.textContent=heading;show();focusStep();
       });
       pane.querySelector('textarea').focus();
     });
@@ -195,9 +201,9 @@ export function shoppingNotes(current) {
       }
       list.append(box);refresh();
     }
-    title.textContent=t.review;
+    title.textContent=heading;
     rows.forEach((x,i)=>create({...x,completed:items[i].completed===true,choice:mode==='local'&&items[i].choice},validate));
-    pane.replaceChildren(el('p','',t.prices),original,list,more,example?add:row(edit,add));
+    pane.replaceChildren(el('p','',t.prices),original,list,more,saved?add:row(edit,add));
     if(!pane.inert)focusStep();
   }
   function example(ui) {
