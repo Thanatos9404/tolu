@@ -86,6 +86,7 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 .product-info { flex: 1; min-width: 0; display: grid; gap: 3px }
 .product-info bdi { overflow-wrap: anywhere; font-weight: 800; font-size: 17px; line-height: 1.4 }
 .product-info small { font-weight: 650; font-size: 14px; color: var(--muted) }
+.product-info .kept-qty { color: var(--green-dark); font-weight: 750 }
 .pending { display: flex; gap: 5px 10px; flex-wrap: wrap; align-items: center }
 .price-tag { padding: 3px 9px; background: #fff0bc; color: #704308; font-size: 13px; font-weight: 800; border-radius: 10px }
 .subtotal { font-weight: 800; font-size: 17px; white-space: nowrap }
@@ -159,7 +160,7 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 .budget-field { font-size: 15px; font-weight: 750; min-height: 48px; flex-wrap: wrap }
 .budget-field span { flex: 1 1 105px }
 .budget-field input { flex: 1 1 140px; max-width: 100%; text-align: right }
-.budget-field input, #item-form input, #plain {
+.budget-field input, #item-form input:not([type=checkbox]), #plain {
   display: block;
   border: 1px solid #c7d7c9;
   border-radius: 12px;
@@ -170,15 +171,20 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
   height: 47px;
   color: var(--ink);
 }
-.budget-field input:focus, #item-form input:focus {
+.budget-field input:focus, #item-form input:not([type=checkbox]):focus {
   background: #f2faf2; box-shadow: 0 0 0 3px #14845124; border-color: #178853; outline: 0;
 }
 .budget-field input[aria-invalid="true"], #item-form input[aria-invalid="true"] { border-color: var(--terracotta) }
 .adjustment { margin-top: 14px; padding: 12px 14px 4px; border-radius: 14px; background: #fff1cc; color: #563c12; font-size: 14px }
 .adjustment p { margin-top: 4px }
 .adjustment strong { font-weight: 800 }
-.adjustment button { text-align: left; color: #065236 }
-#revert { display: flex; margin: 8px 0 -8px auto }
+.quantity-actions, .quantity-result { display: flex; align-items: center; gap: 12px }
+.quantity-actions { justify-content: space-between; flex-wrap: wrap; row-gap: 0 }
+.quantity-actions button { text-align: left; color: #065236; min-height: 44px; min-width: 44px; max-width: 100%; padding-block: 5px }
+#keep-current { color: #674711 }
+#kept { font-size: 14px; font-weight: 750; color: var(--green-dark); margin-top: 12px; min-width: 0 }
+#kept:empty { display: none }
+#revert { display: flex; flex: none; min-width: 44px; min-height: 44px; max-width: 48%; margin: 8px 0 -8px auto }
 #partial { cursor: pointer; font-size: 14px; font-weight: 700; padding-block: 9px 0; gap: 9px; min-height: 47px }
 #picked-only { width: 19px; height: 19px; flex: 0 0 19px; margin: 0; accent-color: var(--green) }
 #checkout-note { margin-top: 12px; font-size: 14px; font-weight: 650; color: #45564d }
@@ -227,7 +233,13 @@ body:has(dialog[open]) { overflow: hidden }
 #shelf-item { font-size: 17px; font-weight: 750; color: var(--green-dark); margin-top: -6px }
 #item-form h2 { font-weight: 800; font-size: 25px; line-height: 1.3 }
 #item-form label { min-width: 0; display: grid; gap: 6px; font-size: 14px; color: #43594a; font-weight: 750 }
-#item-form input { width: 100%; background: #fdfefb }
+#item-form input:not([type=checkbox]) { width: 100%; background: #fdfefb }
+#item-form #keep-field {
+  grid-column: 1/-1; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  min-height: 44px; margin-block: -4px; color: var(--ink);
+}
+#keep-qty { width: 19px; height: 19px; flex: 0 0 19px; margin: 0; accent-color: var(--green) }
+#keep-hint { display: block; font-size: 13px; font-weight: 600; color: var(--muted) }
 #editor-error { margin-block: 0 }
 #line-amount { font-size: 15px; font-weight: 750; color: var(--green-dark); min-height: 23px }
 #line-amount.hint { font-size: 14px; font-weight: 650; color: var(--muted) }

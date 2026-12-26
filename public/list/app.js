@@ -2,6 +2,8 @@ import { billLimits, lineAmount, parseMoney, parseQuantity } from '../lib/audit.
 import { getLang, mountLanguages } from '../lib/language.js';
 import { checkedList, emptyList, forBill, listText, money, oneLess, readList, takePending, totals, writeList } from '../lib/list.js';
 import { listWords, localItem } from './words.js';
+import { mountAssist } from '../lib/assist.js';
+import { shoppingNotes } from './note.js';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
@@ -106,6 +108,7 @@ function grocery(row, index) {
     li.classList.toggle('wide', amount.textContent.length > 7);
     label.append(amount);
   }
+  if (row.keepQty) info.append(make('small', 'kept-qty', t.qtyKept));
   edit.type = 'button';
   edit.setAttribute('aria-label', t.itemEdit + ' · ' + row.name);
   edit.append(icon('pencil'));
@@ -187,11 +190,14 @@ function summarize() {
   $('remaining-label').textContent = unpriced ? t.pricesToCheck : t.toPick;
   $('remaining').textContent = unpriced ? String(unpriced) : money(remaining);
   const suggestion = budgetValid && balance < 0 ? oneLess(list) : null;
+  $('kept').replaceChildren();
   $('revert').hidden = true;
   $('adjustment').hidden = !suggestion;
   $('suggestion').replaceChildren();
   if (suggestion) {
     const row = list.items[suggestion.index];
+    $('reduce').textContent = t.apply.replace('{qty}', suggestion.qty);
+    $('keep-current').textContent = t.keepCurrent.replace('{qty}', row.qty);
     $('suggestion').append(make('bdi', '', row.name), ' · ' + t.qty + ' ' + row.qty + ' → ' + suggestion.qty,
       make('br'), t.total + ' · ' + money(suggestion.total));
   }
@@ -242,18 +248,23 @@ $('all').addEventListener('click', () => {
   commit({ ...list, items: list.items.map(row => row.price === null ? row : { ...row, checked }) });
 });
 $('picked-only').addEventListener('change', () => checkoutAmount());
-$('reduce').addEventListener('click', () => {
+function adjustQuantity(keep) {
   const suggestion = oneLess(list);
   if (!suggestion || !$('budget-error').hidden) return;
   const items = [...list.items];
-  items[suggestion.index] = { ...items[suggestion.index], qty: suggestion.qty };
+  const row = items[suggestion.index];
+  items[suggestion.index] = keep ? { ...row, keepQty: true } : { ...row, qty: suggestion.qty };
   commit({ ...list, items });
+  if (keep) $('kept').append(make('bdi', '', row.name), ' · ' + t.qtyKept);
   $('revert').hidden = false;
   $('revert').focus({ preventScroll: true });
-});
+}
+$('reduce').addEventListener('click', () => adjustQuantity(false));
+$('keep-current').addEventListener('click', () => adjustQuantity(true));
 $('revert').addEventListener('click', () => {
+  const trigger = $('kept').hasChildNodes() ? $('keep-current') : $('reduce');
   $('undo').click();
-  $('reduce').focus({ preventScroll: true });
+  trigger.focus({ preventScroll: true });
 });
 $('example').addEventListener('click', () => {
   commit(starter());
@@ -277,7 +288,7 @@ $('undo').addEventListener('click', () => {
 
 function clearEditError() {
   $('editor-error').hidden = true;
-  for (const input of $('item-form').querySelectorAll('input')) {
+  for (const input of $('item-form').querySelectorAll('input[aria-invalid]')) {
     input.removeAttribute('aria-invalid');
     input.removeAttribute('aria-describedby');
   }
@@ -291,6 +302,10 @@ function showEditError(field, message) {
   $(field).focus();
 }
 function linePreview() {
+  // Only whole quantities of two or more are eligible for a reduction.
+  let qty;
+  try { qty = parseQuantity($('qty').value); } catch { /* Validate on submit. */ }
+  $('keep-field').hidden = picking || !Number.isInteger(qty) || qty < 2;
   const blank = !$('price').value.trim();
   $('line-amount').classList.toggle('hint', blank && !picking);
   if (blank && !picking) {
@@ -299,8 +314,8 @@ function linePreview() {
   }
   let amount = '—';
   try {
-    const qty = parseQuantity($('qty').value), price = parseMoney($('price').value);
-    if (qty !== null && price !== null) amount = money(lineAmount(qty, price));
+    const price = parseMoney($('price').value);
+    if (qty != null && price !== null) amount = money(lineAmount(qty, price));
   } catch { /* Report a specific error on submit. */ }
   $('line-amount').textContent = t.amount + ' · ' + amount;
 }
@@ -328,6 +343,7 @@ function openEditor(index, atShelf = false) {
   $('price').autofocus = picking;
   $('item').autofocus = !picking;
   $('qty').value = row ? String(row.qty) : '1';
+  $('keep-qty').checked = row?.keepQty === true;
   $('save').textContent = picking ? t.saveTick : row ? t.done : t.add;
   clearEditError();
   linePreview();
@@ -360,6 +376,9 @@ $('item-form').addEventListener('submit', event => {
     const items = [...list.items], index = editing < 0 ? items.length : editing;
     const previous = items[index];
     items[index] = { name, qty, price, checked: price !== null && (picking || !!previous?.checked) };
+    if (picking ? previous?.keepQty : Number.isInteger(qty) && qty >= 2 && $('keep-qty').checked) {
+      items[index].keepQty = true;
+    }
     if (previous?.name === name && previous.presetKey) items[index].presetKey = previous.presetKey;
     if (previous?.name === name && previous.fromPicker) items[index].fromPicker = true;
     applyRows(items, index);
@@ -455,7 +474,23 @@ if (start.searchParams.has('demo')) {
   history.replaceState(history.state, '', start);
 }
 render();
+mountAssist($('shopping-note'), {
+  kind:'list', notes:shoppingNotes(()=>list),
+  onResult(rows) {
+    const first=list.items.length;
+    commit({ ...list, items:[...list.items,...rows] });
+    const start=$('groceries').children[first];
+    start.querySelector('input').focus({preventScroll:true});
+    start.scrollIntoView({block:'nearest'});
+  }
+});
 document.querySelector('.workspace').inert = false;
+if (start.searchParams.get('note') === '1') {
+  start.searchParams.delete('note');
+  history.replaceState(history.state, '', start);
+  // The link can open an empty editor. It never reads the clipboard or sends input.
+  if (!problem && start.searchParams.get('review')!=='1') $('shopping-note').querySelector('button')?.click();
+}
 if (start.searchParams.get('review') === '1') {
   start.searchParams.delete('review');
   history.replaceState(history.state, '', start);

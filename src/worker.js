@@ -1,5 +1,6 @@
 import { extract, transcribe, flagTerms, question, readBill, synthesize, ServiceError, inputs, questions } from './sarvam.js';
 import { sentence } from './speech.js';
+import { listIssue } from './note.js';
 import { dayOf } from './quota.js';
 import { handleMcp } from './mcp.js';
 import { films, serveFilm } from './film.js';
@@ -53,12 +54,21 @@ function binary(s) {
   try {return Uint8Array.from(atob(s),c=>c.charCodeAt(0));} catch{fail('format');}
 }
 export function plan(route,d) {
+  if(d.kind==='list') {
+    if(route==='read'){
+      if(Object.keys(d).some(k=>!['kind','text'].includes(k)))fail();
+      const issue=listIssue(d.text);
+      if(issue)fail(issue,issue==='too_large'?413:400);
+      return {action:'text',text:d.text.trim()};
+    }
+    if(route!=='listen'||Object.keys(d).some(k=>!['kind','lang','data'].includes(k)))fail();
+  }
   if(route==='speak') return {action:'speak',text:sentence(d)};
   if(route==='ask') {
     if(!Object.hasOwn(questions,d.id)||typeof d.id!=='string'||!inputs.includes(d.lang))fail();
     return {action:'ask'};
   }
-  if(!['packs','bill'].includes(d.kind))fail();
+  if(!['packs','bill','list'].includes(d.kind))fail();
   if(route==='photo'){
     const bytes=jpeg(binary(d.data));
     return {action:d.kind==='packs'?'shelf':'bill',bytes};
@@ -82,6 +92,7 @@ async function call(key,d,p) {
       return {transcript};
     }
     case 'text':{
+      if(d.kind==='list')return {draft:await extract(key,'list',p.text)};
       const [draft,terms]=await Promise.all([extract(key,d.kind,p.text),d.kind==='packs'?
         flagTerms(key,p.text).catch(()=>({unchecked:true})):null]);
       return {draft,terms};

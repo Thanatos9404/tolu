@@ -1,8 +1,9 @@
-const CACHE='tolu-2026.12.26-v14';
+const CACHE='tolu-2026.12.26-v15';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
   '/demo/','/demo/demo.css','/demo/app.js','/assets/share.jpg',
   '/practice/','/practice/shop.css','/practice/shop.js','/lib/practice.js','/assets/milk-carton.svg',
+  '/list/shared-note.js','/list/note-words.js','/list/note.js','/list/note.css','/lib/note-list.js',
   '/list/','/list/list.css','/list/app.js','/list/words.js','/lib/list.js',
   '/landing.css','/landing.js','/packs/packs.css','/packs/counter.css','/packs/counter.js','/packs/app.js','/packs/words.js',
   '/bill/bill.css','/bill/cashier.css','/bill/cashier.js','/bill/confirmation.js','/bill/app.js','/bill/words.js','/privacy/privacy.css','/privacy/clear.js',

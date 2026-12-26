@@ -17,7 +17,7 @@
     <ul>
       <li><b>Photo</b> sends the cropped image when you ask Tolu to read it. Cover addresses, phone numbers, payment details and QR codes first. We re-encode the image to remove camera metadata.</li>
       <li><b>Speak</b> sends up to 20 seconds of audio when you choose Transcribe. You can correct the words before asking for the numbers.</li>
-      <li><b>Paste text</b> sends the text for extraction when you ask Tolu to read it.</li>
+      <li><b>Paste text</b> sends your words to Sarvam when you choose online extraction. In My list, <b>Split lines on this device</b> works locally. <b>Read with Sarvam</b> sends the shopping note. Leave out contact details and private messages. Tolu keeps only the items you confirm in this tab.</li>
       <li><b>Listen</b> uses a recorded clip for the sample or sends a sentence built from numbers, units and your chosen language. The shopkeeper tool translates a fixed question. Neither feature needs your name.</li>
     </ul>
     <p>These requests go through a Cloudflare Worker to Sarvam AI. Tolu does not store your input or results on an application server. Provider processing and retention are governed by <a href="https://docs.sarvam.ai/api/platform/data-retention">Sarvam’s retention settings</a>. Do not send sensitive information. Closing a dialog cannot recall information already sent.</p>

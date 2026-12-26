@@ -22,6 +22,8 @@ function rowsOf(items, fromPick = false) {
     else sum += lineAmount(qty, price, at);
     if (sum > billLimits.paise) throw new BillError('large', at + '.price');
     const row = { name: name.trim(), qty, price, checked: fromPick ? false : item.checked };
+    // A preference about budget suggestions belongs only to this list row.
+    if (!fromPick && item.keepQty === true) row.keepQty = true;
     // Preset labels can change scripts. A shopper renaming one creates a normal custom row.
     if (typeof item.presetKey === 'string' && /^(atta|milk|soap|cartons|flour)\/(g|ml|pcs)\/[1-9]\d{0,5}$/.test(item.presetKey)) {
       row.presetKey = item.presetKey;
@@ -166,8 +168,8 @@ export function oneLess(list) {
   const { balance, total } = totals(list);
   if (balance === null || balance >= 0) return null;
   let choice = null;
-  list.items.forEach(({ qty, price, checked }, index) => {
-    if (checked || !Number.isInteger(qty) || qty < 2 || price < -balance) return;
+  list.items.forEach(({ qty, price, checked, keepQty }, index) => {
+    if (checked || keepQty === true || !Number.isInteger(qty) || qty < 2 || price < -balance) return;
     if (!choice || price < choice.price) choice = { index, qty: qty - 1, price, total: total - price };
   });
   return choice;

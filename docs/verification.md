@@ -20,6 +20,18 @@ Two private Sarvam applications also used the deployed MCP endpoint. [One Hindi 
 
 The [multilingual text check](../tests/language-bench/) records the pilot error and the effect of the unit normalization change. Both predictions files can be scored locally. The scope is one synthetic flour request per language, with the offers in different orders, using 14 numeral sets in total.
 
+## A voice note from home
+
+The [7.6 second Hindi sample](../public/assets/voice/shopping-hi.mp3) uses a stock Bulbul voice and an invented errand. In one live test, Saaras transcribed “दूध के 2 पैकेट” and “500 मिलीलीटर वाले”. Sarvam 105B returned three editable rows in order. Both requests succeeded. The pack count was 2, the size was 500 ml, and tea’s 250 g stayed in its name.
+
+| Grocery | Count | Price after accepting |
+| --- | --- | --- |
+| दूध 500 मिलीलीटर | 2 | Unknown |
+| साबुन | 1 | Unknown |
+| चाय पत्ती 250 ग्राम | 1 | Unknown |
+
+In [My list](https://tolu.ringback-cloud.workers.dev/list/), choose **Speak list** to try it. A transcript is editable before structured extraction. A plain checklist also works [without uploading the note](https://tolu.ringback-cloud.workers.dev/list/?note=1). A Tolu checklist goes through local format checks. Old prices and the sender’s budget never populate the recipient’s basket.
+
 ## A ₹160 errand
 
 Open [My list](https://tolu.ringback-cloud.workers.dev/list/) in a new tab and set the trip budget to ₹160. Add two 500 ml milk pouches at ₹31 each, one ₹34 soap and one tea packet with the price blank. A self-contained browser run used these illustrative prices. The phone was offline after loading Tolu.
@@ -36,6 +48,17 @@ A cap applies to the whole row. If two items still need a price, we show the kno
 The [shelf-note evaluation](../tests/shelf-bench/) separates an initial pass, development work and 20 previously unseen requests. The unseen set gave twelve exact answers for twelve complete notes. Seven of eight unclear notes stopped. The last one asked about breakfast for a household of four. A model invented a 2 kg target. Tolu now asks for the missing weight. Recorded mistakes stay in the repo, so the effect of a local change can be checked without credits.
 
 Try pasting **Rice for 4 people. 1 kg costs ₹56, 500 g costs ₹30.** in Pack Picker. Enter a minimum of 2 kg or use the manual form. Two large bags cost ₹112. The original note can be visible for reference while typing and is discarded when leaving the page. Live readings can change. A shelf photograph supplies no personal budget or shopping target.
+
+### Four people, how much rice?
+
+We tried a new Hindi note against the public site in mobile Chrome. Both requests used synthetic groceries and the live services. Both returned HTTP 200. The first draft guessed 4 kg from the number of people. Tolu held the guess and showed the original note with a question. Only a revised note with an explicit 1.5 kg target produced an accepted comparison.
+
+| [Original note](field/rice-question-hi.png) | [After editing](field/rice-answer-hi.png) |
+| --- | --- |
+| घर में ४ लोग हैं। चावल लेना है। १ किलो ₹५६ और ५०० ग्राम ₹३०। | मुझे १.५ किलो चावल चाहिए। १ किलो ₹५६ और ५०० ग्राम ₹३०। मेरा बजट ₹९० है। |
+| Family of four, two pack prices, no target. Tolu asks for the total quantity. | A 1 kg bag and a 500 g bag cost ₹86 together. ₹4 remains. |
+
+This is a new demonstration of the safeguard. It does not change the recorded first-pass results.
 
 ## Reproduce the decisions
 
@@ -62,6 +85,9 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:questions` | Ten different clarification screens in each of 11 interface languages, keyboard focus, manual stock entry, undo, corrected note and privacy of the original. |
 | `npm run test:shelf` | 79 recorded drafts run through the mobile UI with current local checks. This includes 58 comparisons, 20 incomplete or unsupported requests and one complete request held for an uncertain budget. No upstream requests. |
 | `npm run test:confirmation` | Five mobile and desktop navigation checks, all 11 languages offline, provisional totals, verified line counts, rechecking edited rows, reconnection and preservation of unsent text. |
+| `npm run test:note` | Eleven languages, 63 layout checks, local lists, contact warnings, duplicate detection, one-step undo and a ₹160 basket. Speech and extraction responses are mocked. |
+| `npm run test:handoff` | Eleven transfers between different interface languages at 320 px, using a simulated clipboard. Completed items, repeated imports, recipient budgets, local processing and undo. |
+| `npm run test:keep` | Keep a required amount, edit the preference, switch languages, undo and send a priced basket to Bill Check offline. |
 | `npm run test:unpriced` | Incomplete list, shelf prices, privacy of shared text, picked items, revisions, reload, weighted quantities and 11 interface languages. Starts its own local server. |
 | `npm run test:field` | Type two reported masala packet prices while offline, change the spending limit, bring the expected quantity to the bill, verify an extra scan and open the private card. |
 | `npm run test:cashier` | Offline checkout and back navigation, 23 fixed questions, 172 layouts and mixed script confirmations. Tests also check hiding household totals and free text on the private card. |

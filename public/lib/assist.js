@@ -55,8 +55,9 @@ const rs=n=>n==null?'?':'₹'+(n/100).toLocaleString('en-IN',{
   minimumFractionDigits:n%100===0?0:2,maximumFractionDigits:2
 });
 let count=0;
-export function mountAssist(host,{kind,onResult,onManual}) {
-  const packs=kind==='packs';
+export function mountAssist(host,{kind,onResult,onManual,notes}) {
+  const packs=kind==='packs', shopping=kind==='list';
+  const labelFor=i=>shopping?(i===2?notes.words().paste:notes.words().speak):tr(i);
   const actions=el('div','tolu-actions'),dialog=el('dialog','tolu-dialog');
   const header=el('div','tolu-head'),title=el('h2'),close=button('',()=>dialog.close(),'tolu-close');
   close.append(icon(3));title.id='tolu-assist-'+(++count);title.tabIndex=-1;
@@ -89,7 +90,7 @@ export function mountAssist(host,{kind,onResult,onManual}) {
     const previous=pane.firstElementChild,focus=document.activeElement;
     pane.inert=true;show(loading);pane.setAttribute('aria-busy','true');
     try{await task(token.signal);if(token===state)show();}
-    catch(e){if(token===state)show(friendly(e),true);}
+    catch(e){if(token===state)show(shopping?notes.error(e)||friendly(e):friendly(e),true);}
     finally{
       if(token===state&&dialog.open){
         pane.inert=false;pane.removeAttribute('aria-busy');
@@ -99,9 +100,9 @@ export function mountAssist(host,{kind,onResult,onManual}) {
     }
   }
   function open(i){
-    if(navigator.onLine===false){labels();return;}
+    if(navigator.onLine===false&&!(shopping&&i===2)){labels();return;}
     release();state=new AbortController();pane.inert=false;pane.removeAttribute('aria-busy');
-    title.textContent=tr(i);
+    title.textContent=labelFor(i);
     const t=words();close.setAttribute('aria-label',t.close);
     notice.textContent=t.disclosure+' ';
     const a=el('a','',t.privacy);a.href='/privacy/';a.target='_blank';a.rel='noopener';notice.append(a);
@@ -109,26 +110,38 @@ export function mountAssist(host,{kind,onResult,onManual}) {
     dialog.showModal();focusStep();
   }
   function labels(){
-    if(navigator.onLine===false){
+    if(!shopping&&navigator.onLine===false){
       const local=el('p','tolu-local',words().err_unavailable);
       local.setAttribute('role','status');
       actions.replaceChildren(local);
       return;
     }
-    actions.replaceChildren(...[0,1,2].map(i=>{const b=button(tr(i),()=>open(i));b.prepend(icon(i));return b;}));
+    const menu=shopping?(navigator.onLine===false?[2]:[2,1]):[0,1,2];
+    actions.replaceChildren(...menu.map(i=>{
+      const b=button(labelFor(i),()=>open(i));
+      b.prepend(icon(i));b.setAttribute('aria-haspopup','dialog');return b;
+    }));
   }
   labels();document.addEventListener('tolu:language',labels);
+  window.addEventListener('pagehide',()=>{
+    if(dialog.open)dialog.close();
+    release();
+  });
   window.addEventListener('online',()=>{
     labels();
     if(dialog.open&&message.textContent===words().err_unavailable)show();
+    if(shopping)pane.querySelectorAll('[data-online]').forEach(n=>n.hidden=false);
   });
   window.addEventListener('offline',()=>{
     labels();
-    if(dialog.open)show(words().err_unavailable,true);
+    if(shopping)pane.querySelectorAll('[data-online]').forEach(n=>n.hidden=true);
+    if(dialog.open&&(!shopping||!pane.querySelector('textarea,.note-rows')))show(words().err_unavailable,true);
   });
   window.addEventListener('pageshow',e=>{if(e.persisted)labels();});
 
   function textEntry(transcript='',fromSpeech=false){
+    if(shopping)return notes.entry({pane,title,dialog,transcript,fromSpeech,focusStep,show,process,
+      button,el,row,api,common:words(),onResult});
     const t=words(),example=packs?t.packExample:t.billExample;
     pane.replaceChildren();title.textContent=fromSpeech?t.heard:tr(2);
     const area=el('textarea'),label=el('label','',fromSpeech?t.editSpeech:packs?t.packHint:t.billHint);
@@ -260,10 +273,10 @@ export function mountAssist(host,{kind,onResult,onManual}) {
     const which=picker('auto',true),label=el('label','',t.speechLang);label.append(which);
     const file=el('input');file.type='file';file.accept='audio/*';
     const record=button(t.record,start,'tolu-primary'),pick=button(t.audio,()=>file.click());
-    const sample=button(packs?t.noteDemo:t.billDemo,()=>process(async signal=>{
-      const r=await fetch('/assets/voice/'+(packs?'offer-hi':'receipt-en')+'.mp3',{signal});
+    const sample=button(packs||shopping?t.noteDemo:t.billDemo,()=>process(async signal=>{
+      const r=await fetch('/assets/voice/'+(shopping?'shopping-hi':packs?'offer-hi':'receipt-en')+'.mp3',{signal});
       const blob=await r.blob();if(signal.aborted)return;
-      which.value=packs?'hi':'en';review(blob);
+      which.value=packs||shopping?'hi':'en';review(blob);
     }),'tolu-sample');
     file.onchange=()=>{if(file.files[0])review(file.files[0]);};
     function review(blob){
@@ -307,7 +320,7 @@ export function mountAssist(host,{kind,onResult,onManual}) {
         if(state===token&&recorder?.state==='recording')record.focus({preventScroll:true});
       }
     }
-    pane.replaceChildren(el('p','',(packs?t.packHint:t.billHint)+' '+t.replay),label,row(record,pick),file,sample);focusStep();
+    pane.replaceChildren(el('p','',(shopping?notes.words().private:packs?t.packHint:t.billHint)+' '+t.replay),label,row(record,pick),file,sample);focusStep();
   }
 }
 

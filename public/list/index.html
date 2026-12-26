@@ -11,7 +11,9 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/bill/bill.css">
+  <link rel="stylesheet" href="/lib/assist.css">
   <link rel="stylesheet" href="/list/list.css">
+  <link rel="stylesheet" href="/list/note.css">
   <script type="module" src="/list/app.js"></script>
 </head>
 <body>
@@ -74,6 +76,7 @@
           <p data-i="empty">Add a grocery here or bring your picks over from Pack Picker.</p>
           <button class="subtle" id="example" type="button"><svg aria-hidden="true"><use href="#star"/></svg><span data-i="example">Try an example</span></button>
         </div>
+        <div id="shopping-note"></div>
         <div class="list-controls">
           <button class="subtle" id="add" type="button"><svg aria-hidden="true"><use href="#plus"/></svg><span data-i="add">Add item</span></button>
           <a class="subtle green" id="compare" href="/packs/?new=1"><span data-i="compare">Compare packs</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -108,9 +111,15 @@
           <div class="adjustment" id="adjustment" hidden>
             <strong data-i="fit">One fewer would fit your budget</strong>
             <p id="suggestion"></p>
-            <button type="button" id="reduce" class="link"><span data-i="apply">Use this quantity</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <div class="quantity-actions">
+              <button type="button" id="reduce" class="link" aria-describedby="suggestion"></button>
+              <button type="button" id="keep-current" class="link" aria-describedby="suggestion"></button>
+            </div>
           </div>
-          <button type="button" class="link" id="revert" data-i="undo" hidden>Undo</button>
+          <div class="quantity-result">
+            <span id="kept" role="status"></span>
+            <button type="button" class="link" id="revert" data-i="undo" hidden>Undo</button>
+          </div>
           <label id="partial" hidden><input id="picked-only" type="checkbox" checked><span data-i="pickedOnly">Compare only the items I picked up</span></label>
           <p id="checkout-note" hidden data-i="needPrices">Add the missing prices to check the full list against your bill.</p>
           <div class="checkout" hidden>
@@ -156,6 +165,11 @@
       <label><span data-i="qty">Qty</span><input id="qty" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="16" required></label>
       <label class="unit-price"><span data-i="each">₹ each</span><input id="price" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="16"></label>
       <p id="line-amount" aria-live="polite"></p>
+      <label id="keep-field" hidden>
+        <input type="checkbox" id="keep-qty" aria-labelledby="keep-label" aria-describedby="keep-hint">
+        <span><span id="keep-label" data-i="keepQty">Keep this quantity</span>
+          <small id="keep-hint" data-i="keepHint">Don’t suggest buying fewer.</small></span>
+      </label>
       <p class="form-error" id="editor-error" role="alert" hidden></p>
       <div class="edit-actions">
         <button class="link" type="button" id="remove" data-i="remove" hidden>Remove item</button>
