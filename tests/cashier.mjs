@@ -4,14 +4,14 @@
  */
 import { chromium } from 'playwright';
 import { strict as assert } from 'node:assert';
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { serve } from './cashier-server.mjs';
+import {fixedQuestion} from '../public/lib/counter-questions.js';
 import { allLanguages, languages } from '../public/lib/language.js';
 import { helpWords } from '../public/lib/help-words.js';
 import { words } from '../public/bill/words.js';
 
-const phrases = JSON.parse(await readFile(new URL('../public/assets/cashier.json',import.meta.url),'utf8'));
 const output = fileURLToPath(new URL('../test-results/cashier/',import.meta.url));
 await mkdir(output,{ recursive:true });
 const browser = await chromium.launch({channel:'chrome',headless:true,ignoreDefaultArgs:['--disable-back-forward-cache']});
@@ -177,7 +177,7 @@ try {
       const t = words(ui), q = id('counter-request');
       assert.equal(await q.getAttribute('lang'),({od:'or',mni:'mni-Mtei',sd:'sd-Deva',sat:'sat-Olck',ks:'ks-Arab'})[code] || code);
       assert.equal(await q.getAttribute('dir'),['ks','ur'].includes(code)?'rtl':'ltr');
-      assert.equal(await q.innerText(),Object.hasOwn(languages,code)?helpWords(code).qExtra:phrases[code]);
+      assert.equal(await q.innerText(),Object.hasOwn(languages,code)?helpWords(code).qExtra:fixedQuestion(code,'extra'));
       assert.equal(await read('counter-planned'),t.planned);
       assert.equal(await read('counter-billed'),t.billed);
       assert.equal(await read('counter-planned-count'),'1');

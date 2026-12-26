@@ -82,3 +82,9 @@ The test varies offer order across all six permutations and uses 14 digit sets i
 The wording is unreviewed by native speakers. The short notes especially need a fluent reader to check grammar and vocabulary. Some local numerals were deliberately selected to stress the parser even where shoppers often use Western digits. Kashmiri, Urdu and Sindhi use Arabic-based scripts here. Manipuri uses Meetei Mayek and Santali uses Ol Chiki. Tolu’s internal code for Odia is `od`.
 
 All examples share one grocery, one quantity and one price pattern. The arithmetic values have been checked independently of the model. Report any live results as counts for **these specific synthetic texts**. They cannot establish accuracy for everyday speech, accents, receipt images, other dialects, native fluency, or all shopping scenarios. Keep a single prediction per input and report missing attempts alongside the results.
+
+## Four offline shop questions
+
+[questions.json](questions.json) contains 48 saved answers for the twelve languages without complete interface dictionaries. The English prompts are fixed in [the adapter](../../src/sarvam.js). The original quantity questions also appear in [cashier.json](../../public/assets/cashier.json). The other 36 came from one request per question and language on 26 December, over five seconds apart with no retries. No basket details were included.
+
+Ten phrasings were edited before display. Two Urdu questions now avoid gendering the addressee. Sanskrit includes a pack term and a clearer request to check the full total. Kashmiri drops a repeated phrase. Quantity wording was adjusted in Konkani, Sindhi, Sanskrit and Dogri. A second Dogri edit fixed spacing. These were editorial changes with model-assisted review. Human validation in every language is outstanding. Run `node --test tests/counter-phrases.test.mjs` to see coverage and the exact list of changed pairs. No translation requests occur during the test.

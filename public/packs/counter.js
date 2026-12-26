@@ -1,4 +1,5 @@
 import { getLang, languages } from '../lib/language.js';
+import { priceCard, questionChoices, showQuestion } from '../lib/counter-questions.js';
 import { helpWords } from '../lib/help-words.js';
 import { words } from './words.js';
 
@@ -44,11 +45,12 @@ function line({ count, size, price }, unit, t) {
 export function mountCounter(beforeOpen) {
   const button = byId('open'), dialog = byId('card'), select = byId('language');
   if (!dialog.showModal) return () => {};
-  select.replaceChildren(...Object.entries(languages).map(([value, name]) => new Option(name, value)));
+  questionChoices(select);
   let choice = null;
 
   function render() {
-    const lang = select.value, t = words(lang), help = helpWords(lang);
+    const code = select.value, lang = Object.hasOwn(languages,code) ? code : getLang();
+    const t = words(lang), help = helpWords(lang);
     const { unit, rows, name, partial, tag } = choice;
     const amount = rows.reduce((sum, row) => sum + row.count * row.size, 0);
     const total = rows.reduce((sum, row) => sum + row.count * row.price, 0);
@@ -65,7 +67,7 @@ export function mountCounter(beforeOpen) {
     byId('total').textContent = t.total;
     byId('price').textContent = money(total);
     byId('price').classList.toggle('large-sum', money(total).length > 9);
-    byId('request').textContent = lang === 'ta' ? 'இந்த விலைகள் சரியா என்று பார்க்க முடியுமா?' : help.qPrice;
+    showQuestion(byId('request'),code,priceCard(code));
   }
 
   select.addEventListener('change', render);

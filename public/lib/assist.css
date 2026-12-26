@@ -78,3 +78,13 @@
 .tolu-dialog .tolu-preview p{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
 .tolu-dialog .tolu-preview p span:last-child{white-space:nowrap}
 .tolu-dialog .tolu-measures,.tolu-dialog .saved-source{overflow-wrap:anywhere}
+
+.tolu-question :is(select,option), #counter-language, #counter-language option, #counter-request {
+  font-family:Manrope,ToluScript,system-ui,sans-serif;
+  letter-spacing:normal
+}
+.tolu-question :is(label,select), #counter-language {max-width:100%; min-width:0}
+.tolu-question select {width:100%; min-height:44px; text-overflow:ellipsis}
+.tolu-question .tolu-saved {font-size:14px; line-height:1.5; color:#495d50}
+.tolu-question p[dir=rtl], #counter-request[dir=rtl] {line-height:1.8;text-align:start}
+#counter-language {text-overflow:ellipsis}

@@ -1,25 +1,10 @@
-import { allLanguages, languages } from '../lib/language.js';
+import { fixedQuestion, questionChoices, showQuestion } from '../lib/counter-questions.js';
+import { languages } from '../lib/language.js';
 import { helpWords } from '../lib/help-words.js';
 import { normalDigits, standardUnit } from '../lib/audit.js';
 import { dictionaries as packs } from '../packs/words.js';
 import { words } from './words.js';
 
-// The other 12 questions come from assets/cashier.json at build time. No
-// translation call, item text or speech request is needed to show this card.
-const questions = {
-  "as": "অনুগ্রহ কৰি আপুনি এই বিলখনত থকা পৰিমাণবোৰ মোৰ টোপোলাটোৰ সৈতে মিল আছে নে নাই পৰীক্ষা কৰিব পাৰিবনে?",
-  "brx": "अन्नानै बे बिलनि बिबांफोरखौ आंनि खादाजों रुजुना नायनो हागोन नामा?",
-  "doi": "क्या तुस कृपा करियै इस बिल्लै पर मात्राएं गी मेरी टोकरी दे खलाफ जांची सकदे ओ?",
-  "ks": "مہربٲنی کٔرِتھ ہیٚکِو تُہۍ اَتھ بِلَس پٮ۪ٹھ مقدار میانہ ٹوٗکرِ سۭتۍ موازنہٕ کٔرِتھ؟",
-  "kok": "तुमी ह्या बिलाचेर आशिल्ल्यो वस्तू म्हज्या बास्केटांतल्या वस्तूंकडेन जुळोवन पळोवंक शकता?",
-  "mai": "अहाँ कृपया एहि बिल पर लिखल मात्रा केँ हमर टोकरी सँ मिला सकै छी?",
-  "mni": "ꯅꯍꯥꯛꯅ ꯆꯥꯟꯕꯤꯗꯨꯅ ꯑꯩꯒꯤ ꯕꯥꯁꯀꯦꯠꯀ ꯆꯥꯟꯅꯍꯟꯅꯕ ꯕꯤꯜ ꯑꯁꯤꯗ ꯂꯩꯔꯤꯕ ꯃꯁꯤꯡꯁꯤꯡ ꯑꯗꯨ ꯌꯦꯡꯕꯤꯕ ꯌꯥꯒꯗ꯭ꯔꯥ?",
-  "ne": "कृपया यो बिलमा भएको मात्रा मेरो टोकरीसँग मिलाउन सक्नुहुन्छ?",
-  "sa": "कृपया भवती मम पेटिकायां विद्यमानैः सह अस्य विपणपत्रस्य मात्राः परीक्ष्यते?",
-  "sat": "ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱱᱚᱶᱟ ᱵᱤᱞ ᱨᱮᱭᱟᱜ ᱯᱚᱨᱤᱢᱟᱱ ᱠᱚ ᱤᱧᱟᱹᱜ ᱵᱟᱥᱠᱮᱴ ᱥᱟᱶ ᱛᱩᱞᱩᱪ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ?",
-  "sd": "छा तव्हां मेहरबानी करे इन बिल ते लिखियल रक़मनि खे मुंहिंजी टोकिरीअ सां मिलाए सघंदा आहियो?",
-  "ur": "کیا آپ براہ کرم اس بل پر موجود مقداروں کو میری ٹوکری سے ملوا سکتے ہیں؟"
-};
 const labels = {
   en: ['Show cashier', 'Line', 'Line difference', 'Question language'],
   hi: ['कैशियर को दिखाएँ', 'पंक्ति', 'इस पंक्ति का अंतर', 'सवाल की भाषा'],
@@ -76,13 +61,7 @@ export function mountCashier(stopSpeech, money) {
   // If the opaque sheet or its privacy rules cannot load, keep the button hidden.
   if (!dialog?.showModal || !button || !select || !CSS.supports('selector(:has(*))') ||
       !getComputedStyle(dialog).getPropertyValue('--pad').trim()) return () => {};
-  for (const [code, name] of Object.entries(allLanguages)) {
-    const alt = { mni:'Manipuri · Meitei Mayek', sd:'Sindhi · Devanagari' }[code];
-    const option = new Option(alt || name, code);
-    option.lang = alt ? 'en' : tag(code);
-    option.dir = 'auto';
-    select.add(option);
-  }
+  questionChoices(select);
   let view, local, sample;
   function render() {
     const code = select.value;
@@ -107,9 +86,7 @@ export function mountCashier(stopSpeech, money) {
     el('price').textContent = view.delta ? money(view.delta, true) : '';
     el('price').classList.toggle('large-sum', el('price').textContent.length > 8);
     const request = el('request');
-    request.lang = tag(code);
-    request.dir = code === 'ks' || code === 'ur' ? 'rtl' : 'ltr';
-    request.textContent = questions[code] || helpWords(code).qExtra;
+    showQuestion(request, code, fixedQuestion(code,'extra'));
   }
   function clear() {
     if (dialog.open) dialog.close();

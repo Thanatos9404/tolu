@@ -1,3 +1,4 @@
+import { builtInNote, fixedQuestion, questionChoices, showQuestion } from './counter-questions.js';
 import { deviceVoice } from './check-example.js';
 import { readout, offlineNotice } from './readout.js';
 import { helpWords } from './help-words.js';
@@ -357,36 +358,42 @@ function addShopkeeper(host,id) {
   const tag=id+getLang();if(host.dataset.current===tag)return;host.dataset.current=tag;
   const details=el('details','tolu-help'),summary=el('summary','',tr(7));
   const local=getLang(),t=helpWords(local);
-  const select=picker(local),label=el('label','',t.show);
+  const select=el('select'),label=el('label','',t.show);
+  questionChoices(select);select.value=local;
   const q=el('div','tolu-question'),source=el('p'),out=el('p');
   out.setAttribute('role','status');out.setAttribute('aria-atomic','true');
   const choices=el('select');
-  const questions={extra:'qExtra',math:'qMath',price:'qPrice',offer:'qOffer'};
   for(const code of id==='extra'||id==='math'?['extra','math']:['price','offer'])choices.add(new Option(t[code],code));
   choices.value=id;choices.setAttribute('aria-label',t.chooseQuestion);
+  const note=el('p','tolu-saved',builtInNote[local]);
   const btn=button(t.translate,()=>show(true));
-  const note=el('p','',t.questionNote);
   const saved=new Map();
   let request=0;
   async function show(fetchNow=false){
     const code=select.value,active=choices.value,index=++request;
+    source.textContent=fixedQuestion(local,active);
+    source.hidden=code===local;
+    note.hidden=source.hidden;
     const key=active+code;
-    const question=questions[active];
-    source.textContent=t[question];out.lang=langTag(code);
-    out.dir='auto';out.textContent='';btn.disabled=false;
-    source.hidden=code===local;btn.hidden=source.hidden||code==='en';
-    if(btn.hidden){out.textContent=helpWords(code)[question];return;}
-    if(active==='extra'&&!saved.has(key)){
-      try{const all=await (await fetch('/assets/cashier.json')).json();for(const [l,phrase] of Object.entries(all))saved.set('extra'+l,phrase);}catch{}
+    const bundled=fixedQuestion(code,active);
+    // All 92 supported pairs display immediately. A future missing pair
+    // needs a separate deliberate tap before a fixed prompt can leave the phone.
+    if(bundled||saved.has(key)){
+      btn.hidden=true;
+      note.textContent=builtInNote[local];
+      showQuestion(out,code,bundled||saved.get(key));
+      return;
     }
-    if(index!==request)return;
-    if(fetchNow&&!saved.has(key)){
-      btn.disabled=true;out.lang=langTag(local);out.textContent=t.translating;
-      try{const {translation}=await api('ask',{lang:code,id:active});saved.set(key,translation);}
-      catch(e){if(index===request)out.textContent=friendly(e);}
-      finally{if(index===request)btn.disabled=false;}
-    }
-    if(index===request&&saved.has(key)){out.lang=langTag(code,saved.get(key));out.textContent=saved.get(key);btn.hidden=true;}
+    btn.hidden=false;btn.disabled=fetchNow;
+    note.textContent=t.questionNote;
+    showQuestion(out,local,fetchNow?t.translating:'');
+    if(!fetchNow)return;
+    try{
+      const {translation}=await api('ask',{lang:code,id:active});
+      saved.set(key,translation);
+      if(index===request){showQuestion(out,code,translation);btn.hidden=true;}
+    }catch(e){if(index===request)showQuestion(out,local,friendly(e));}
+    finally{if(index===request)btn.disabled=false;}
   }
   label.append(select);q.append(choices,source,label,out,btn,note);
   details.append(summary,q);host.replaceChildren(details);

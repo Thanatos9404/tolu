@@ -34,6 +34,20 @@ Offline readouts try a matching installed voice only when the browser reports lo
 
 Run `node integrations/verify.mjs` offline. Add `--public` to repeat the four calls on the deployed calculator after discovery and tool listing. Both paths matched the four documented results on 26 December. The [Voice Agents simulation](../integrations/voice/) and [Cowork web run](cowork.md) are separate, private tests with synthetic groceries. The replay does not start a new conversation or use a Sarvam key.
 
+## Four questions in 23 languages
+
+In [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta), open **Show shopkeeper** and choose another language. Close the card and open **Ask the shopkeeper** to ask about a coupon or minimum spend. In [Bill Check](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta), the two questions cover quantities and the total including adjustments. Both menus work offline after the app is cached.
+
+| Urdu | Manipuri | Santali |
+| --- | --- | --- |
+| ![Price check in Urdu](field/price-ur.png) | ![Price check in Meetei Mayek](field/price-mni.png) | ![Price check in Ol Chiki](field/price-sat.png) |
+
+These examples keep Hindi labels for the count and total. The question alone changes. The cashier never sees the budget. Sindhi questions use Devanagari, while the separate shelf example uses the Arabic script.
+
+Run `npm run test:phrases` with the development server open. It cycles the 4 questions through 11 interface and 23 question languages, checking 1,012 combinations offline. It also checks how each price question fits on the card. [The comparison tests](../tests/counter-phrases.test.mjs) preserve a list of wording changes against [48 original translations](../tests/language-bench/questions.json). The 11 main languages use their existing interface dictionaries. Small-screen Tamil price cards use a shorter form.
+
+This is a coverage check. The output may sound unnatural. A fluent speaker should check the Kashmiri payment phrase and whether the Sindhi quantity request unambiguously refers to each item. The cards show counts so both people can point to the numbers.
+
 ## One shelf question, 23 language choices
 
 On the [language sampler](https://tolu.ringback-cloud.workers.dev/#languages), choose a voice and use the text link below **Open Pack Picker**. The example language is independent of the interface language. **Review saved example** opens the draft recorded for that exact request. **Use these numbers** fills the editable price rows. A previous comparison remains available through Undo.

@@ -1,4 +1,4 @@
-const CACHE='tolu-2026.12.26-v21';
+const CACHE='tolu-2026.12.26-v22';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
   '/family/','/family/app.js','/family/family.css','/family/family-words.js','/lib/errand.js',
@@ -11,7 +11,7 @@ const CORE=[
   '/assets/scripts/arabic.woff2','/assets/scripts/meetei-mayek.woff2','/assets/scripts/ol-chiki.woff2',
   '/landing.css','/landing.js','/landing-words.js','/packs/packs.css','/packs/counter.css','/packs/counter.js','/packs/app.js','/packs/words.js',
   '/bill/bill.css','/bill/cashier.css','/bill/cashier.js','/bill/confirmation.js','/bill/app.js','/bill/words.js','/privacy/privacy.css','/privacy/clear.js',
-  '/lib/check-example.js','/lib/language.js','/lib/media.js','/lib/assist.js','/lib/review.js','/lib/questions.js','/lib/readout.js','/lib/help-words.js','/lib/assist.css','/lib/optimizer.js','/lib/audit.js',
+  '/lib/check-example.js','/lib/counter-questions.js','/lib/language.js','/lib/media.js','/lib/assist.js','/lib/review.js','/lib/questions.js','/lib/readout.js','/lib/help-words.js','/lib/assist.css','/lib/optimizer.js','/lib/audit.js',
   ...['font.woff2','title.woff2','logo.svg','landing-market.svg','landing-atta.svg','tolu.webp',
     'detective.webp','icon-192.png','icon-512.png','voice/atta.json','cashier.json','bill.jpg','shelf.jpg'].map(x=>'/assets/'+x)
 ];

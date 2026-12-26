@@ -76,7 +76,7 @@ test('one failed poster retains the tools, saved data, and other images',async()
   assert.ok(w.attempts.includes(image));
   assert.ok(!w.saved.has(image));
   for(const path of ['/','/packs/','/bill/','/list/','/lib/check-example.js','/lib/audit.js',
-    '/lib/optimizer.js','/lib/shelf-samples.js','/assets/cashier.json','/assets/share.jpg']){
+    '/lib/optimizer.js','/lib/counter-questions.js','/lib/shelf-samples.js','/assets/cashier.json','/assets/share.jpg']){
     assert.ok(w.saved.has(path),path);
   }
   assert.ok(w.keys.has(w.older));
