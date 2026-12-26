@@ -1,0 +1,161 @@
+/* Keep the four actions a legible pair of rows on phone screens. */
+.plan-buttons:has(#counter-open:not([hidden])) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.plan-buttons:has(#counter-open:not([hidden])) button { min-width: 0; overflow-wrap: anywhere }
+.plan-buttons:has(#counter-open:not([hidden])) .tolu-read-status { grid-column: 1 / -1 }
+#counter-open { background: #e1f5df; border-color: #acd3b4; color: #0a5639 }
+#counter-open svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex: none }
+@media (max-width: 370px) {
+  .plan-buttons:has(#counter-open:not([hidden])) { gap: 7px }
+  .plan-buttons:has(#counter-open:not([hidden])) button { gap: 5px; padding-inline: 6px }
+}
+
+/* The backdrop stays opaque, including the space behind mobile browser controls. */
+html:has(#counter-card[open]) { overflow: hidden }
+body:has(#counter-card[open]) > :not(#counter-card,.symbols) { visibility: hidden }
+#counter-card::backdrop { background: #093e2e }
+#counter-card {
+  --pad: clamp(19px, 5.6vw, 36px);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 100%, #17603e, transparent 72%), #093e2e;
+  color: var(--ink);
+  font-weight: 800;
+  line-height: 1.33;
+  overflow-wrap: anywhere;
+}
+#counter-card:not([open]) { display: none }
+.counter-wrap {
+  max-width: 630px;
+  margin: auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(13px, 2.6vh, 26px);
+}
+.counter-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+}
+.counter-tools .brand { margin-right: auto; font-size: 26px; flex: none }
+.counter-tools .language { min-width: 0; font-weight: 750; color: var(--ink); font-size: 16px }
+.counter-tools .language select { min-height: 46px; background: var(--paper); border-color: transparent }
+#counter-close {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff78;
+  border-radius: 50%;
+}
+#counter-close svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }
+#counter-close:hover { background: #ffffff1f }
+.counter-tools :focus-visible { outline-color: var(--sun) }
+.counter-slip {
+  margin-block: auto;
+  background: var(--paper);
+  padding: var(--pad);
+  border-radius: clamp(20px, 5vw, 32px);
+  box-shadow: 0 5px 0 #dce4cc, 0 22px 48px #00231735;
+}
+.counter-top, .counter-sum, #counter-lines li, #counter-lines li > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 11px;
+}
+.counter-top { padding-bottom: clamp(17px, 2.6vh, 27px) }
+.counter-top img { width: clamp(76px, 24vw, 126px); height: auto; transform: translateX(-5%) rotate(5deg) }
+.counter-tags { display: flex; gap: 6px; flex-wrap: wrap }
+.counter-tags span {
+  background: #e9efde;
+  color: #3b5647;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  font-weight: 750;
+}
+#counter-partial { background: #ffe2cc; color: #7b310e }
+#counter-name { font-size: clamp(26px, 7.8vw, 46px); line-height: 1.25; font-weight: 800 }
+#counter-name:lang(en) { letter-spacing: -.042em }
+#counter-quantity { font-size: clamp(21px, 6vw, 33px); color: #09663e; margin-top: 4px }
+#counter-lines { margin: 0; padding: clamp(5px, .8vh, 12px) 0; list-style: none; border-block: 2px dashed #bccabb }
+#counter-lines li { flex-wrap: wrap; gap: 8px 12px; padding: clamp(11px, 2vh, 22px) 0; font-size: clamp(21px, 6vw, 34px) }
+#counter-lines li + li { border-top: 1px solid #dce1d2 }
+#counter-lines li > div:first-child { gap: clamp(9px, 2vw, 13px); justify-content: flex-start; flex-wrap: wrap }
+#counter-lines b {
+  flex: none;
+  border-radius: 12px;
+  background: #ffda6b;
+  padding: .23em .48em;
+  color: #342e0c;
+  font-weight: 800;
+  text-align: center;
+}
+#counter-lines li > div:last-child { text-align: right; margin-left: auto; font-weight: 800 }
+#counter-lines li > div:last-child:has(small) { flex: 1 1 min-content }
+#counter-lines strong { font-weight: inherit }
+#counter-lines small { display: block; margin-top: 3px; color: #4a6152; font-size: clamp(15px, 3.8vw, 20px); font-weight: 700 }
+.counter-sum { flex-wrap: wrap; gap: 4px 12px; margin-top: clamp(14px, 2.5vh, 28px) }
+#counter-total { font-size: clamp(19px, 5vw, 26px) }
+#counter-price {
+  font-size: clamp(38px, 12vw, 65px);
+  letter-spacing: -.055em;
+  font-weight: 800;
+  color: #075b38;
+  margin-left: auto;
+  line-height: 1.21;
+}
+#counter-price.large-sum { font-size: clamp(23px, 6vw, 36px) }
+#counter-request {
+  font-size: clamp(17px, 4.6vw, 23px);
+  font-weight: 700;
+  color: #18462d;
+  border-radius: 14px;
+  line-height: 1.45;
+  padding: .8em .95em;
+  background: #e4f2df;
+  margin-top: clamp(16px, 2.4vh, 26px);
+}
+@media (max-width: 360px) {
+  .counter-tools .brand { font-size: 22px; gap: 5px }
+  .counter-tools .brand img { width: 27px; height: auto }
+  .counter-tools { gap: 7px }
+  #counter-lines li { gap: 8px }
+  #counter-lines small { font-size: 14px }
+  #counter-name:lang(ta) { font-size: 23px }
+}
+@media (max-height: 650px) {
+  #counter-card { --pad: 17px }
+  .counter-wrap { gap: 12px }
+  .counter-top img { max-width: 81px }
+  .counter-top { padding-bottom: 12px }
+  #counter-lines li { padding: 9px 0 }
+  #counter-request { margin-top: 11px; padding: .55em .75em }
+}
+@media (forced-colors: active) {
+  #counter-card::backdrop, #counter-card { background: Canvas }
+}
+@media print {
+  body:has(#counter-card[open]) > :not(#counter-card), .counter-tools { display: none !important }
+  html:has(#counter-card[open]) { overflow: visible }
+  #counter-card[open] { position: static; height: auto; overflow: visible; padding: 0; background: white }
+  .counter-slip { box-shadow: none }
+}

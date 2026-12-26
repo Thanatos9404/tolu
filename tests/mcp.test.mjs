@@ -133,6 +133,29 @@ test('budget below target reports a partial option and never labels it complete'
   assert.match(empty.content[0].text, /No available pack/);
 });
 
+test('Cowork milk scenario recalculates when only one half-litre carton remains', async () => {
+  const milk = (stock) => ask({
+    need: 1, unit: 'L', budget_rupees: 69,
+    offers: [
+      {size: 500, unit: 'ml', price_rupees: 34, stock},
+      {size: 1, unit: 'L', price_rupees: 80, stock: 1}
+    ]
+  });
+  const first = (await milk(2)).structuredContent;
+  assert.equal(first.status, 'meets_target');
+  assert.equal(first.cheapest.quantity, 1000);
+  assert.equal(first.cheapest.packs[0].count, 2);
+  assert.equal(first.cheapest.total_rupees, 68);
+  assert.equal(first.remaining_rupees, 1);
+  const { structuredContent: after, content } = await milk(1);
+  assert.equal(after.status, 'over_budget');
+  assert.equal(after.cheapest.total_rupees, 80);
+  assert.equal(after.shortfall_rupees, 11);
+  assert.equal(after.max_under_budget.quantity, 500);
+  assert.equal(after.max_under_budget.total_rupees, 34);
+  assert.match(content[0].text, /Still short by 500 ml/);
+});
+
 test('kg and g can mix, and 0.29 rupees stays exactly 29 paise', async () => {
   const { structuredContent: o } = await ask({
     unit: 'kg',

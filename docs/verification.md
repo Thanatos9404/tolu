@@ -14,7 +14,9 @@ The first check is whether someone can get the right groceries with the money th
 
 These timings describe one recording. They are not service benchmarks. The shopper confirmed both Hindi and English item matches before Tolu attributed the difference to a second 2 kg pack. The fixed quantity question came from the bundled translation. No further service request was needed.
 
-A separate pass used a spoken bill, shelf image, answer audio and a sample receipt. [The Hindi dub](../integrations/studio/) uses a preset voice. It is generated once during production. The [MCP endpoint](cowork.md) was exercised by a protocol client separately from the shopping app.
+A separate pass used a spoken bill, shelf image, answer audio and a sample receipt. [The Hindi dub](../integrations/studio/) uses a preset voice. It is generated once during production.
+
+Two private Sarvam applications also used the deployed MCP endpoint. [One Hindi Voice Agents simulation](../integrations/voice/) confirmed the price twice at different budgets. [A two-turn Hindi Cowork conversation](cowork.md) changed the stock mid-shop. Both used synthetic inputs. We checked tool activity, successful HTTP responses and actual outputs against the expected pack counts. The [interactive practice shelf](https://tolu.ringback-cloud.workers.dev/practice/) runs these cases without calling either service.
 
 The [multilingual text check](../tests/language-bench/) records the pilot error and the effect of the unit normalization change. Both predictions files can be scored locally. The scope is one synthetic flour request per language, with the offers in different orders, using 14 numeral sets in total.
 
@@ -36,7 +38,9 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | Check | What is covered |
 | --- | --- |
 | `npm test` | Whole-pack optimization against exhaustive search, paise arithmetic, discounts, repeated rows, language coverage, list state, stream ranges, request validation, quota reservations and expiry. |
-| `npm run test:browser` | 21 Chrome suites, including keyboard, offline storage, failed assistance, narrow and wide viewports, stress cases and 240 layout states. Live calls are blocked. |
+| `npm run test:browser` | Chrome suites covering keyboard, focus after input errors, offline storage, failed assistance, narrow and wide viewports, stress cases and 240 layout states. Live calls are blocked. |
+| `npm run test:practice` | English and Hindi, four shelf scenarios, six widths including 320 pixels, keyboard controls and offline handoff without overwriting an earlier draft. |
+| `npm run test:counter` | 265 layouts of the shopkeeper card across 11 languages, 6 widths, keyboard navigation, offline use, partial purchases and absence of household budget or unrecognized free text. |
 | `npm run test:dialogs` | 22 assistance flows, 154 layout states and 44 simulated responses. These check the interface, not provider accuracy. |
 | `npm run test:demo` | Playback and chapters from 320 to 1,360 CSS pixels, English captions, offline transcript and a route back to the calculator. |
 | `python -m unittest discover -s integrations/studio` | Five offline dubbing tests covering configuration, request handling and resumption. |

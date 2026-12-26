@@ -335,6 +335,7 @@ footer.wrap nav { flex-wrap: wrap; justify-content: center; row-gap: 12px; }
   gap: 6%;
 }
 .trip h2 { font-size: clamp(36px,3.7vw,56px); line-height: 1.03; letter-spacing: -.06em; }
+.trip-copy .eyebrow { color: #065a3c; }
 .trip-copy > p:not(.eyebrow) { margin: 17px 0 24px; font-size: clamp(16px,1.3vw,19px); line-height: 1.52; max-width: 40ch; }
 .trip-slip { width: min(340px,96%); margin-inline:auto; padding: 30px clamp(18px,2.4vw,36px); background: #fffef6; transform: rotate(-4deg); border-radius: 6px; box-shadow: 0 14px 0 #daaf45,0 17px 32px #82591f21; position: relative; }
 .trip-slip::before { content: ""; width: 90px; height: 32px; background: #9bcbb7af; position:absolute; top:-14px; left: 35%; transform:rotate(6deg); }

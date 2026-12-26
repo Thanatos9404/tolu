@@ -74,7 +74,7 @@
           <span id="badge" class="badge" hidden></span>
         </div>
         <div id="assist"></div>
-        <p class="review" id="review" data-msg="review" hidden>Check each number against your receipt. Fix anything that looks off.</p>
+        <p class="review" id="review" data-msg="review" tabindex="-1" hidden>Check each number against your receipt. Fix anything that looks off.</p>
         <button class="link from-plan" id="copy-plan" type="button" hidden><svg aria-hidden="true"><use href="#basket"/></svg><span data-msg="copy">Use my planned items</span></button>
 
         <form id="receipt-form" autocomplete="off" novalidate inert>
@@ -160,6 +160,8 @@
 
   <template id="row">
     <div class="line shopping-line">
+      <span class="short-label mobile-qty" aria-hidden="true"></span>
+      <span class="short-label mobile-price" aria-hidden="true"></span>
       <input class="name" type="text" maxlength="80" autocomplete="off" dir="auto">
       <input class="qty" inputmode="decimal" maxlength="12" autocomplete="off">
       <input class="price" inputmode="decimal" maxlength="16" placeholder="0.00" autocomplete="off">

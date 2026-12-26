@@ -129,6 +129,8 @@ function switchPanel(which, open) {
 }
 function hydrateRow(section, data, index) {
   const row = $('row').content.firstElementChild.cloneNode(true);
+  row.querySelector('.mobile-qty').textContent = t.qty;
+  row.querySelector('.mobile-price').textContent = t.each;
   const area = section === 'items' ? t.receipt : t.plan;
   for (const key of keys) {
     const input = row.querySelector('.' + key);
@@ -472,6 +474,7 @@ function applyAssisted(data) {
   };
   showNotice('');
   redraw();
+  $('review').focus({ preventScroll:true });
   $('review').scrollIntoView({ block: 'center' });
 }
 

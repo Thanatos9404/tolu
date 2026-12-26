@@ -1,8 +1,10 @@
 import { solve } from '../lib/optimizer.js';
+import { example } from '../lib/practice.js';
 import { parseMoney, parseQuantity } from '../lib/audit.js';
 import { mountLanguages, getLang } from '../lib/language.js';
 import { mountAssist, bindSpeech, mountQuestion } from '../lib/assist.js';
 import { words } from './words.js';
+import { mountCounter } from './counter.js';
 import { savePick } from '../lib/list.js';
 import { listWords } from '../list/words.js';
 
@@ -33,6 +35,8 @@ function empty(){
 const storage='tolu.packs.v1';
 function load(){
   const query=new URL(location.href).searchParams;
+  const practice=example(query.get('round'));
+  if(practice)return practice;
   if(Object.hasOwn(samples,query.get('demo')))return preset(query.get('demo'));
   if(query.has('new'))return empty();
   try{
@@ -53,8 +57,9 @@ const itemLabel=()=>{
 function save(){
   try{sessionStorage.setItem(storage,JSON.stringify(state));}catch{}
   const url=new URL(location.href);
-  if(url.searchParams.has('demo')||url.searchParams.has('new')){
-    url.searchParams.delete('demo');url.searchParams.delete('new');history.replaceState(null,'',url);
+  if(url.searchParams.has('demo')||url.searchParams.has('new')||url.searchParams.has('round')){
+    for(const key of ['demo','new','round'])url.searchParams.delete(key);
+    history.replaceState(null,'',url);
   }
 }
 function remember(old=state){
@@ -138,6 +143,7 @@ function editedSample(renamed=false){
   if(renamed)delete state.sampleName;
 }
 function changed(renamed=false){
+  clearFieldError();
   if(isSample()||renamed){editedSample(renamed);labels();}
   $('hand-msg').textContent='';selection=null;
   stopSpeech();save();clearTimeout(timer);
@@ -150,24 +156,46 @@ function quantity(val,u){
   if(amount<=0||amount>100000)throw Error('range');
   return amount;
 }
+function clearFieldError(){
+  for(const input of $('picker').querySelectorAll('[aria-invalid="true"]')){
+    input.removeAttribute('aria-invalid');
+    if(input.getAttribute('aria-describedby')==='error')input.removeAttribute('aria-describedby');
+  }
+  $('error').hidden=true;
+}
+function checkedField(input,read){
+  try{return read();}
+  catch(error){error.field=input;throw error;}
+}
 function parsed(){
-  const need=quantity(state.need,state.unit);const budget=parseMoney(state.budget);
-  if(budget>100000000)throw Error('range');
+  const need=checkedField($('need'),()=>quantity(state.need,state.unit));
+  const budget=checkedField($('budget'),()=>{
+    const value=parseMoney(state.budget);
+    if(value>100000000)throw Error('range');
+    return value;
+  });
   const offers=[];
-  for (const o of state.offers){
+  for (const [i,o] of state.offers.entries()){
     if(!o.size.trim()&&!o.price.trim()&&!(state.limited&&o.limit.trim()))continue;
-    const size=quantity(o.size,o.unit),price=parseMoney(o.price);
-    if(!price)throw Error('alert');
-    if(price>100000000)throw Error('range');
+    const field=key=>$('offers').children[i].querySelector('[data-key="'+key+'"]');
+    const size=checkedField(field('size'),()=>quantity(o.size,o.unit));
+    const price=checkedField(field('price'),()=>{
+      const value=parseMoney(o.price);
+      if(!value)throw Error('alert');
+      if(value>100000000)throw Error('range');
+      return value;
+    });
     let limit=null;
     if(state.limited&&o.limit.trim()){
-      const stock=parseMoney(o.limit);
-      if(stock==null||stock%100!==0||stock>100000000)throw Error('alert');
-      limit=stock/100;
+      limit=checkedField(field('limit'),()=>{
+        const stock=parseMoney(o.limit);
+        if(stock==null||stock%100!==0||stock>100000000)throw Error('alert');
+        return stock/100;
+      });
     }
     offers.push({size,price,limit});
   }
-  if(!offers.length)throw Error('noPrice');
+  if(!offers.length)throw Object.assign(Error('noPrice'),{field:$('offers').querySelector('[data-key="size"]')});
   return {need,budget,offers,unit:base(state.unit)};
 }
 function explanation(input,result){
@@ -225,6 +253,14 @@ function display(input,result){
     line.append(label,el('strong','',money(o.count*o.price)));$('take').append(line);
   }
   const diff=plan.quantity-need;
+  if(sendable) {
+    const key=isSample()?state.source:state.sampleName;
+    setCounterPlan({
+      unit, partial:diff<0, rows:rows.map(({count,size,price})=>({count,size,price})),
+      name:['atta','flour'].includes(key)?'flour':['milk','cartons'].includes(key)?'milk':key==='soap'?'soap':null,
+      tag:isSample()?'sample':state.source==='assist'?'draft':null
+    });
+  }
   $('summary').append(el('span','',t.total+' · '+fmt(plan.quantity,unit)),
     el('span','',!diff?t.exact:fmt(Math.abs(diff),unit)+' '+(diff>0?t.extra:t.short)));
   selection={kind:'packs',unit,rows:rows.map(({count,size})=>({count,size})),budget,total:plan.cost};
@@ -237,8 +273,8 @@ function display(input,result){
   explanation(input,result);mountQuestion($('ask-shopkeeper'),'price');
 }
 function update(explicit){
-  clearTimeout(timer);selection=null;lastBefore=null;
-  $('error').hidden=true;
+  clearTimeout(timer);selection=null;lastBefore=null;setCounterPlan(null);
+  clearFieldError();
   try {
     const input=parsed();const result=solve(input);display(input,result);
     if(explicit){
@@ -247,7 +283,18 @@ function update(explicit){
     }
   }catch(e){
     $('empty-plan').hidden=false;$('plan-panel').hidden=$('why').hidden=true;
-    if(explicit){$('error').hidden=false;$('error').textContent=['range','noPrice'].includes(e.message)?t[e.message]:t.alert;$('error').scrollIntoView({block:'nearest'});}
+    if(explicit){
+      const label=e.field?.getAttribute('aria-label')||({need:t.target,budget:t.budget})[e.field?.id];
+      const message=['range','noPrice'].includes(e.message)?t[e.message]:t.alert;
+      $('error').textContent=label ? label+' · '+message : message;
+      $('error').hidden=false;
+      if(e.field){
+        e.field.setAttribute('aria-invalid','true');
+        e.field.setAttribute('aria-describedby','error');
+        e.field.focus({preventScroll:true});
+        e.field.scrollIntoView({block:'center'});
+      }else $('error').scrollIntoView({block:'nearest'});
+    }
   }
 }
 function replace(next,kind='sample'){
@@ -324,6 +371,10 @@ $('share').onclick=async()=>{
 mountLanguages($('language'),()=>{stopSpeech();draw();});
 mountAssist($('assist'),{kind:'packs',onResult:importDraft});
 const stopSpeech=bindSpeech($('speak'),()=>selection);
+const setCounterPlan=mountCounter(()=>{
+  stopSpeech();
+  if(!selection)update(false);
+});
 window.addEventListener('pageshow',e=>{if(e.persisted&&!document.body.hidden){$('language').value=getLang();draw();}});
 draw();
 $('picker').inert=false;

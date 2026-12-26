@@ -8,19 +8,36 @@ Ask a grocery question in your own language. A Cowork agent can send just the si
 
 Now say “Only ₹390 today.” The minimum checkout still costs ₹397. Three 2 kg packs give you the most you can buy for that budget, **6 kg for ₹357, still 1 kg short**. These are example shelf prices. [Try the same basket in the browser](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta).
 
+## A Hindi stock change in Cowork
+
+We ran **Tolu Pantry Planner** privately in Sarvam Cowork on 26 December 2026. The only attached connector was Tolu and the agent used the Pack Picker tool on both turns. We checked the responses against our own HTTP service and the local calculation. The text and inventory below are artificial test inputs.
+
+> मुझे 1 लीटर दूध चाहिए। ₹69 हैं। 500 ml का पैक ₹34 का है और दुकान में ऐसे 2 पैक हैं। 1 लीटर का ₹80 वाला 1 पैक भी है। कौन सा लूँ?
+
+Two 500 ml cartons at ₹34 make one litre for **₹68**. The shopper has ₹1 left. [First tool result](../integrations/cowork/Tolu-cowork-first.jpg) · [Try it](https://tolu.ringback-cloud.workers.dev/practice/?round=milk)
+
+> अब 500 ml का सिर्फ 1 पैक बचा है। बाकी सब वही है। ₹69 में कितना दूध मिल सकता है? कितना कम पड़ेगा?
+
+With only one small carton left, a full litre costs **₹80**, which is ₹11 over budget. ₹34 buys just 500 ml. That leaves ₹35 and a **500 ml shortfall**. [Second tool result](../integrations/cowork/Tolu-cowork-shortfall.jpg) · [Try it](https://tolu.ringback-cloud.workers.dev/practice/?round=last)
+
+The agent initially treated “2 atta” as 2 kg. We tightened its instructions and the follow-up test asked for the missing unit and stock count. A brief English closing sentence still appeared after one Hindi response. The numerical checks cover the two turns above. These checks do not establish general language accuracy.
+
 ## Connect in Cowork
 
 1. Add a custom connector named `tolu` in Sarvam Cowork. Use `https://tolu.ringback-cloud.workers.dev/mcp` as its remote HTTP server, choose no sign-in and keep it private. The endpoint accepts MCP POST requests. An ordinary browser GET returns 405.
 2. Test the connection. Look for the single tool `pack_picker`. If Sarvam reports a pending review, wait for approval before attaching it.
-3. In Agent Builder, attach the connector to your grocery agent. Paste the following instructions, then test the question above. Confirm that the run shows a successful `pack_picker` call and that the quantities match the prompt.
+3. In Agent Builder, attach just this connector to a private grocery agent. Use the following instructions and test the two milk questions above in order. Expand the activity to check each Pack Picker call. For the flour example, state that there are enough of all three sizes.
 
 ```text
 Help shoppers spend less at checkout. Answer in their language.
 Ask for the minimum quantity and each pack's size and rupee price.
 Compare only interchangeable packs of the same item. Ask about ambiguous
 units, conditional discounts or missing prices. Never invent a price.
-Call pack_picker with only numbers and units. Omit an unknown budget or
-stock limit. Recalculate when the shopper changes a price, stock or budget.
+Ask for available stock or confirmation that there are enough packs.
+Call pack_picker with only numbers and units. Omit an unknown budget.
+Omit stock if there are enough. Recalculate after stock or price changes.
+Recalculate after a budget change too. For several items, show the
+remaining balance after each. Ask which item takes priority if necessary.
 Give counts, sizes, the quantity bought and the total in rupees.
 Mention any money left. If the target does not fit, say that first.
 Give the shortfall and, if available, the maximum within budget. Always
@@ -68,7 +85,7 @@ The two clients exercise [the 2025 handshake](https://modelcontextprotocol.io/sp
 
 ## Optional Managed Agents deployment
 
-This separate path creates or updates a hosted agent named `tolu-pack-picker` and registers a public, unauthenticated Tolu connector. Use your own server environment with `SARVAM_API_KEY` configured only there. Check the endpoint and name before deploying. A live sample creates a session and uses Sarvam credits.
+The verified Cowork run above used the web app. Our separate Managed Agents API attempt returned HTTP 403. The optional SDK example below requires separate account access. It creates or updates a hosted agent named `tolu-pack-picker` and registers a public, unauthenticated Tolu connector. Use your own server environment with `SARVAM_API_KEY` configured only there. Check the endpoint and name before deploying. A live sample creates a session and uses Sarvam credits.
 
 - `node agent.mjs --apply` applies the [Sarvam 105B agent definition](../integrations/cowork/agent.mjs) with strict drift checking. It requires a ready connector. Check review status in Sarvam if registration is pending, and rerun after approval.
 - `node agent.mjs --apply --sample` also sends the synthetic flour case once. The verifier expects a matching tool call, a tool output containing 397, and a reply with 397 and 3. Inspect the pack counts in the reply as well.

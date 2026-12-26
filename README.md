@@ -13,6 +13,7 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 | Which bags should I buy? | [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta) finds 7 kg for ₹397. |
 | Can I afford the whole list? | [My list](https://tolu.ringback-cloud.workers.dev/list/?demo=trip) keeps track of flour, milk and soap on a ₹500 budget. |
 | Why is the bill ₹119 higher? | [Bill Check](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) points to a second small bag on the receipt. |
+| What changes if a pack sells out? | [Try the shelf](https://tolu.ringback-cloud.workers.dev/practice/?round=milk) with two small cartons, then just one. |
 
 ## Try one shop from start to finish
 
@@ -22,6 +23,10 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 4. The printed ₹516 adds up. The bill lists **two** 2 kg packs and the plan listed **one**. That explains the ₹119 difference. Check what actually went into the bag before questioning the charge. **Ask the shopkeeper** gives you a polite way to do it in your language.
 
 **Buying more than one thing?** Choose **Add to my list** after a comparison, or open [the ₹493 trip](https://tolu.ringback-cloud.workers.dev/list/?demo=trip). Lower the budget to ₹480. Taking one fewer ₹31 carton would bring the list to ₹462, leaving ₹18. You decide whether to make that change and can undo it. Tick items off and check just the ones in your bag. Share the shopping checklist without sending the family budget.
+
+**Noisy counter?** Choose **Show shopkeeper** in [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?round=tight&lang=hi). Switch the card to the language the shopkeeper reads. The large print shows just the selected packs, quantity, prices, total and a short question. It marks a partial purchase. Your budget, balance and any custom text stay off the card. Closing it returns to the full comparison. Keep your phone in your hand.
+
+**Try a change of plan.** [Pick the packs yourself](https://tolu.ringback-cloud.workers.dev/practice/) in Hindi or English. Tap the large bag and see how the lowest rate per kilo can cost more than you have. Try ₹390, then see what changes when the last small carton of milk sells out. These four practice situations work offline once cached.
 
 These are fictional shelf and till examples. [Dated retail examples](docs/field-examples.md) show when small packs win, when bulk wins, and what changes if a store runs out. See [what we tested](docs/verification.md) for live service evidence, offline checks and limits.
 
@@ -52,12 +57,14 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). With Google Chrome installed, run
 | Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js) translate fixed questions. One quantity question is [available offline](public/assets/cashier.json) in all 22 scheduled Indian languages plus English. |
 | Hear the result | [Bulbul](src/speech.js) reads a limited sentence made from the calculated numbers. The example clips are pre-generated. |
 | Learn how it works in Hindi | [Content Studio dubbing](integrations/studio/) turns the synthetic English narration into a Hindi soundtrack. The landing page lets you switch audio at the same point in the film. This is a production step, so a viewer never triggers a dubbing job. |
+| Change your budget mid-conversation | A private [Voice Agents simulation](integrations/voice/) called Pack Picker twice in Hindi. The same 7 kg request had a different answer at ₹390. |
+| Recheck a shelf when stock runs out | [Tolu Pantry Planner in Cowork](docs/cowork.md) used the calculator on each turn of a private Hindi test. Losing one carton changed the affordable quantity from 1 L to 500 ml. |
 
 The core interfaces and answer audio cover **Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and English**. The speech input selector and shopkeeper questions offer all 22 scheduled languages and English. Recognition and translation quality can vary. This is not a claim of native-speaker validation in every language. The [language tests](tests/languages.test.mjs) check script, menu, labels, captions and audio coverage.
 
 **What went wrong in Telugu?** In a [23-language text check](tests/language-bench/), one 2 kg bag came back as 1 kg. After standardizing units, all 23 specific examples produced the right quantities, offers and ₹397 plan. We kept both sets of results. The review screen lets you compare against the original note, and a size inconsistent with a fully specified list of weights needs to be filled in by hand.
 
-A [read-only MCP tool](docs/cowork.md) also exposes the exact pack calculation for clients such as Sarvam Cowork. The public endpoint has passed two MCP protocol versions. The managed connector requires separate workspace access.
+The [read-only MCP tool](src/mcp.js) runs the same [pack calculation](public/lib/optimizer.js) as the browser. Both private agents use it. Their linked transcripts show synthetic tests. No phone number, assistant account or API key is required to [try the same decisions](https://tolu.ringback-cloud.workers.dev/practice/) yourself.
 
 ## How the numbers hold up
 

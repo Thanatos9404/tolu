@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/lib/assist.css">
   <link rel="stylesheet" href="/bill/bill.css">
   <link rel="stylesheet" href="/packs/packs.css">
+  <link rel="stylesheet" href="/packs/counter.css">
   <script type="module" src="/packs/app.js"></script>
 </head>
 <body>
@@ -92,6 +93,10 @@
             <p id="under" hidden></p>
             <div class="plan-buttons">
               <button class="listen" id="speak" type="button"><svg aria-hidden="true"><use href="#speaker"/></svg><span data-i="speak">Hear my list</span></button>
+              <button id="counter-open" type="button" hidden aria-haspopup="dialog" aria-controls="counter-card">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M3 9V4q0-1 1-1h5m6 0h5q1 0 1 1v5m0 6v5q0 1-1 1h-5m-6 0H4q-1 0-1-1v-5"/></svg>
+                <span id="counter-label">Show shopkeeper</span>
+              </button>
               <button id="keep" type="button"><svg aria-hidden="true"><use href="#plus"/></svg><span id="keep-label">Add to my list</span></button>
               <button class="share" id="share" type="button" data-i="copy">Copy list</button>
             </div>
@@ -109,5 +114,36 @@
     </div>
     <div class="p-footer"><span data-i="private"></span> <a href="/privacy/" data-i="privacy">Privacy</a></div>
   </main>
+  <dialog id="counter-card" aria-labelledby="counter-name">
+    <div class="counter-wrap">
+      <div class="counter-tools">
+        <span class="brand"><img src="/assets/logo.svg" alt="" width="35" height="35">Tolu</span>
+        <label class="language">
+          <svg aria-hidden="true"><use href="#globe"/></svg>
+          <select id="counter-language"></select>
+          <svg aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <button id="counter-close" type="button" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <div class="counter-slip" aria-live="polite" aria-atomic="true">
+        <div class="counter-top">
+          <div>
+            <div class="counter-tags">
+              <span id="counter-example" hidden></span>
+              <span id="counter-partial" hidden></span>
+            </div>
+            <h2 id="counter-name"></h2>
+            <p id="counter-quantity"></p>
+          </div>
+          <img src="/assets/tolu.webp" alt="" width="128" height="128">
+        </div>
+        <ul id="counter-lines"></ul>
+        <div class="counter-sum"><span id="counter-total"></span><strong id="counter-price"></strong></div>
+        <p id="counter-request"></p>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

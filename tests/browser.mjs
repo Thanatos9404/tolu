@@ -123,6 +123,25 @@ await test('samples',async p=>{
   await p.fill('#budget','412.999');await p.click('#picker button[type=submit]');assert(await p.isVisible('#error'));
   await p.fill('#budget','४००');await p.fill('#need','0.0004');await p.click('#picker button[type=submit]');assert(await p.isVisible('#error'));
 });
+await test('resolve-field-errors',async p=>{
+  await go(p,'/packs/?demo=atta');
+  const price=offer(p,1,'price');
+  await price.fill('');
+  await p.locator('#picker button[type=submit]').press('Enter');
+  assert(await price.evaluate(e=>e===document.activeElement));
+  assert.equal(await price.getAttribute('aria-invalid'),'true');
+  assert.equal(await price.getAttribute('aria-describedby'),'error');
+  assert.match(await txt(p,'#error'),/Price .*2/);
+  await price.fill('278');
+  assert.equal(await price.getAttribute('aria-invalid'),null);
+  await p.fill('#budget','abc');
+  await p.locator('#picker button[type=submit]').press('Enter');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'budget');
+  await p.fill('#budget','400');
+  await checkPack(p,'₹397');
+  await go(p,'/bill/?demo=atta');
+  assert.ok(await p.locator('.receipt .shopping-line .name').first().evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+},{width:320});
 await test('manual-packs',async p=>{
   await go(p,'/packs/?new=1');await p.fill('#item','Milk');await p.selectOption('#targetUnit','L');
   await p.fill('#need','1.2');await p.fill('#budget','100');

@@ -220,6 +220,7 @@ body {
 .receipt input[aria-invalid=true], .plan input[aria-invalid=true] { border-color: #c44e28; background: #fff5ec }
 input::placeholder { color: #788079; font-weight: 500; opacity: 1 }
 .shopping-line .name { text-align: left }
+.short-label { display:none }
 .shopping-line .qty { text-align: center; padding-inline: 4px }
 .shopping-line .amount {
   overflow-wrap: anywhere;
@@ -484,6 +485,30 @@ html:not(:lang(en)) .line.labels { font-size: 12px }
   .audio { font-size: 14px; padding: 9px 14px }
   #breakdown dd { font-size: 19px }
   #breakdown div + div { padding-left: 12px }
+}
+@media (max-width: 405px) {
+  .receipt .labels, .plan .labels { display:none }
+  .receipt .shopping-line, .plan .shopping-line {
+    grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr) 34px;
+    grid-template-areas:"name name remove" "q-label p-label p-label" "qty price price";
+    gap:4px 8px;
+    border-bottom:1px dashed var(--line);
+    padding-bottom:12px;
+    margin-bottom:3px;
+  }
+  .shopping-line .name { grid-area:name }
+  .shopping-line .remove { grid-area:remove }
+  .shopping-line .short-label {
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    font-weight:750;
+    overflow-wrap:anywhere;
+  }
+  .mobile-qty { grid-area:q-label; text-align:center }
+  .mobile-price { grid-area:p-label; text-align:right; padding-right:5px }
+  .shopping-line .qty { grid-area:qty }
+  .shopping-line .price { grid-area:price }
 }
 @media (max-width: 360px) {
   .tools a { padding-inline: 10px; font-size: 12.5px }
