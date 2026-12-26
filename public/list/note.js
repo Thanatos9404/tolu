@@ -1,6 +1,6 @@
 import { getLang } from '../lib/language.js';
 import { billLimits } from '../lib/audit.js';
-import { sharedNote, splitChecklist } from './shared-note.js';
+import { sharedNote, sharedEntry, reviewChecklist } from './shared-note.js';
 import { maxNote, checkNote, checkedEntry, checkBatch, noteKey } from '../lib/note-list.js';
 import { noteWords } from './note-words.js';
 import { listWords } from './words.js';
@@ -25,8 +25,12 @@ export function shoppingNotes(current) {
     const sample=button(common.sample,()=>{area.value=t.example;show();area.focus();},'tolu-sample');
     const back=resume&&button(t.review,resume,'tolu-primary');
 
+    const localReview=source=>{
+      const {items,mode}=reviewChecklist(source);
+      review(ui,source,items,mode);
+    };
     const split=button(t.local,()=>{
-      try { review(ui,area.value,splitChecklist(area.value)); }
+      try { localReview(area.value); }
       catch (e) { area.focus();show(error(e)||t.invalid,true); }
     },fromSpeech?'':'tolu-primary');
     const online=button(t.online,()=>{
@@ -37,7 +41,7 @@ export function shoppingNotes(current) {
         // even when someone taps the online action by mistake.
         if (sharedNote(text)) throw new Error('localShare');
         if (/^(?:\s*(?:[-•*]\s+)?)?(?:\[[xX ]?\]|[☑☐✅✓✔□])/mu.test(text)) {
-          review(ui,text,splitChecklist(text));
+          localReview(text);
           return;
         }
       }
@@ -70,11 +74,12 @@ export function shoppingNotes(current) {
     if(!pane.inert)focusStep();
   }
 
-  function review(ui,source,items) {
+  function review(ui,source,items,mode='read') {
     const {pane,title,dialog,focusStep,show,button,el,row,onResult}=ui;
     const t=words(), l=listWords(getLang());
     // Revalidate structured results before placing them in editable inputs.
-    const rows=checkBatch(items,maxNote.rows);
+    const validate=mode==='shared'?sharedEntry:checkedEntry;
+    const rows=checkBatch(items,maxNote.rows,validate);
     const original=el('details','tolu-original'),text=el('p','',source);
     text.dir='auto';text.style.whiteSpace='pre-wrap';
     original.append(el('summary','',t.note),text);
@@ -94,13 +99,19 @@ export function shoppingNotes(current) {
       if (!selected.length) {
         (controls[0]?.keep||more).focus();show(t.choose,true);return;
       }
+      const undecided=selected.find(c=>c.pendingCount);
+      if(undecided) {
+        undecided.box.scrollIntoView({block:'center'});
+        undecided.checkCount.focus({preventScroll:true});
+        show(t.confirmCount,true);return;
+      }
       let active;
       try {
         const lines=selected.map(c=>{
           active=c;
-          return checkedEntry(c.name.value,c.qty.value);
+          return c.validate(c.name.value,c.qty.value);
         });
-        const result=checkBatch(lines,billLimits.rows-current().items.length);
+        const result=checkBatch(lines,billLimits.rows-current().items.length,validate);
         dialog.close();onResult(result);
       } catch(e) {
         if(e.message==='errRows')add.focus();
@@ -109,7 +120,8 @@ export function shoppingNotes(current) {
           try { checkedEntry(active?.name.value,'1');field=active.qty; }catch{}
           if(field){field.setAttribute('aria-invalid','true');field.focus();}
         }
-        show(active?.qty===document.activeElement&&!['errRows'].includes(e.message)?t.numbers:error(e)||t.invalid,true);
+        const qtyMessage=active?.validate===sharedEntry?l.errQty:t.numbers;
+        show(active?.qty===document.activeElement&&e.message!=='errRows'?qtyMessage:error(e)||t.invalid,true);
       }
     },'tolu-primary');
     function refresh() {
@@ -122,20 +134,21 @@ export function shoppingNotes(current) {
         c.duplicate=duplicate;
         c.warning.hidden=!duplicate&&!c.completed;
         c.box.classList.toggle('skipped',!c.keep.checked);
+        c.updateChoice?.();
         if(key&&c.keep.checked)seen.add(key);
       }
       more.hidden=controls.length>=maxNote.rows;
       show();
     }
-    function create(item) {
+    function create(item,validateEntry=checkedEntry) {
       const box=el('div','note-item'),keep=el('input'),name=el('input'),qty=el('input');
       const toggle=el('label','note-keep'),product=el('label','',l.item),amount=el('label','',t.count);
       keep.type='checkbox';keep.checked=!item.completed;
       name.value=item.name;name.dir='auto';name.autocomplete='off';
-      qty.value=String(item.qty);qty.inputMode='numeric';qty.autocomplete='off';
+      qty.value=String(item.qty);qty.inputMode=validateEntry===sharedEntry?'decimal':'numeric';qty.autocomplete='off';
       toggle.append(keep,el('span','',t.choose));product.append(name);amount.append(qty);
       const warning=el('p','note-duplicate',item.completed?t.completed:t.duplicates);
-      const c={box,name,qty,keep,warning,completed:item.completed,touched:item.completed};controls.push(c);
+      const c={box,name,qty,keep,warning,validate:validateEntry,completed:item.completed,touched:item.completed};controls.push(c);
       keep.onchange=()=>{c.touched=true;refresh();};
       for (const field of [name,qty])field.oninput=()=>{
         field.removeAttribute('aria-invalid');refresh();
@@ -147,10 +160,40 @@ export function shoppingNotes(current) {
       },'note-remove');
       const head=el('div','note-head'),fields=el('div','note-fields');
       head.append(toggle,remove);fields.append(product,amount);
-      box.append(head,fields,warning);list.append(box);refresh();
+      box.append(head,fields,warning);
+      if (item.choice) {
+        // The two choices are reversible. A shopper can also type a
+        // different name or quantity. Never apply an old choice over edits.
+        const {choice}=item;
+        const group=el('div','note-count-choice');
+        group.setAttribute('role','group');
+        group.setAttribute('aria-label',t.confirmCount);
+        let answer=null;
+        function choose(value) {
+          answer=value;
+          name.value=value.name;
+          qty.value=String(value.qty);
+          refresh();
+          if(!keep.checked)keep.focus();
+        }
+        const use=button(choice.qty+' × '+choice.name,()=>choose(choice));
+        const retain=button(t.keepName,()=>choose(item));
+        group.append(el('p','',t.confirmCount),use,retain);
+        box.append(group);
+        c.checkCount=use;
+        c.updateChoice=()=>{
+          const matches=value=>name.value===value.name && qty.value===String(value.qty);
+          if (answer&&!matches(answer))answer=null;
+          group.hidden=!keep.checked||(!answer&&!matches(item));
+          c.pendingCount=!group.hidden&&!answer;
+          use.setAttribute('aria-pressed',String(answer===choice));
+          retain.setAttribute('aria-pressed',String(answer===item));
+        };
+      }
+      list.append(box);refresh();
     }
     title.textContent=t.review;
-    rows.forEach((x,i)=>create({...x,completed:items[i].completed===true}));
+    rows.forEach((x,i)=>create({...x,completed:items[i].completed===true,choice:mode==='local'&&items[i].choice},validate));
     pane.replaceChildren(el('p','',t.prices),original,list,more,row(edit,add));
     if(!pane.inert)focusStep();
   }

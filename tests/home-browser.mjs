@@ -42,6 +42,12 @@ const check=async(page,tag,width=390)=>{
     const rect=n=>n.getBoundingClientRect();
     const tokens=(name)=>document.querySelector(name);
     const check=[];
+    for(const node of document.querySelectorAll('.trip-slip span')){
+      if(!node.offsetWidth || !node.textContent.includes('₹')) continue;
+      const line=document.createRange();
+      line.selectNodeContents(node);
+      if(line.getClientRects().length>1) check.push(['price wrapped',node.textContent]);
+    }
     const outerWidths=[html.scrollWidth,innerWidth];
     if(outerWidths[0]>outerWidths[1]) check.push(['html',...outerWidths]);
     const names='header,header nav,.actions,.subline,.wrap a,.wrap button,.wrap p,.watch,.hear,.controls,select,.trip,.trip-copy,.trip-slip,.verdict,.guide,.sample,.steps,h1,h2,h3,.receipt,footer nav,.speech,.film-bar';

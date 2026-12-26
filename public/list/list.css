@@ -152,7 +152,7 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 #grand.long { font-size: clamp(28px, 3vw, 44px) }
 .sum-main:has(#grand.extra-long) img { display: none }
 #balance { font-size: 17px; line-height: 1.45; font-weight: 750; color: #ffe076; margin-top: 5px }
-#cap { color: #ffe076; font-weight: 750; font-size: 16px; margin: -5px 0 15px }
+#cap, #allowance { color: #ffe076; font-weight: 750; font-size: 16px; margin: -5px 0 15px }
 #figures { display: grid; gap: 10px; padding-top: 18px; border-top: 1px dashed #ffffff45 }
 #figures div { justify-content: space-between; font-size: 16px; font-weight: 650; flex-wrap: wrap }
 #figures dd { font-weight: 800; white-space: nowrap }
@@ -195,7 +195,7 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 #bill-cost { white-space: nowrap; font-weight: 800 }
 #action-msg:not(:empty) { margin-top: 15px; font-size: 14px; font-weight: 700 }
 #plain { width: 100%; height: auto; font-size: 14px; margin-top: 7px }
-#editor, #revision {
+#editor, #revision, #choose-item {
   width: min(445px, calc(100% - 26px));
   max-width: none;
   max-height: calc(100dvh - 26px);
@@ -205,11 +205,23 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
   padding: clamp(18px, 5vw, 29px);
   box-shadow: 0 20px 60px #06362933;
 }
-#editor::backdrop, #revision::backdrop { background: #0626178f }
+#editor::backdrop, #revision::backdrop, #choose-item::backdrop { background: #0626178f }
 body:has(dialog[open]) { overflow: hidden }
-#revision { overscroll-behavior:contain; }
-#revision h2 { font-size:clamp(21px,5vw,26px); line-height:1.3; margin:0 0 17px }
-#revision h2:focus { outline:0 }
+#revision, #choose-item { overscroll-behavior:contain; overflow-wrap:anywhere }
+#revision h2, #choose-item h2 { font-size:clamp(21px,5vw,26px); line-height:1.3; margin:0 0 17px }
+#revision h2:focus, #choose-item h2:focus { outline:0 }
+#open-items { display:grid; gap:9px }
+#open-items button, #other-item {
+  text-align:start; display:flex; align-items:center; width:100%; min-height:54px;
+  padding:11px 15px; gap:12px; background:#edf8eb; border:1px solid #cadfc7;
+  color:#104b37; border-radius:16px; font-weight:750; line-height:1.45
+}
+#open-items bdi { flex:1; min-width:0 }
+#open-items button:hover { background:#deefda }
+#open-items svg { width:20px; height:20px; flex:none }
+#other-item { margin-top:14px; justify-content:center; background:#fffbed; text-decoration:none }
+#close-choice { display:block; margin:9px auto 0; min-height:44px }
+#revision-note:empty { margin-block:0 }
 .pick-block { margin-top:10px; border-radius:15px; background:#f7f4e9; padding:12px 14px }
 .pick-block.incoming { background:#e5f8e7 }
 .pick-block h3, .projected { margin:0 0 6px; color:#355548; font-size:14px; font-weight:750 }

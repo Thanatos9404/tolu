@@ -8,6 +8,15 @@ const formats=Object.keys(languages).map(listWords);
 const sep=' · ';
 const fail=code=>{throw new Error(code);};
 
+// Only called for a row from an exact Tolu export. Keep ordinary checks
+// on the name, but accept the same precise quantities as the manual editor.
+export function sharedEntry(label,quantity) {
+  const {name}=checkedEntry(label,'1');
+  const qty=parseQuantity(quantity);
+  if(qty===null)fail('invalid');
+  return {name,qty};
+}
+
 // A Tolu checklist is a person-readable message. Only treat it as an
 // export if the rows, amounts and totals reproduce the message exactly.
 // Keep prices on this device while checking the format, then drop them.
@@ -45,8 +54,7 @@ export function sharedNote(source) {
   } catch { fail('shared'); }
   if (canonical!==text) fail('shared');
   return items.map(({name,qty,checked})=>{
-    if (!Number.isInteger(qty)||qty>maxNote.qty) fail('whole');
-    const row=checkedEntry(name,qty);
+    const row=sharedEntry(name,qty);
     return checked ? {...row,completed:true} : row;
   });
 }
@@ -54,13 +62,19 @@ export function sharedNote(source) {
 // Plain checklists copied from a notes app often include finished goods.
 // Preserve their status for review, never silently treat them as new needs.
 export function splitChecklist(source) {
+  return sharedNote(source) || plainLines(source);
+}
+export function reviewChecklist(source) {
   const shared=sharedNote(source);
-  if (shared) return shared;
+  if (shared) return {items:shared,mode:'shared'};
+  return {items:plainLines(source,{reviewCounts:true}),mode:'local'};
+}
+function plainLines(source,options) {
   const lines=source.split(/\r\n?|\n|\u2028|\u2029/).map(l=>l.trim()).filter(Boolean);
   if (lines.length>maxNote.rows) fail('tooMany');
   return lines.map(line=>{
     const mark=/^(?:(?:[-•–▪*]|\p{Nd}{1,2}[.)])\s+)?(\[[xX ]?\]|[☐☑□✅✓✔])\uFE0F?\s*(.*)$/u.exec(line);
-    const [row]=splitNote(mark?mark[2]:line);
+    const [row]=splitNote(mark?mark[2]:line,options);
     return mark&&/[xX☑✅✓✔]/u.test(mark[1]) ? {...row,completed:true} : row;
   });
 }

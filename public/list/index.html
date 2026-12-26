@@ -98,6 +98,7 @@
             <img src="/assets/tolu.webp" alt="" width="106" height="106">
           </div>
           <p id="cap" hidden></p>
+          <p id="allowance" hidden></p>
           <dl id="figures">
             <div><dt data-i="inBag">In your basket</dt><dd id="picked">—</dd></div>
             <div><dt id="remaining-label">Still to pick</dt><dd id="remaining">—</dd></div>
@@ -139,6 +140,13 @@
     <a href="/privacy/" data-i="privacy">Privacy</a>
   </footer>
 
+  <dialog id="choose-item" aria-labelledby="choose-title">
+    <h2 id="choose-title" tabindex="-1" autofocus></h2>
+    <div id="open-items"></div>
+    <p id="match-error" class="form-error" role="alert" hidden></p>
+    <a id="other-item" class="subtle" href="/packs/?new=1"></a>
+    <button id="close-choice" class="link" type="button" data-i="cancel">Cancel</button>
+  </dialog>
   <dialog id="revision" aria-labelledby="revision-title" aria-describedby="revision-note">
     <h2 id="revision-title" data-i="revise" tabindex="-1" autofocus>Change these packs?</h2>
     <div class="pick-block">

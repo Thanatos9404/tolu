@@ -7,7 +7,9 @@ import { words } from './words.js';
 import { helpWords } from '../lib/help-words.js';
 import { mountCounter } from './counter.js';
 import { preparePick } from '../lib/list.js';
-import { listWords } from '../list/words.js';
+import { listWords, localItem } from '../list/words.js';
+import { resumeMatch, keepMatch, queueReview, targetFields } from '../lib/list-target.js';
+import { tripWords } from '../lib/trip-words.js';
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
@@ -34,6 +36,11 @@ function empty(){
   return {name:'',need:'',unit:'kg',budget:'',offers:[blankRow('kg'),blankRow('kg')],source:'manual',limited:false};
 }
 const storage='tolu.packs.v1';
+let match=null;
+function linkedShelf(){
+  const fields=targetFields(match);
+  return {...empty(),...fields,offers:[blankRow(fields.unit),blankRow(fields.unit)]};
+}
 function load(){
   const query=new URL(location.href).searchParams;
   const practice=example(query.get('round'));
@@ -41,11 +48,21 @@ function load(){
   if(Object.hasOwn(samples,query.get('demo')))return preset(query.get('demo'));
   if(query.has('new'))return empty();
   try{
-    const v=JSON.parse(sessionStorage.getItem(storage));
+    if(query.get('from')==='list'){
+      match=resumeMatch(sessionStorage);
+      if(!match)throw Error('expired');
+    }
+    const v=match ? match.draft : JSON.parse(sessionStorage.getItem(storage));
     if(v&&typeof v.name==='string'&&Object.hasOwn(factors,v.unit)&&Array.isArray(v.offers)&&v.offers.length&&v.offers.length<=6&&
       v.offers.every(o=>o&&family(v.unit).includes(o.unit)&&['size','price','limit'].every(k=>typeof o[k]==='string')))return v;
-  }catch{}
-  return preset('atta');
+  }catch{
+    if(query.get('from')==='list'){
+      // A shared URL or a cleared tab has no grocery or budget to recover.
+      location.replace('/list/?lang='+getLang());
+      return empty();
+    }
+  }
+  return match ? linkedShelf() : preset('atta');
 }
 let state=load(),t=words(getLang()),selection=null,undo=[],timer,lastBefore,focusBefore;
 const isSample=()=>Object.hasOwn(samples,state.source);
@@ -56,7 +73,10 @@ const itemLabel=()=>{
   return Object.hasOwn(samples,key)?t[key==='atta'?'flour':key==='cartons'?'milk':key]:state.name;
 };
 function save(){
-  try{sessionStorage.setItem(storage,JSON.stringify(state));}catch{}
+  try{
+    if(match)keepMatch(sessionStorage,match,state);
+    else sessionStorage.setItem(storage,JSON.stringify(state));
+  }catch{ /* Revalidate the target at handoff, including after back navigation. */ }
   const url=new URL(location.href);
   if(url.searchParams.has('demo')||url.searchParams.has('new')||url.searchParams.has('round')){
     for(const key of ['demo','new','round'])url.searchParams.delete(key);
@@ -117,13 +137,21 @@ function labels(){
   const locale=getLang(),trip=listWords(locale);
   $('list-link').textContent=trip.nav;$('list-link').href='/list/?lang='+locale;
   $('bill-link').href='/bill/?lang='+locale;
-  $('keep-label').textContent=trip.savePick;
+  $('keep-label').textContent=match ? tripWords[locale].review : trip.savePick;
+  $('list-origin').hidden=!match;
+  if(match){
+    const row=localItem(match.row,locale);
+    $('origin-link').href=$('list-link').href;
+    $('origin-link').replaceChildren('← '+trip.nav+' · '+row.qty+' × ',el('bdi','',row.name));
+    $('origin-hint').textContent=tripWords[locale].check;
+    $('item').maxLength=80;
+  }
   $('targetUnit').setAttribute('aria-label',t.unit);$('budget').placeholder=t.optional;
   $('share').textContent=navigator.share?t.share:t.copy;
   $('mark').textContent=isSample()?t.sample:state.source==='assist'?t.draft:t.edited;
   $('mark').hidden=!isSample()&&state.source!=='assist';
   $('samples').hidden=!isSample()&&!state.fromSample;
-  $('example').hidden=isSample()||!!state.fromSample;
+  $('example').hidden=!!match||isSample()||!!state.fromSample;
   $('sample-info').hidden=!isSample();
   for(const b of $('samples').children)b.setAttribute('aria-pressed',String(b.dataset.s===state.source));
   $('caution').hidden=state.source!=='assist';
@@ -307,7 +335,7 @@ function forgetNote(){
   details.hidden=true;details.open=false;details.querySelector('p').textContent='';
 }
 function enterManually({reason,originalText}){
-  const next=empty();
+  const next=match?linkedShelf():empty();
   next.limited=reason==='stock';
   replace(next,'new');
   if(originalText){
@@ -328,6 +356,12 @@ function importDraft(d){
   const unit=d.unit||'g',next=empty();next.source='assist';next.name=d.name||'';
   next.unit=spec(d.need??(unit==='pcs'?1:1000),unit);
   next.need=convert(d.need,next.unit);next.budget=fromRs(d.budget);
+  if(match){
+    const fields=targetFields(match);
+    if(!next.name)next.name=fields.name;
+    if(!next.budget)next.budget=fields.budget;
+    // A missing or uncertain amount still needs an explicit decision.
+  }
   next.offers=d.offers.map(o=>{
     const u=spec(o.size||0,unit);
     return {unit:u,size:convert(o.size,u),price:fromRs(o.price),limit:''};
@@ -366,6 +400,20 @@ $('picker').onsubmit=e=>{e.preventDefault();stopSpeech();save();update(true);};
 $('keep').onclick=()=>{
   if(!lastBefore||!selection)return;
   if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
+  if(match){
+    try{
+      if(!queueReview(sessionStorage,match,lastBefore.items)){
+        $('hand-msg').textContent=listWords(getLang()).errRows;
+        return;
+      }
+      save();
+      location.assign('/list/?lang='+getLang()+'&review=item');
+    }catch(error){
+      $('hand-msg').textContent=error.message==='expired'?tripWords[getLang()].expired:
+        error.code==='name'?listWords(getLang()).itemError:t.noStorage;
+    }
+    return;
+  }
   try{
     const action=preparePick(sessionStorage,lastBefore.items);
     if(action!=='failed'){

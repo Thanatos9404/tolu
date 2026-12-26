@@ -29,6 +29,10 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 
 **Got a list from home?** [Paste the list](https://tolu.ringback-cloud.workers.dev/list/?note=1) with one item per line and choose **Split lines on this device**. Or go to **Speak list → Try a Hindi voice note → Transcribe**. Check the words, then choose **Read with Sarvam**. Confirm the quantities before adding anything. The [voice sample](public/assets/voice/shopping-hi.mp3) asks for two 500 ml milk pouches, one soap and 250 g of tea. The size stays with the name. Add prices at the shop.
 
+**Deciding between packs for an item already on your list?** Leave its price blank, tap **Compare packs** and choose it. For `Atta 7 kg`, Tolu starts with 7 kg and shows your available budget if every other price is known. Check the quantity and unit, enter the shelf prices, then choose **Review changes**. [Replace](docs/field/pick-review.png) swaps the request for the chosen packs. **Keep both** leaves it on the list. You can undo either choice.
+
+For a count, write `3 × साबुन`. If you paste `3 साबुन`, Tolu asks whether the 3 means three soaps or belongs to the name. It checks a short list of common groceries. Always review the quantities.
+
 **Another person is doing the shopping?** Share the checklist from My list. They can paste the whole message into their own list, even in a different interface language. Tolu checks the format locally. It leaves completed or repeated items unselected, clears old prices and keeps the recipient’s own budget. Review up to 12 items at once. One Undo reverses the import.
 
 **Shopping before you know all the prices?** [Try this list](https://tolu.ringback-cloud.workers.dev/list/?demo=tea) in a fresh tab or enter ₹160, two milk pouches at ₹31 each, soap at ₹34, and tea with its price blank. The known subtotal is ₹96. That leaves [up to ₹64 for tea](docs/field/tea-hi.png). Tick tea to enter its shelf price. A blank means unknown. Enter ₹0 only for a free item.

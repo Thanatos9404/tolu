@@ -2,6 +2,9 @@ import { billLimits, lineAmount, parseMoney, parseQuantity } from '../lib/audit.
 import { getLang, mountLanguages } from '../lib/language.js';
 import { checkedList, emptyList, forBill, listText, money, oneLess, readList, takePending, totals, writeList } from '../lib/list.js';
 import { listWords, localItem } from './words.js';
+import { words as packWords } from '../packs/words.js';
+import { startMatch, matchKey, takeReview } from '../lib/list-target.js';
+import { tripWords } from '../lib/trip-words.js';
 import { mountAssist } from '../lib/assist.js';
 import { shoppingNotes } from './note.js';
 import { familyErrand, shelfChoices } from '../lib/errand.js';
@@ -75,7 +78,9 @@ function localize() {
   $('item').placeholder = t.placeholder;
   $('share').textContent = navigator.share ? t.share : t.copy;
   for (const id of ['packs','bill','list']) $(id + '-link').href = '/' + id + '/?lang=' + lang;
-  $('compare').href = '/packs/?new=1&lang=' + lang;
+  $('compare').href = $('other-item').href = '/packs/?new=1&lang=' + lang;
+  $('choose-title').textContent = tripWords[lang].choose;
+  $('other-item').textContent = tripWords[lang].other;
 }
 
 function grocery(row, index) {
@@ -187,6 +192,13 @@ function summarize() {
     describeRow(cap, list.items.find(row => row.price === null), sums);
   }
   cap.hidden = !cap.textContent;
+  // Several unknown prices share one allowance. Do not present the amount
+  // as cash left after checkout or assign the entire sum to each item.
+  const room = $('allowance');
+  room.hidden = unpriced < 2 || !budgetValid || list.budget === null || overBudget;
+  room.textContent = room.hidden ? '' : tripWords[getLang()].allowance.replace('{amount}',money(list.budget - subtotal));
+  if (unpriced) $('compare').setAttribute('aria-haspopup','dialog');
+  else $('compare').removeAttribute('aria-haspopup');
   $('picked').textContent = unpriced && !count ? '—' : money(picked);
   $('remaining-label').textContent = unpriced ? t.pricesToCheck : t.toPick;
   $('remaining').textContent = unpriced ? String(unpriced) : money(remaining);
@@ -275,6 +287,7 @@ $('clear').addEventListener('click', () => {
   if (problem === 'storage') problem = '';
   validateBudget(true);
   $('picked-only').checked = true;
+  try { sessionStorage.removeItem(matchKey); } catch { /* Storage unavailable */ }
   commit(emptyList());
   $('add').focus();
 });
@@ -417,6 +430,40 @@ $('share').addEventListener('click', async () => {
   }
 });
 
+$('compare').addEventListener('click', event => {
+  if (!list.items.some(row => row.price === null) || event.ctrlKey || event.shiftKey || event.metaKey) return;
+  event.preventDefault();
+  if (!$('budget-error').hidden) { $('budget').focus(); return; }
+  const dialog = $('choose-item');
+  const error = $('match-error');
+  error.hidden = true;
+  $('open-items').replaceChildren();
+  list.items.forEach((row, index) => {
+    if (row.price !== null) return;
+    const btn = make('button');
+    btn.type = 'button';
+    const label = make('bdi');
+    describeRow(label, row, totals(list));
+    btn.append(label, icon('arrow'));
+    btn.onclick = () => {
+      try {
+        startMatch(sessionStorage, list, index);
+        location.assign('/packs/?from=list&lang=' + getLang());
+      } catch (e) {
+        error.textContent = e.message === 'expired' ? tripWords[getLang()].expired : t.transferError;
+        error.hidden = false;
+      }
+    };
+    $('open-items').append(btn);
+  });
+  dialog.showModal();
+});
+$('close-choice').onclick = () => $('choose-item').close();
+$('choose-item').addEventListener('close',() => {
+  $('open-items').replaceChildren();
+  $('compare').focus({ preventScroll:true });
+});
+
 function reviewChoice(proposal) {
   const dialog = $('revision');
   const rows = (target, items) => {
@@ -455,6 +502,11 @@ function reviewChoice(proposal) {
   offer('keep-both',proposal.both);
   $('revision-note').textContent = proposal.locked ? t.locked :
     !proposal.replace || !proposal.both ? t.errRows : '';
+  if (proposal.shortage) {
+    const {amount,unit} = proposal.shortage;
+    const words = packWords(getLang());
+    $('revision-note').append(make('bdi','',amount + ' ' + words[unit] + ' ' + words.short));
+  }
   $('decline-pick').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
     if (document.activeElement === document.body) $('groceries').querySelector('input')?.focus();
@@ -496,16 +548,18 @@ if (start.searchParams.get('note') === '1') {
   // The link can open an empty editor. It never reads the clipboard or sends input.
   if (!problem && start.searchParams.get('review')!=='1') $('shopping-note').querySelector('button')?.click();
 }
-if (start.searchParams.get('review') === '1') {
+if (['1','item'].includes(start.searchParams.get('review'))) {
+  const linked = start.searchParams.get('review') === 'item';
   start.searchParams.delete('review');
   history.replaceState(history.state, '', start);
   try {
-    const proposal = takePending(sessionStorage,list);
+    const proposal = linked ? takeReview(sessionStorage,list) : takePending(sessionStorage,list);
     if (proposal && !problem) reviewChoice(proposal);
-  } catch { $('action-msg').textContent=t.transferError; }
+  } catch (e) { $('action-msg').textContent=e.message==='expired' ? tripWords[getLang()].expired : t.transferError; }
 }
 window.addEventListener('pagehide', () => {
   if ($('revision').open) $('revision').close();
+  if ($('choose-item').open) $('choose-item').close();
 });
 window.addEventListener('pageshow', event => {
   if (!event.persisted || document.body.hidden) return;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {listText} from '../public/lib/list.js';
 import {languages} from '../public/lib/language.js';
 import {listWords} from '../public/list/words.js';
-import {sharedNote,splitChecklist} from '../public/list/shared-note.js';
+import {sharedEntry,sharedNote,splitChecklist,reviewChecklist} from '../public/list/shared-note.js';
 
 const trip=[
   {name:'दूध ५०० मिली',qty:2,price:3100,checked:true},
@@ -38,13 +38,29 @@ test('edits, lost rows, appended chatter and invalid arithmetic cannot produce a
       assert.throws(()=>splitChecklist(text),/shared|invalid|prices/);
   }
 });
-test('all rows survive or none do, including fractional quantities and high counts',()=>{
-  for(const qty of [0.5,1.25,1000,100000]){
-    for(const price of [null,9]){
-      const text=message([...trip,{name:'Carrots',qty,price,checked:false}]);
-      assert.throws(()=>splitChecklist(text),/whole/);
+test('verified exports retain manual quantities and strip prices in every language',()=>{
+  for(const lang of Object.keys(languages)) {
+    for(const qty of [0.001,0.5,1.25,999.999,1000,100000]){
+      for(const price of [null,9]){
+        const items=[...trip,{name:'Carrots',qty,price,checked:false}];
+        const text=message(items,lang);
+        assert.deepEqual(splitChecklist(text),expected(items));
+        assert.deepEqual(reviewChecklist(text),{items:expected(items),mode:'shared'});
+      }
     }
   }
+  const items=[{name:'Aloo kg',qty:0.5,price:4000,checked:false}];
+  const text=message(items);
+  assert.match(text,/☐ Aloo kg · 0\.5 × ₹40 = ₹20/);
+  assert.deepEqual(sharedNote(text),[{name:'Aloo kg',qty:0.5}]);
+  for (const bad of ['0.0001','0','-1','100001','0.50','500','0.6']) {
+    assert.throws(()=>reviewChecklist(text.replace('0.5',bad)),/shared/);
+  }
+  assert.deepEqual(sharedEntry('Aloo kg','०.५'),{name:'Aloo kg',qty:0.5});
+  for(const bad of ['','0','1.0009','-1','1e3','100001','1,2'])assert.throws(()=>sharedEntry('Aloo kg',bad));
+  for(const bad of ['Milk 0.5 × 2.5','2.5 × Milk','Milk × 1000'])assert.throws(()=>reviewChecklist(bad));
+});
+test('all rows survive or none do, including long lists and invalid headers',()=>{
   const rows=Array.from({length:12},(_,i)=>({name:'soap '+i,qty:i+1,price:null,checked:false}));
   assert.deepEqual(splitChecklist(message(rows)),expected(rows));
   assert.throws(()=>splitChecklist(message([...rows,rows[0]])),/tooMany/);

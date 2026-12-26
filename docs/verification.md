@@ -47,7 +47,20 @@ Open [My list](https://tolu.ringback-cloud.workers.dev/list/) in a new tab and s
 | ₹96 of known prices leaves ₹64 for tea. | Tick tea. Enter ₹64. The planned total becomes ₹160. | A ₹165 receipt shows a ₹5 gap. After confirming tea was billed at ₹69, Tolu points to the price change. |
 | <img src="field/tea-hi.png" width="245" alt="Hindi list shows 64 rupees left for tea."> | <img src="field/tea-price-en.png" width="245" alt="Tea price entry at the shop."> | <img src="field/tea-check-ta.png" width="218" alt="Tamil bill check shows the price of tea increased by five rupees."> |
 
-A cap applies to the whole row. If two items still need a price, we show the known subtotal and how many prices are missing. No unknown value becomes zero. To check out early, choose the items you have picked and explicitly opt to compare only those.
+A cap applies to the whole row. When several prices are missing, the remaining amount is shared across all those items. No unknown value becomes zero. To check out early, choose the items you have picked and explicitly opt to compare only those.
+
+## From a request to actual packs
+
+A mobile test uncovered a double-counting risk. A shopper with an unpriced “Atta 7 kg” row could add a 5 kg pack and a 2 kg pack and still have the original request on the list. The **Compare packs** button now offers each pending grocery. A recognized size with an explicit unit can fill the target. A bare number never becomes a weight. Shoppers can still compare a different item.
+
+| Starting list | What to check |
+| --- | --- |
+| ₹500, one soap at ₹34, two milk pouches at ₹31, atta 7 kg with no price | Choose atta. Only that row has no price, so the budget offered is ₹404. The two bags at ₹278 and ₹119 bring the full list to ₹493. [See the choices](field/pick-review.png). |
+| The same list with milk also unpriced | The list shows ₹466 for both outstanding items together. Neither one gets that entire amount by default. After accepting the bags, there is ₹69 for both milk pouches. [Hindi example](field/pick-hindi-review.png). |
+| Three soaps, ₹34 each | Type `3 × साबुन` or confirm the count for `3 साबुन`. The subtotal should be ₹102. Unknown names stay editable. |
+| Half a kilo of potatoes | A Tolu checklist can transfer a quantity of 0.5. The recipient supplies the new unit price. At ₹40 per kilo the subtotal is ₹20. Prices and household budgets are never imported. |
+
+The choice is tied to one row in this tab. Prices, budget and grocery names stay out of the link. Choosing a pack only prepares the comparison. The household list stays unchanged until the shopper approves a choice. Replacing a row preserves its quantity preference. A changed request blocks an outdated replacement.
 
 ## When to ask someone instead
 
@@ -96,6 +109,8 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:note` | Eleven languages, 63 layout checks, local lists, contact warnings, duplicate detection, one-step undo and a ₹160 basket. Speech and extraction responses are mocked. |
 | `npm run test:handoff` | Eleven transfers between different interface languages at 320 px, using a simulated clipboard. Completed items, repeated imports, recipient budgets, local processing and undo. |
 | `npm run test:keep` | Keep a required amount, edit the preference, switch languages, undo and send a priced basket to Bill Check offline. |
+| `npm run test:counts` | 34 layouts. Confirm three soaps at ₹34 or keep the number in the name. Import a Tolu checklist with 0.5 kg and enter a new price. |
+| `npm run test:target` | 99 layouts across 11 languages. Select an unpriced request, review changes, undo, try a 1 kg shortfall, and check a ₹493 receipt. Runs offline after the first visit. |
 | `npm run test:unpriced` | Incomplete list, shelf prices, privacy of shared text, picked items, revisions, reload, weighted quantities and 11 interface languages. Starts its own local server. |
 | `npm run test:field` | Type two reported masala packet prices while offline, change the spending limit, bring the expected quantity to the bill, verify an extra scan and open the private card. |
 | `npm run test:cashier` | Offline checkout and back navigation, 23 fixed questions, 172 layouts and mixed script confirmations. Tests also check hiding household totals and free text on the private card. |

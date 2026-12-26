@@ -23,6 +23,11 @@
 .tolu-dialog .note-fields input { width: 100%; min-width: 0; min-height: 44px; border-radius: 10px; background: white; color: #122e22; padding: 8px; font: 650 16px/1.4 Manrope, system-ui, sans-serif; border: 1px solid #93ac9e }
 .tolu-dialog .note-fields input[aria-invalid] { border: 2px solid #b34324 }
 .tolu-dialog .note-duplicate { margin-top: 8px; color: #824022 }
+.tolu-dialog .note-count-choice { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px }
+.tolu-dialog .note-count-choice p { flex-basis: 100%; color: #804215 }
+.tolu-dialog .note-count-choice button { flex: 1 1 100px; padding: 7px; font-size: 13px; border-radius: 10px }
+.tolu-dialog .note-count-choice button[aria-pressed=true] { background: #e4f5e7; border-color: #086942 }
+.tolu-dialog .note-count-choice button[aria-pressed=true]::before { content: '✓'; font-weight: 800 }
 .tolu-dialog .tolu-message.bad { position: sticky; bottom: 0; background: #ffefdc; color: #7d3419; padding: 10px; border-radius: 9px; z-index: 1 }
 @media (max-width: 540px) {
   #shopping-note .tolu-actions { gap: 10px }

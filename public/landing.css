@@ -340,7 +340,7 @@ footer.wrap nav { flex-wrap: wrap; justify-content: center; row-gap: 12px; }
 .trip-slip { width: min(340px,96%); margin-inline:auto; padding: 30px clamp(18px,2.4vw,36px); background: #fffef6; transform: rotate(-4deg); border-radius: 6px; box-shadow: 0 14px 0 #daaf45,0 17px 32px #82591f21; position: relative; }
 .trip-slip::before { content: ""; width: 90px; height: 32px; background: #9bcbb7af; position:absolute; top:-14px; left: 35%; transform:rotate(6deg); }
 .trip-slip p { display: flex; align-items:center; gap:12px; font-size:clamp(17px,1.5vw,21px); color:var(--deep); font-weight:750; margin:0; padding:9px 0; }
-.trip-slip span { margin-inline-start:auto; font-variant-numeric:tabular-nums; }
+.trip-slip span { margin-inline-start:auto; font-variant-numeric:tabular-nums; white-space:nowrap; flex-shrink:0; }
 .trip-slip p:not(:last-child)::before { content: ""; width: 19px; height:19px; border-radius: 6px; background: #09744b; box-shadow: 0 0 0 1px #09744b; }
 .trip-slip p:not(:last-child) { position:relative; }
 .trip-slip p:not(:last-child)::after { content: ""; position:absolute; width:10px; height:5px; border:solid #fff; border-width: 0 0 2px 2px; left:3px; top:calc(50% - 5px); transform:rotate(-45deg); }
