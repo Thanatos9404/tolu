@@ -41,6 +41,10 @@
 .tolu-dialog .tolu-preview button,.tolu-dialog .tolu-preview p{justify-content:space-between;text-align:left;font-size:14px;color:#122e22;background:#f6f5e9;border:1px solid transparent;padding:10px;border-radius:10px;overflow-wrap:anywhere}
 .tolu-dialog .tolu-preview button[aria-pressed=true]{border-color:#075837;background:#e8f5e5}
 .tolu-dialog .tolu-preview button span:last-child{white-space:nowrap}
+.tolu-dialog .tolu-preview .tolu-missing{background:#fff0ce;border:1px solid #bc6418}
+.tolu-dialog .tolu-original{background:#f3f7ef;padding:7px 11px;border-radius:11px;max-width:100%;overflow-wrap:anywhere}
+.tolu-dialog .tolu-original summary{cursor:pointer;padding:5px 0;min-height:35px;font-weight:780;color:#075837;font-size:14px}
+.tolu-dialog .tolu-original p{white-space:pre-wrap;margin:5px 0;line-height:1.6;max-height:190px;overflow:auto}
 .tolu-help{padding-top:14px;border-top:1px solid #92b29d66;max-width:100%;color:inherit}
 .tolu-help summary{cursor:pointer;font-size:14px;font-weight:800;line-height:1.5}
 .tolu-help .tolu-question{background:#fffef5;border:1px solid #dfe9df;padding:14px;border-radius:15px;margin-top:10px;display:flex;flex-direction:column;gap:10px;color:#102d22;overflow-wrap:anywhere}

@@ -14,6 +14,17 @@ test('all 11 app languages include every Bill Check label and error message', ()
 
 const pack = (name, qty, price) => ({ name, qty, price });
 const expected = [pack('Atta 5 kg', 1, 27800), pack('Atta 2 kg', 1, 11900)];
+
+test('Never suggest equal digits with conflicting units, even at the same price', () => {
+  const plans = [pack('Milk 500 ml', 1, 3100)];
+  for (const label of ['Sugar 500g', 'Sugar 500 grams', 'चीनी ५०० ग्राम', 'চিনি ৫০০ গ্রাম', '500 L']) {
+    const choices = matchChoices(pack(label, 1, 3100), plans);
+    assert.equal(choices.suggested, null, label);
+    assert.deepEqual(choices.choices, ['Milk 500 ml']);
+  }
+  assert.equal(matchChoices(pack('दूध ५०० मिली', 1, 3100), plans).suggested, plans[0].name);
+  assert.equal(matchChoices(pack('Milk 500 g', 1, 100), [pack('Milk 500 kg',1,100)]).suggested, null);
+});
 const items = [expected[0], pack('Atta 2 kg', 2, 11900)];
 const fails = (action, code, field) => assert.throws(action, error =>
   error instanceof BillError && error.code === code && error.field === field);

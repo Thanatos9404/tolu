@@ -25,6 +25,10 @@
       "url": "/packs/"
     },
     {
+      "name": "My shopping list",
+      "url": "/list/"
+    },
+    {
       "name": "Check a bill",
       "url": "/bill/"
     }

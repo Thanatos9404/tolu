@@ -142,7 +142,12 @@ await test('stock',async p=>{
   assert.match(await txt(p,'#summary'),/1 kg short/);assert.match(await txt(p,'#under'),/₹76/);
   await offer(p,0,'limit').fill('1');await checkPack(p,'₹119');
   await offer(p,2,'limit').fill('0');await checkPack(p,'₹119');
+    assert.match(await txt(p,'#plan-title'), /stock/i);
+    await p.fill('#budget','100');await checkPack(p,'—');
+    assert.match(await txt(p,'#left'),/budget/i);
+    await p.fill('#budget','400');
   await offer(p,0,'limit').fill('0');await checkPack(p,'—');
+    assert.match(await txt(p,'#left'),/sold out/i);
   assert(!await p.isVisible('#send'));assert(!await p.isVisible('#share'));
   await p.uncheck('#limits');await checkPack(p,'₹397');
   await p.fill('#budget','0');await checkPack(p,'₹397');assert(!await p.isVisible('#share'));assert.match(await txt(p,'#under'),/No pack/);
@@ -165,6 +170,61 @@ await test('handoff',async p=>{
   await p.click('#undo');assert.match(await txt(p,'#linked'),/आटा/);
   await field(p,1,'name').fill('Other');assert.equal((await txt(p,'#linked')).trim(),'');
   await p.click('#clear');await p.reload();assert.equal(await val(p,'#total'),'');assert.equal(await txt(p,'#plan-total'),'');
+});
+await test('resume-bill',async p=>{
+  await go(p,'/bill/');await field(p,0,'name').fill('Moong');
+  await field(p,0,'price').fill('६४');await p.fill('#total','64');
+  await p.click('#list-link');await p.click('#bill-link');
+  assert.equal(await field(p,0,'name').inputValue(),'Moong');
+  assert.equal(await val(p,'#total'),'64');
+  await go(p,'/bill/?demo=atta');
+  assert.equal(await val(p,'#total'),'516');
+  await p.click('#undo');assert.equal(await val(p,'#total'),'64');
+  await p.click('#clear');await p.click('#list-link');await p.click('#bill-link');
+  assert.equal(await val(p,'#total'),'');
+});
+await test('repeat-basket',async p=>{
+  await go(p,'/packs/?demo=atta&lang=hi');await p.click('#keep');
+  await p.waitForSelector('#groceries .product-info');
+  assert.equal(await txt(p,'#grand'),'₹397');
+  assert.match(await txt(p,'#groceries'),/आटा/);
+  await p.locator('#groceries input').first().check();
+  await p.locator('#groceries button.edit').first().click();
+  await p.locator('#item-form button[type=submit]').click();
+  await p.click('#packs-link');await p.waitForSelector('#offers [data-key=size]');
+  await p.fill('#budget','४०१');await checkPack(p,'₹397');
+  await p.click('#keep');await p.waitForSelector('#groceries .product-info');assert.equal(await txt(p,'#grand'),'₹397');
+  await p.selectOption('#language','en');
+  await p.click('#packs-link');await p.waitForSelector('#offers [data-key=size]');await p.click('#keep');
+  await p.waitForSelector('#groceries .product-info');
+  assert.equal(await txt(p,'#grand'),'₹397');
+  assert.ok(await p.locator('#groceries input').first().isChecked());
+});
+await test('measure-warning',async p=>{
+  const original='7 kg atta. 2 kg ₹119, 5 kg ₹278, 10 kg ₹501.50';
+  await p.route(base+'/api/read',async route=>{
+    assert.equal(route.request().postDataJSON().text,original);
+    await route.fulfill({json:{draft:{name:'Atta',unit:'g',need:7000,budget:40000,
+      offers:[{size:null,price:11900},{size:5000,price:27800},{size:10000,price:50150}],
+      checkSizes:{rows:[0],target:false},caution:true}}});
+  });
+  await go(p,'/packs/?new');
+  await p.locator('#assist').getByText('Paste text',{exact:true}).click();
+  await p.locator('dialog textarea').fill(original);
+  await p.getByRole('button',{name:'Read prices',exact:true}).click();
+  await p.waitForSelector('.tolu-missing');
+  assert.equal(await txt(p,'.tolu-original p'),original);
+  assert.match(await txt(p,'.tolu-missing'),/₹119/);
+  await p.getByRole('button',{name:'Use these numbers',exact:true}).click();
+  await p.waitForSelector('#offers [aria-invalid=true]');
+  assert.equal(await offer(p,0,'size').inputValue(),'');
+  assert.equal(await p.isVisible('#plan-panel'),false);
+  await offer(p,0,'size').fill('2000');await checkPack(p,'₹397');
+});
+await test('field-examples',async p=>{
+  await go(p,'/packs/?demo=cartons');await checkPack(p,'₹68');
+  await go(p,'/packs/?demo=flour');await checkPack(p,'₹348');
+  await p.fill('#need','9');await checkPack(p,'₹444');
 });
 await test('manual-bill',async p=>{
   await go(p,'/bill/');await p.click('#check');assert(await p.isVisible('#error'));assert(await field(p,0,'price').evaluate(e=>e===document.activeElement));
@@ -210,6 +270,9 @@ await test('privacy',async p=>{
   const storage=await p.evaluate(()=>[Object.keys(sessionStorage),Object.keys(localStorage)]);
   assert(!storage.flat().some(k=>['tolu.language','tolu.packs.v1','tolu.bill.v1','tolu.cart.v1'].includes(k)));
   await p.goBack();assert(!await p.locator('body').innerText().then(t=>t.includes('Test-only ginger')));
+  await p.waitForSelector('#receipt-form:not([inert])');
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('tolu.bill.v1')),null);
+  assert.equal(await field(p,0,'name').inputValue(),'');
   await p.goBack();assert.notEqual(await val(p,'#item'),'Test-only ginger');
   log.notes.push(['privacy','language after back',await val(p,'#language')]);
   log.notes.push(['privacy','bfcache pageshow flags',restores]);

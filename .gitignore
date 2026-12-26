@@ -7,5 +7,8 @@ test-results/
 playwright-report/
 *.log
 *.local
+*.local.json
+__pycache__/
+integrations/studio/download/
 .DS_Store
 Thumbs.db

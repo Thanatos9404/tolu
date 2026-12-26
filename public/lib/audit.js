@@ -13,7 +13,7 @@ export class BillError extends RangeError {
 // Bengali, Devanagari, Gujarati, Gurmukhi, Kannada, Malayalam, Odia, Tamil,
 // Telugu and Arabic digits often appear in typed and copied amounts.
 const zeros = [0x966, 0x9e6, 0xae6, 0xa66, 0xce6, 0xd66, 0xb66, 0xbe6, 0xc66, 0x660, 0x6f0, 0xabf0, 0x1c50];
-function normalDigits(raw) {
+export function normalDigits(raw) {
   return String(raw ?? '').normalize('NFKC').replace(/\p{Nd}/gu, digit => {
     const code = digit.codePointAt(0);
     const zero = zeros.find(n => n <= code && code <= n + 9);
@@ -76,6 +76,22 @@ function keyFor(name) {
     .replace(/(\d)\s+(?=(?:kg|ml|gm|g|l|pcs?)\b)/giu, '$1');
 }
 
+// "500" is not enough to match 500 ml of milk against 500 g of sugar.
+// Use explicit unit conflicts to withhold a shortcut. Manual choices stay open.
+const unitGroups = [
+  "kg kgs kilogram kilograms किलो किलोग्राम किलोग्राम् किलोचं किलोको கிலோ కిలో కిలోలు కిలోల ಕೆಜಿ ಕಿಲೋ കിലോ കിലോയ്ക്ക് କିଲୋ কেজি কেজির কেজিরটা কিলো কিলোৰ ਕਿੱਲੋ ਕਿਲੋ કિલો કિલોનું کلو کِلو ڪلو ᱠᱤᱞᱚ ꯀꯤꯂꯣ",
+  'g gm gms gram grams ग्राम ग्रॅम கிராம் గ్రా ಗ್ರಾಂ ഗ്രാം ଗ୍ରାମ গ্রাম ਗ੍ਰਾਮ ગ્રામ',
+  'l lt ltr ltrs litre litres liter liters लीटर लिटर லி లీ ಲೀ ലി ଲିଟର লিটার ਲੀਟਰ લિટર',
+  'ml mls millilitre millilitres milliliters मिली मिलीलीटर மிலி మి.లీ ಮಿಲಿ മിലി ମିଲି মিলি ਮਿਲੀ મિલી',
+  'pc pcs piece pieces नग எண் పీసులు ನಗ എണ്ണം ଟି টি ਨਗ નંગ'
+];
+const unitIds = new Map(unitGroups.flatMap((words,i) => words.split(' ').map(word => [word.normalize('NFKC'),i])));
+export const standardUnit = label => ['kg','g','L','ml','pcs'][unitIds.get(label.normalize('NFKC').toLowerCase())];
+function unitSignature(label) {
+  const parts = keyFor(label).matchAll(/\d+(?:\.\d+)?\s*([\p{L}\p{M}]+(?:\.[\p{L}\p{M}]+)*)/gu);
+  return [...parts].map(m => unitIds.get(m[1])).filter(id => id !== undefined).join('/');
+}
+
 /** Show one possible match when there is a clear pack size or price cue.
  * Even a unique suggestion is only a question. The shopper must opt in.
  * A match points to the planned label and never overwrites the printed one.
@@ -84,9 +100,11 @@ export function matchChoices(item, expected) {
   const choices = [...new Set(expected.map(row => row.name.trim()).filter(Boolean))];
   const signature = name => keyFor(name).match(/\d+(?:\.\d+)?/g)?.join('/') ?? '';
   const digits = signature(item.name);
+  const measure = unitSignature(item.name);
   const compatible = expected.filter(row => {
     const planned = signature(row.name);
-    return !digits || !planned || digits === planned;
+    const units = unitSignature(row.name);
+    return (!digits || !planned || digits === planned) && (!measure || !units || measure === units);
   });
   const sameSize = compatible.filter(row => digits && digits === signature(row.name));
   const samePrice = (sameSize.length ? sameSize : compatible).filter(row => row.price === item.price);

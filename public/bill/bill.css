@@ -79,6 +79,16 @@ body {
 }
 .tools a[aria-current] { color: var(--ink); background: white; box-shadow: 0 1px 5px #253d2926 }
 .tools a:hover { color: var(--green) }
+.tools a { min-width: 0; overflow-wrap: anywhere }
+@media (min-width: 721px) {
+  .tools { max-width: 55vw }
+  .tools a { padding: 7px clamp(9px, 1.6vw, 20px) }
+}
+@media (max-width: 720px) {
+  .tools { border-radius: 26px }
+  .tools a[aria-current] { border-radius: 20px }
+  .bar .tools a { padding-inline: clamp(6px,2vw,11px); line-height: 1.35 }
+}
 .language {
   justify-self: end;
   position: relative;

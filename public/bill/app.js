@@ -2,6 +2,7 @@ import { audit, BillError, billLimits, lineAmount, parseMoney, parseQuantity, ma
 import { getLang, mountLanguages } from '../lib/language.js';
 import { mountAssist, bindSpeech } from '../lib/assist.js';
 import { words } from './words.js';
+import { listWords } from '../list/words.js';
 
 const $ = id => document.getElementById(id);
 const field = path => document.querySelector('[data-path="' + path + '"]');
@@ -73,12 +74,19 @@ function safeState(value) {
 }
 function restore() {
   const navigation = performance.getEntriesByType('navigation')[0]?.type;
-  if (navigation === 'reload' || navigation === 'back_forward') {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(savedKey));
-      if (safeState(saved)) { state = saved; return; }
-    } catch { /* The manual form also works without storage. */ }
-  }
+  const explicit = url.searchParams.get('demo') === 'atta' || url.searchParams.get('cart') === '1';
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(savedKey));
+    if (safeState(saved)) {
+      // Header navigation resumes the current receipt. A new example or
+      // checkout replaces it, but the shopper can undo that switch.
+      if (!explicit || navigation === 'reload' || navigation === 'back_forward') {
+        state = saved;
+        return;
+      }
+      undo.push(saved);
+    }
+  } catch { /* The manual form also works without storage. */ }
   if (url.searchParams.get('demo') === 'atta') state = sample();
   else if (url.searchParams.get('cart') === '1') {
     try {
@@ -87,7 +95,10 @@ function restore() {
       audit({ items: cart, expected: cart });
       state.expected = rawRows(cart);
       state.source = 'cart';
-    } catch { showNotice('unavailable'); }
+    } catch {
+      if (undo.length) state = undo.pop();
+      showNotice('unavailable');
+    }
   }
 }
 function persist() {
@@ -287,6 +298,12 @@ function itemChange(diff) {
     explanation = t[diff.kind] + ' · ' + t.qty + ' ' + (diff.quantity || diff.plannedQty);
   } else {
     explanation = t.planned + ' ' + diff.plannedQty + ' · ' + t.billed + ' ' + diff.quantity;
+    const prices = (lines, rows) => [...new Set(lines.map(index => parseMoney(rows[index].price)))].sort((a,b) => a-b);
+    const before = prices(diff.plannedLines, state.expected), after = prices(diff.billedLines, state.items);
+    const span = values => values.length === 1 ? money(values[0]) : money(values[0]) + '–' + money(values.at(-1));
+    if (span(before) !== span(after)) {
+      explanation += ' · ' + t.price + ' ' + span(before) + ' → ' + span(after);
+    }
   }
   top.append(node('span', diff.name), node('span', money(diff.delta, true), diff.delta > 0 ? 'positive' : ''));
   const meta = node('span', explanation, 'change-meta');
@@ -437,6 +454,8 @@ function translate(nextLang) {
   $('language').setAttribute('aria-label', t.language);
   document.querySelector('aside').setAttribute('aria-label', t.bill);
   document.querySelector('.tools a').href = '/packs/?lang=' + lang;
+  $('list-link').textContent = listWords(lang).nav;
+  $('list-link').href = '/list/?lang=' + lang;
   showNotice(notice);
   redraw(false);
 }
@@ -566,7 +585,8 @@ bindSpeech($('speak'), () => last && state.checked ? {
 readyToCheck = true;
 previousSpeech = '';
 redraw();
+$('receipt-form').inert = false;
 window.addEventListener('pageshow', event => {
-  if (event.persisted) translate(getLang());
+  if (event.persisted && !document.body.hidden) translate(getLang());
 });
 

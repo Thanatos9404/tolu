@@ -2,11 +2,17 @@
 
 **You have ₹400 and need 7 kg of atta. Which bags go in the basket?**
 
-[Open Tolu](https://tolu.ringback-cloud.workers.dev/) · [Watch the 36-second demo](https://tolu.ringback-cloud.workers.dev/assets/launch.mp4) · [Pick packs](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta) · [Check a bill](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta)
+[Open Tolu](https://tolu.ringback-cloud.workers.dev/) · [36-second film](https://youtu.be/7ed3ixH_aPA) · [हिन्दी में देखें](https://tolu.ringback-cloud.workers.dev/assets/launch-hi.mp4) · [Uncut shop in 77 seconds](https://tolu.ringback-cloud.workers.dev/demo/)
 
 [![A ₹397 basket and a ₹516 bill. Tolu points to the extra 2 kg pack.](public/assets/share.jpg)](https://tolu.ringback-cloud.workers.dev/)
 
-Two mobile web tools for people shopping on a budget. No account, bank connection or app download. Built by Yashvardhan Thanvi for **Save More Money**, track 03 at the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon).
+Tolu helps a household choose packs at the shelf, stay within a budget and check the receipt at the counter. No account, bank connection or app download. Built by Yashvardhan Thanvi for **Save More Money**, track 03 at the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon).
+
+| At the shop | Try it with sample data |
+| --- | --- |
+| Which bags should I buy? | [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta) finds 7 kg for ₹397. |
+| Can I afford the whole list? | [My list](https://tolu.ringback-cloud.workers.dev/list/?demo=trip) keeps track of flour, milk and soap on a ₹500 budget. |
+| Why is the bill ₹119 higher? | [Bill Check](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) points to a second small bag on the receipt. |
 
 ## Try one shop from start to finish
 
@@ -15,11 +21,13 @@ Two mobile web tools for people shopping on a budget. No account, bank connectio
 3. Return to ₹400 and choose **Check this basket against a bill**. In **Bill Check**, select **Photo → Try the example → Read bill**. Tap the second line to see it on the [receipt](public/assets/bill.jpg). Accept the draft, check the bill and confirm any suggested name matches yourself.
 4. The printed ₹516 adds up. The bill lists **two** 2 kg packs and the plan listed **one**. That explains the ₹119 difference. Check what actually went into the bag before questioning the charge. **Ask the shopkeeper** gives you a polite way to do it in your language.
 
-These are fictional shelf and till examples. [Three dated retail examples](docs/field-examples.md) show when small packs win, when bulk wins, and what changes if a store runs out.
+**Buying more than one thing?** Choose **Add to my list** after a comparison, or open [the ₹493 trip](https://tolu.ringback-cloud.workers.dev/list/?demo=trip). Lower the budget to ₹480. Taking one fewer ₹31 carton would bring the list to ₹462, leaving ₹18. You decide whether to make that change and can undo it. Tick items off and check just the ones in your bag. Share the shopping checklist without sending the family budget.
+
+These are fictional shelf and till examples. [Dated retail examples](docs/field-examples.md) show when small packs win, when bulk wins, and what changes if a store runs out. See [what we tested](docs/verification.md) for live service evidence, offline checks and limits.
 
 ## Start locally
 
-Use Node.js 22.12+ and npm. The calculator, bill editor, recorded examples and test suite need no Sarvam account.
+Use Node.js 22.13+ and npm. The calculator, list, bill editor, recorded examples and test suite need no Sarvam account.
 
 ```sh
 npm ci
@@ -27,7 +35,7 @@ npm test
 npm run dev
 ```
 
-Open [127.0.0.1:8787](http://127.0.0.1:8787/). In a second terminal run `npm run test:browser` with Google Chrome installed. The Playwright tests block all paid requests and exercise local flows, narrow screens, keyboard entry, offline use, localization and recovery. `node examples/try.mjs` runs a short command-line example.
+Open [127.0.0.1:8787](http://127.0.0.1:8787/). With Google Chrome installed, run `npm run test:browser`, `npm run test:dialogs` and `npm run test:demo` in a second terminal. These exercise local flows, narrow screens, keyboard entry, offline use, localization, recovery and video controls without paid requests. `node examples/try.mjs` runs a short command-line example.
 
 **Optional live calls** require your own Sarvam credits. Create a local, ignored `.dev.vars` file containing `SARVAM_API_KEY=your_key` and restart Wrangler. Never include a key in browser code. To run the standalone live example, set `SARVAM_API_KEY` in your server shell and use `node examples/try.mjs --live`. Tests and live calls have separate entry points.
 
@@ -43,16 +51,20 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). In a second terminal run `npm run
 | Inspect a receipt | [Document AI Extract](src/sarvam.js) reads quantities, unit prices, fees and discounts. Source coordinates link results to the photo. |
 | Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js) translate fixed questions. One quantity question is [available offline](public/assets/cashier.json) in all 22 scheduled Indian languages plus English. |
 | Hear the result | [Bulbul](src/speech.js) reads a limited sentence made from the calculated numbers. The example clips are pre-generated. |
+| Learn how it works in Hindi | [Content Studio dubbing](integrations/studio/) turns the synthetic English narration into a Hindi soundtrack. The landing page lets you switch audio at the same point in the film. This is a production step, so a viewer never triggers a dubbing job. |
 
 The core interfaces and answer audio cover **Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and English**. The speech input selector and shopkeeper questions offer all 22 scheduled languages and English. Recognition and translation quality can vary. This is not a claim of native-speaker validation in every language. The [language tests](tests/languages.test.mjs) check script, menu, labels, captions and audio coverage.
+
+**What went wrong in Telugu?** In a [23-language text check](tests/language-bench/), one 2 kg bag came back as 1 kg. After standardizing units, all 23 specific examples produced the right quantities, offers and ₹397 plan. We kept both sets of results. The review screen lets you compare against the original note, and a size inconsistent with a fully specified list of weights needs to be filled in by hand.
 
 A [read-only MCP tool](docs/cowork.md) also exposes the exact pack calculation for clients such as Sarvam Cowork. The public endpoint has passed two MCP protocol versions. The managed connector requires separate workspace access.
 
 ## How the numbers hold up
 
 - The [optimizer](public/lib/optimizer.js) runs locally. It finds the least expensive combination of whole packs using integer paise and whole grams, millilitres or pieces. It accounts for stock, excess and ties. [Tests](tests/optimizer.test.mjs) compare the results with exhaustive enumeration.
+- The [list](public/lib/list.js) uses the same line rounding as the bill. If the trip is over budget, it looks for the smallest one-unit change that would fit. It skips items already picked, fractional quantities and the last unit of each grocery.
 - The [bill engine](public/lib/audit.js) calculates charges, adjustments and totals separately from differences with the plan. It keeps repeated lines and asks before joining different names. [Receipt tests](tests/bill.test.mjs) cover fractional amounts, rounding and scripts.
-- **Limits** are six offers for one interchangeable grocery, up to 100 kg, 100 L or 100,000 pieces, and 24 receipt rows. Check brand, item, offer conditions and net quantity. A price calculator cannot tell which products are interchangeable.
+- **Limits** are six offers for one interchangeable grocery, up to 100 kg, 100 L or 100,000 pieces, 24 extracted receipt rows or 100 manually entered rows. Check brand, item, offer conditions and net quantity. A price calculator cannot tell which products are interchangeable.
 
 ## Privacy, hosting and cost controls
 

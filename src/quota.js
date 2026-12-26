@@ -27,19 +27,44 @@ export class Quota {
     this.storage=ctx.storage;
     this.sql.exec('CREATE TABLE IF NOT EXISTS meter (k TEXT PRIMARY KEY, n INTEGER NOT NULL, until_ms INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS inflight (ticket TEXT PRIMARY KEY, client TEXT, until_ms INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS pause (scope TEXT PRIMARY KEY, until_ms INTEGER NOT NULL)');
+  }
+  cleanup(now) {
+    this.sql.exec('DELETE FROM meter WHERE until_ms>0 AND until_ms<=?',now);
+    this.sql.exec('DELETE FROM inflight WHERE until_ms<=?',now);
+    this.sql.exec('DELETE FROM pause WHERE until_ms<=?',now);
+  }
+  async alarm() {
+    // Expire the previous day's per-client keys even after the last visitor.
+    const now=Date.now();
+    this.cleanup(now);
+    const next=this.sql.exec('SELECT MAX(until_ms) AS at FROM (SELECT until_ms FROM meter UNION ALL SELECT until_ms FROM inflight UNION ALL SELECT until_ms FROM pause)').one().at;
+    if(next>now)await this.storage.setAlarm(next+1000);
   }
   async fetch(request) {
-    const {ticket,id,action}=await request.json();
+    const {ticket,id,action,cooldown}=await request.json();
     const run=(...args)=>this.sql.exec(...args);
     if(action==='done'){
-      run('DELETE FROM inflight WHERE ticket=?',ticket);
+      this.storage.transactionSync(()=>{
+        if(Number.isSafeInteger(cooldown)&&cooldown>0&&cooldown<=86_400){
+          run("INSERT INTO pause VALUES ('upstream',?) ON CONFLICT(scope) DO UPDATE SET until_ms=MAX(until_ms,excluded.until_ms)",Date.now()+cooldown*1000);
+        }
+        run('DELETE FROM inflight WHERE ticket=?',ticket);
+      });
       return new Response(null,{status:204});
     }
     const now=Date.now(), reserve=rules(action,id,now);
+    const nextDay=(dayOf(now)+1)*DAY-19_800_000;
+    if(this.expiry!==nextDay) {
+      const current=await this.storage.getAlarm();
+      if(current==null||current>nextDay+1000)await this.storage.setAlarm(nextDay+1000);
+      this.expiry=nextDay;
+    }
     const retry=this.storage.transactionSync(()=>{
-      run('DELETE FROM meter WHERE until_ms>0 AND until_ms<=?',now);
-      run('DELETE FROM inflight WHERE until_ms<=?',now);
+      this.cleanup(now);
       if(action!=='mcp'){
+        const paused=run("SELECT until_ms FROM pause WHERE scope='upstream'").toArray()[0];
+        if(paused)return Math.ceil((paused.until_ms-now)/1000);
         const row=run('SELECT COUNT(*) AS active,COUNT(CASE WHEN client=? THEN 1 END) AS mine FROM inflight',id).one();
         if(row.active>=5||row.mine>=2)return 8;
       }

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopping List — Tolu</title>
+  <meta name="description" content="Put groceries from Pack Picker on one list, tick them off against your budget and send the basket to Bill Check.">
+  <meta name="theme-color" content="#fffbee">
+  <link rel="canonical" href="https://tolu.ringback-cloud.workers.dev/list/">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/bill/bill.css">
+  <link rel="stylesheet" href="/list/list.css">
+  <script type="module" src="/list/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2 12h20"/></symbol>
+    <symbol id="basket" viewBox="0 0 24 24"><path d="M6 9 10 3m8 6-4-6M3 9h18q1.5 0 1.5 1.6T21 12H3q-1.5 0-1.5-1.5T3 9Zm.6 3L5 19q.3 1.6 2 1.6h10q1.7 0 2-1.6L21 12M9 15v2m6-2v2"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="slip" viewBox="0 0 24 24"><path d="M4 21V3L8 5l4-2 4 2 4-2v18l-4-2-4 2-4-2zM8 10h8M8 14h5"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 16 12-12q2-2 4 0 2 2 0 4L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M10 3q1 9 9 10-8 1-9 9-1-8-8-9 7-1 8-10ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14q2 0 2 2v8q0 2-2 2H5q-2 0-2-2V6m18 6h-5a2 2 0 0 0 0 4h5"/></symbol>
+  </svg>
+
+  <a class="skip" href="#workspace" data-i="skip">Skip to list</a>
+  <header class="bar frame">
+    <a class="brand" href="/"><img alt="" src="/assets/logo.svg" width="38" height="38">Tolu</a>
+    <nav class="tools">
+      <a href="/packs/" data-i="packs" id="packs-link">Pack Picker</a>
+      <a href="/list/" data-i="nav" aria-current="page" id="list-link">My list</a>
+      <a href="/bill/" data-i="bill" id="bill-link">Bill Check</a>
+    </nav>
+    <label class="language">
+      <svg aria-hidden="true"><use href="#globe"/></svg>
+      <select id="language" aria-label="Language"></select>
+      <svg aria-hidden="true"><use href="#down"/></svg>
+    </label>
+  </header>
+
+  <main class="frame" id="workspace">
+    <div class="intro">
+      <div><h1><span data-i="title">Your shopping list.</span><svg viewBox="0 0 180 15" preserveAspectRatio="none" aria-hidden="true"><path d="M5 9Q64 -3 170 6Q180 7 177 11Q176 14 170 13Q85 6 7 14Q0 13 5 9"/></svg></h1>
+        <p data-i="tagline">Tick off what you pick up. See what’s left in your budget.</p></div>
+      <div class="actions">
+        <button id="undo" type="button" data-i="undo" class="link" hidden>Undo</button>
+        <button id="clear" type="button" data-i="clear" class="link" hidden>Start over</button>
+      </div>
+    </div>
+    <noscript>Turn on JavaScript to use Shopping List. The sums run on your device.</noscript>
+    <p class="notice" id="storage-msg" role="alert" hidden></p>
+    <div class="workspace" inert>
+      <section class="sheet" aria-labelledby="items-title">
+        <div class="sheet-head">
+          <div class="section-title">
+            <svg aria-hidden="true"><use href="#basket"/></svg>
+            <h2 id="items-title" data-i="items">Shopping list</h2>
+            <span class="badge" data-i="sample" id="sample" hidden>Sample</span>
+            <a id="jump" href="#summary" hidden><span></span><svg aria-hidden="true"><use href="#down"/></svg></a>
+          </div>
+          <div id="progress" hidden>
+            <span id="progress-label"></span>
+            <progress id="bar" aria-labelledby="progress-label" max="1" value="0"></progress>
+            <button class="link" id="all" type="button">Tick all</button>
+          </div>
+        </div>
+        <ul id="groceries"></ul>
+        <div id="empty" hidden>
+          <p data-i="empty">Add a grocery here or bring your picks over from Pack Picker.</p>
+          <button class="subtle" id="example" type="button"><svg aria-hidden="true"><use href="#star"/></svg><span data-i="example">Try an example</span></button>
+        </div>
+        <div class="list-controls">
+          <button class="subtle" id="add" type="button"><svg aria-hidden="true"><use href="#plus"/></svg><span data-i="add">Add item</span></button>
+          <a class="subtle green" id="compare" href="/packs/?new=1"><span data-i="compare">Compare packs</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <p id="example-msg" hidden data-i="note"></p>
+      </section>
+
+      <section class="summary" id="summary" tabindex="-1" aria-labelledby="full-total">
+        <div class="totals">
+          <div class="sum-label">
+            <svg aria-hidden="true"><use href="#wallet"/></svg>
+            <h2 data-i="total" id="full-total">Full list total</h2>
+          </div>
+          <div class="sum-main">
+            <div aria-live="polite" aria-atomic="true">
+              <strong id="grand">—</strong>
+              <p id="balance" hidden></p>
+            </div>
+            <img src="/assets/tolu.webp" alt="" width="106" height="106">
+          </div>
+          <dl id="figures" aria-live="polite">
+            <div><dt data-i="inBag">In your basket</dt><dd id="picked">—</dd></div>
+            <div><dt data-i="toPick">Still to pick</dt><dd id="remaining">—</dd></div>
+          </dl>
+        </div>
+        <div class="lower">
+          <label class="budget-field"><span data-i="trip">Trip budget (₹)</span>
+            <input id="budget" type="text" inputmode="decimal" autocomplete="off" maxlength="18" aria-describedby="budget-error">
+          </label>
+          <p class="form-error" role="alert" id="budget-error" data-i="errMoney" hidden></p>
+          <div class="adjustment" id="adjustment" hidden>
+            <strong data-i="fit">One fewer would fit your budget</strong>
+            <p id="suggestion"></p>
+            <button type="button" id="reduce" class="link"><span data-i="apply">Use this quantity</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+          <button type="button" class="link" id="revert" data-i="undo" hidden>Undo</button>
+          <label id="partial" hidden><input id="picked-only" type="checkbox" checked><span data-i="pickedOnly">Compare only the items I picked up</span></label>
+          <div class="checkout" hidden>
+            <button class="subtle" id="share" type="button">Share list</button>
+            <button class="subtle gold" id="checkout" type="button">
+              <svg aria-hidden="true"><use href="#slip"/></svg><span data-i="check">Check bill</span><strong id="bill-cost"></strong>
+            </button>
+          </div>
+          <p role="status" id="action-msg"></p>
+          <textarea id="plain" readonly hidden rows="6" aria-labelledby="action-msg"></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="frame">
+    <span data-i="private">Manual entries stay in this tab. Start over to clear them.</span>
+    <a href="/privacy/" data-i="privacy">Privacy</a>
+  </footer>
+
+  <dialog id="editor" aria-labelledby="edit-title">
+    <form id="item-form" novalidate>
+      <h2 id="edit-title">Add item</h2>
+      <label class="product"><span data-i="item">Item</span>
+        <input type="text" id="item" dir="auto" enterkeyhint="next" autocomplete="off" maxlength="80" required autofocus>
+      </label>
+      <label><span data-i="qty">Qty</span><input id="qty" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="16" required></label>
+      <label><span data-i="each">₹ each</span><input id="price" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="16" required></label>
+      <p id="line-amount"></p>
+      <p class="form-error" id="editor-error" role="alert" hidden></p>
+      <div class="edit-actions">
+        <button class="link" type="button" id="remove" data-i="remove" hidden>Remove item</button>
+        <button class="link" type="button" id="cancel" data-i="cancel">Cancel</button>
+        <button class="subtle green" type="submit" id="save" data-i="done">Done</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

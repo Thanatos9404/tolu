@@ -2,6 +2,7 @@ import { extract, transcribe, flagTerms, question, readBill, synthesize, Service
 import { sentence } from './speech.js';
 import { dayOf } from './quota.js';
 import { handleMcp } from './mcp.js';
+import { films, serveFilm } from './film.js';
 export { Quota } from './quota.js';
 
 const MAX_BYTES=1_500_000;
@@ -101,19 +102,27 @@ async function metered(r,env,ctx,action,run) {
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode([env.METER_SALT||'local',dayOf(Date.now()),ip].join('|')));
   const id=Array.from(new Uint8Array(digest).slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
   const ticket=crypto.randomUUID();
-  const meter=command=>stub.fetch('https://meter.local/',{method:'POST',body:JSON.stringify({id,action:command,ticket})});
+  const meter=(command,cooldown=0)=>stub.fetch('https://meter.local/',{method:'POST',body:JSON.stringify({id,action:command,ticket,cooldown})});
   const reservation=await meter(action);
   if(!reservation.ok)fail('unavailable',503);
   const {retry}=await reservation.json();
   if(!Number.isFinite(retry)||retry<0)fail('unavailable',503);
   if(retry)return json({error:retry>75?'daily':'busy',retry},429,{'Retry-After':String(retry)});
-  try {return await run();} finally {
-    if(action!=='mcp')ctx.waitUntil(meter('done').then(r=>r.body?.cancel()).catch(()=>{}));
+  let cooldown=0;
+  try {return await run();} catch(error) {
+    if(error instanceof ServiceError)cooldown=error.cooldown;
+    throw error;
+  } finally {
+    if(action!=='mcp'){
+      const release=meter('done',cooldown).then(r=>r.body?.cancel()).catch(()=>{});
+      if(cooldown)await release;else ctx.waitUntil(release);
+    }
   }
 }
 export async function serve(r,env,ctx){
   const url=new URL(r.url), path=url.pathname;
   if(path==='/mcp')return metered(r,env,ctx,'mcp',()=>handleMcp(r));
+  if(Object.hasOwn(films,path))return serveFilm(r,env.ASSETS,path);
   if(!path.startsWith('/api/'))return env.ASSETS.fetch(r);
   const local=['localhost','127.0.0.1'].includes(url.hostname);
   const available=!!env.SARVAM_API_KEY && !!env.QUOTA && (local || (!!env.METER_SALT && url.origin===env.PUBLIC_ORIGIN)) && Date.now()<Date.parse(env.ASSIST_UNTIL);
@@ -132,7 +141,7 @@ export async function serve(r,env,ctx){
 export default {async fetch(r,env,ctx) {
   try{return await serve(r,env,ctx);}
   catch(e) {
-    if(e instanceof ServiceError)return json({error:e.message},e.status,e.status===429?{'Retry-After':'60'}:{});
+    if(e instanceof ServiceError)return json({error:e.message},e.status,e.status===429?{'Retry-After':String(e.cooldown||60)}:{});
     return json({error:'unavailable'},503);
   }
 }};

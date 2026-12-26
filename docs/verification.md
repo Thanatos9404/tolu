@@ -1,0 +1,48 @@
+# What works on the shop floor?
+
+The first check is whether someone can get the right groceries with the money they have. The second is whether someone looking at a bill can tell what to ask about. Here are repeatable checks, including cases where Tolu should say it cannot meet the request.
+
+## Public demo, 26 December 2026 IST
+
+[Watch the 77-second walkthrough](https://tolu.ringback-cloud.workers.dev/demo/). One continuous recording uses the deployed site in Chrome. The voice note and receipt are synthetic. The browser uses the same endpoints a visitor uses. Captions, cursor emphasis, camera framing and music were added afterwards. There are no inserted screens or skipped waiting periods.
+
+| In this take | What happened | HTTP response time to headers |
+| --- | --- | ---: |
+| Speak in Hindi | Saaras transcribed a request for 7 kg of atta under ₹400. | 200 in 1.448 s |
+| Read prices | The draft preserved the 10 kg price of ₹501.50. A 5 kg and a 2 kg pack cost ₹397. | 200 in 0.630 s |
+| Read the bill | Document AI returned a reviewable receipt. Selecting a row highlighted it in the photo. | 200 in 4.451 s |
+
+These timings describe one recording. They are not service benchmarks. The shopper confirmed both Hindi and English item matches before Tolu attributed the difference to a second 2 kg pack. The fixed quantity question came from the bundled translation. No further service request was needed.
+
+A separate pass used a spoken bill, shelf image, answer audio and a sample receipt. [The Hindi dub](../integrations/studio/) uses a preset voice. It is generated once during production. The [MCP endpoint](cowork.md) was exercised by a protocol client separately from the shopping app.
+
+The [multilingual text check](../tests/language-bench/) records the pilot error and the effect of the unit normalization change. Both predictions files can be scored locally. The scope is one synthetic flour request per language, with the offers in different orders, using 14 numeral sets in total.
+
+## Reproduce the decisions
+
+| Starting point | Change | Expected result |
+| --- | --- | --- |
+| [Atta](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta) | Allow ₹400 for 7 kg | ₹397 for 7 kg. ₹3 remains. |
+| Same sizes | Reduce budget to ₹390 | Three 2 kg packs for ₹357. The result is 1 kg short. |
+| [My list](https://tolu.ringback-cloud.workers.dev/list/?demo=trip) | Reduce budget to ₹480 | The original ₹493 list stays in place. One fewer milk carton would bring it to ₹462. Try it and undo. |
+| [Receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) | Check the original sample | The ₹516 sum is correct. Check whether a second 2 kg bag actually went into the basket. |
+| Same bill | Change the printed total only | Arithmetic and the difference from the basket are reported separately. |
+| [Dated grocery listings](field-examples.md) | Compare 7 kg and 9 kg at the same prices | The cheapest mix changes with the amount needed. |
+
+## Exercise the release without credits
+
+Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm test`, start `npm run dev` in its own terminal, then run the three browser commands in the repository root.
+
+| Check | What is covered |
+| --- | --- |
+| `npm test` | Whole-pack optimization against exhaustive search, paise arithmetic, discounts, repeated rows, language coverage, list state, stream ranges, request validation, quota reservations and expiry. |
+| `npm run test:browser` | 21 Chrome suites, including keyboard, offline storage, failed assistance, narrow and wide viewports, stress cases and 240 layout states. Live calls are blocked. |
+| `npm run test:dialogs` | 22 assistance flows, 154 layout states and 44 simulated responses. These check the interface, not provider accuracy. |
+| `npm run test:demo` | Playback and chapters from 320 to 1,360 CSS pixels, English captions, offline transcript and a route back to the calculator. |
+| `python -m unittest discover -s integrations/studio` | Five offline dubbing tests covering configuration, request handling and resumption. |
+
+The service meter uses a local in-memory SQLite test fixture for the same reservation code that runs in a Durable Object. Tests include a temporary provider cooldown, concurrent slots, clock rollover in India, independent caps and operation without a key. Manual calculations stay available if the provider is unavailable or a limit is reached.
+
+## Boundaries
+
+The examples and headless browser runs do not measure household adoption or money saved in shops. Real pricing can depend on membership, location, minimum spend, stock and brand. Confirm those conditions and any extraction before using the totals. Script and interface checks do not establish translation quality for all speakers. The app deliberately asks a shopper to decide whether similarly named items match.

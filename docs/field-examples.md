@@ -4,7 +4,7 @@
 
 ## Try it in under a minute
 
-1. Open Pack Picker, choose **Start over** and enter **Atta**, **7 kg** and a budget of **₹450**.
+1. Open [the flour example](https://tolu.ringback-cloud.workers.dev/packs/?demo=flour), or choose **Start over** and enter **Atta**, **7 kg** and a budget of **₹450**.
 2. Enter a 1 kg bag for ₹54 and a 5 kg bag for ₹240. Choose **Add a pack** and enter 10 kg for ₹444. Use **Compare packs**.
 3. One 5 kg bag and two 1 kg bags cost **₹348**. Seven 1 kg bags weigh exactly the same and cost ₹378. The mix cuts **₹30** from the price of the same quantity. Try lowering the budget to ₹350 and check the ₹2 left.
 4. With the original ₹450 budget, change the target to **9 kg**. A 5 kg bag and four 1 kg bags cost ₹456. The **10 kg bag at ₹444** fits the budget, with 1 kg extra. Decide whether you can use the extra kilo.
@@ -18,7 +18,7 @@ The prices come from a [BigBasket listing for Fortune Chakki Fresh Atta](https:/
 | [BigBasket · Amul Taaza cartons](https://www.bigbasket.com/pd/40041431/amul-taaza-fresh-toned-milk-500-ml-carton/) | 200 ml ₹15, 500 ml ₹34, 1 L ₹80 | Two 500 ml cartons for **₹68** |
 | [Blinkit · Amul Taaza fresh milk](https://blinkit.com/prn/amul-taaza-toned-fresh-milk/prid/561270) | 500 ml ₹31, 1 L ₹61 | One litre pack for **₹61** |
 
-Each row is its own calculation. Keep fresh milk and cartons separate. On the carton listing we used the priced 1 L option and skipped a second unavailable one.
+[Try the carton example](https://tolu.ringback-cloud.workers.dev/packs/?demo=cartons). Each row is its own calculation. Keep fresh milk and cartons separate. On the carton listing we used the priced 1 L option and skipped a second unavailable one.
 
 Try **Stock limits** with the cartons, 1 L needed and ₹70 to spend. Set only the 500 ml stock to **1**. A half-litre carton and two 200 ml cartons cost **₹64** for 900 ml. The cheapest full litre costs ₹75 for five 200 ml cartons. You're 100 ml short on the first plan and ₹5 short of the second.
 
@@ -34,4 +34,4 @@ Run `node --test tests/field.test.mjs` from the project directory. The [six regr
 
 We also ran these examples through the local app in Chrome using Playwright at a 375 × 812 viewport. The results matched the calculations above. Splitting the two 6-packs into rows labelled “Eggs 6 pcs” and “Eggs ६pcs” kept the ₹78.96 difference and added a repeated-line warning.
 
-We read the public listings on **26 December 2026 IST**. Prices can vary with date, postcode, stock and offers. These examples use the displayed selling prices, exclude checkout fees and assume the listed price applies to every copy. The budgets, targets, stock limits and receipt are hypothetical. We did not place orders or measure shopper savings. The in-app demo uses separate sample prices.
+We read the public listings on **26 December 2026 IST**. Prices can vary with date, postcode, stock and offers. These examples use the displayed selling prices, exclude checkout fees and assume the listed price applies to every copy. The budgets, targets, stock limits and receipt are hypothetical. We did not place orders or measure shopper savings. The standard atta and milk demos use separate sample prices. The links on this page load the dated examples.

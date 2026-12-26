@@ -21,10 +21,14 @@ export function mountLanguages(select,onChange=()=>{}) {
     const stamp=sessionStorage.getItem('tolu.reset');
     window.addEventListener('pageshow',event=>{
       if(event.persisted && stamp!==sessionStorage.getItem('tolu.reset')){
+        // Stop receipt redraw and other pageshow handlers from writing a
+        // cleared draft back into sessionStorage during the replacement.
+        event.stopImmediatePropagation();
         document.body.hidden=true;
+        document.body.replaceChildren();
         location.replace(location.pathname);
       }
-    });
+    },{capture:true});
   } catch { /* Site storage may be disabled. */ }
   select.replaceChildren(...Object.entries(languages).map(([value,name])=>new Option(name,value)));
   select.value=getLang();

@@ -46,6 +46,7 @@
         <a class="brand" href="/" aria-label="Tolu home"><img src="/assets/logo.svg" width="42" height="42" alt="">Tolu</a>
         <nav aria-label="Main">
           <a href="#example">How it works</a>
+          <a href="/list/">My list</a>
           <a href="#languages">Languages</a>
           <a href="/privacy/">Privacy</a>
         </nav>
@@ -109,7 +110,7 @@
         <p class="eyebrow">A trip to the kirana</p>
         <h2 id="example-title">7 kg of atta.<br><span>₹400 in hand.</span></h2>
         <p>That big bag costs less per kilo. But do you need all 10 kg?</p>
-        <div class="steps" role="group" aria-label="See both shopping steps">
+        <div class="steps" role="group" aria-label="Try the shelf and receipt examples">
           <button type="button" data-show="shelf" aria-controls="shelf" aria-pressed="true">
             <b>1</b>Compare packs<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
           </button>
@@ -117,6 +118,7 @@
             <b>2</b>Check the bill<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
           </button>
         </div>
+        <a class="text-link full-trip" href="/demo/"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Watch the whole trip · 1:17</a>
       </div>
       <div class="stage">
         <div class="sample" id="shelf">
@@ -161,6 +163,21 @@
       </div>
     </section>
 
+    <aside class="wrap trip" aria-labelledby="trip-title">
+      <div class="trip-slip" aria-label="Example shopping list for ₹493">
+        <p>Atta <span>₹397</span></p>
+        <p>Milk <span>₹62</span></p>
+        <p>Soap <span>₹34</span></p>
+        <p>3 groceries <span>₹493</span></p>
+      </div>
+      <div class="trip-copy">
+        <p class="eyebrow">My list</p>
+        <h2 id="trip-title">One ₹500 note.<br>Three things to buy.</h2>
+        <p>Pick the atta, add milk and soap, and see what’s left. Tick off what’s in your bag to check just those items on the bill.</p>
+        <a class="button primary" href="/list/?demo=trip">Try the shopping list <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </aside>
+
     <section class="listen" id="languages" aria-labelledby="listen-title">
       <div class="wrap">
         <div class="listen-copy">
@@ -204,15 +221,22 @@
       <p>Manual calculations work offline after your first visit. When you use AI, Tolu sends your text, photo or recording to Sarvam. <a href="/privacy/">Privacy details</a></p>
       <nav aria-label="Footer">
         <a href="/packs/">Pack Picker</a>
+        <a href="/list/">My list</a>
         <a href="/bill/">Bill Check</a>
+        <a href="/demo/">Demo</a>
         <a href="https://github.com/Thanatos9404/tolu">GitHub</a>
       </nav>
     </footer>
     <dialog id="film" aria-label="Watch Tolu in action">
+      <div class="film-bar">
+        <span>Audio</span>
+        <button type="button" data-dub="en" aria-pressed="true">English</button>
+        <button type="button" data-dub="hi" lang="hi" aria-pressed="false">हिन्दी</button>
+      </div>
       <button type="button" id="close-film" aria-label="Close video" autofocus>
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
       </button>
-      <video controls playsinline preload="none" src="/assets/launch.mp4">
+      <video controls playsinline preload="none" src="/assets/launch.mp4" aria-label="Tolu demo">
         <track kind="captions" src="/assets/launch.vtt" srclang="en" label="English">
         <track kind="captions" src="/assets/launch-hi.vtt" srclang="hi" label="हिन्दी">
       </video>

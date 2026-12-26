@@ -98,6 +98,26 @@ const film = document.querySelector("#film");
 const video = film.querySelector("video");
 const watch = document.querySelector(".watch");
 const filmError = document.querySelector("#film-error");
+function playFilm() {
+  filmError.textContent = "";
+  return video.play().catch(error => {
+    if (error.name === "NotAllowedError" || error.name === "AbortError") return;
+    filmError.textContent = "This video couldn’t play. Check your connection or try the example below.";
+  });
+}
+const dubButtons = [...document.querySelectorAll("[data-dub]")];
+function chooseDub(code, play = true) {
+  const current = dubButtons.find(b => b.getAttribute("aria-pressed") === "true");
+  if (current?.dataset.dub === code) return;
+  const previousTime = video.currentTime || 0;
+  const playing = !video.paused && !video.ended;
+  for (const b of dubButtons) b.setAttribute("aria-pressed", String(b.dataset.dub === code));
+  video.src = code === "hi" ? "/assets/launch-hi.mp4" : "/assets/launch.mp4";
+  if (previousTime > 0 && previousTime < 35.7) video.currentTime = previousTime;
+  if (playing && play && film.open) playFilm();
+}
+for (const b of dubButtons) b.addEventListener("click", () => chooseDub(b.dataset.dub));
+if (requested === "hi") chooseDub("hi", false);
 watch.addEventListener("click", event => {
   if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -106,10 +126,7 @@ watch.addEventListener("click", event => {
   if (!video.poster) video.poster = "/assets/poster.jpg";
   if (video.error) video.load();
   film.showModal();
-  video.play().catch(error => {
-    if (error.name === "NotAllowedError" || error.name === "AbortError") return;
-    filmError.textContent = "This video couldn’t play. Check your connection or try the example below.";
-  });
+  playFilm();
 });
 document.querySelector("#close-film").addEventListener("click", () => film.close());
 film.addEventListener("click", event => {

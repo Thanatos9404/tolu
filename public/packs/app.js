@@ -3,6 +3,8 @@ import { parseMoney, parseQuantity } from '../lib/audit.js';
 import { mountLanguages, getLang } from '../lib/language.js';
 import { mountAssist, bindSpeech, mountQuestion } from '../lib/assist.js';
 import { words } from './words.js';
+import { savePick } from '../lib/list.js';
+import { listWords } from '../list/words.js';
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
@@ -17,11 +19,13 @@ const spec=(n,u)=>n>=1000&&u!=='pcs'?(u==='ml'?'L':'kg'):u;
 const samples={
   atta:['Atta','7','kg','400',[['2','kg','119'],['5','kg','278'],['10','kg','501.50']]],
   milk:['Milk','1.2','L','80',[['200','ml','14'],['500','ml','31'],['1','L','65']]],
+  cartons:['Milk','1','L','80',[['200','ml','15'],['500','ml','34'],['1','L','80']]],
+  flour:['Atta','7','kg','450',[['1','kg','54'],['5','kg','240'],['10','kg','444']]],
   soap:['Soap','5','pcs','150',[['1','pcs','34'],['3','pcs','93'],['5','pcs','149']]]
 };
 function preset(key){
   const [name,need,unit,budget,offers]=samples[key];
-  return {name,need,unit,budget,offers:offers.map(([size,unit,price])=>({size,unit,price,limit:''})),source:key,limited:false};
+  return {name,need,unit,budget,offers:offers.map(([size,unit,price])=>({size,unit,price,limit:''})),source:key,sampleName:key,limited:false};
 }
 function empty(){
   return {name:'',need:'',unit:'kg',budget:'',offers:[blankRow('kg'),blankRow('kg')],source:'manual',limited:false};
@@ -40,7 +44,12 @@ function load(){
 }
 let state=load(),t=words(getLang()),selection=null,undo=[],timer,lastBefore,focusBefore;
 const isSample=()=>Object.hasOwn(samples,state.source);
-const itemLabel=()=>isSample()?t[state.source==='atta'?'flour':state.source]:state.name;
+// Keep a preset's identity stable across languages until its name is edited.
+// Otherwise changing just the budget could add the same flour to a list twice.
+const itemLabel=()=>{
+  const key=isSample()?state.source:state.sampleName;
+  return Object.hasOwn(samples,key)?t[key==='atta'?'flour':key==='cartons'?'milk':key]:state.name;
+};
 function save(){
   try{sessionStorage.setItem(storage,JSON.stringify(state));}catch{}
   const url=new URL(location.href);
@@ -86,7 +95,7 @@ function renderOffers(){
     units.onchange=()=>{remember();o.unit=units.value;changed();};
     const remove=el('button','discard','×');
     remove.type='button';remove.setAttribute('aria-label',t.remove+' '+(i+1));remove.disabled=state.offers.length===1;
-    remove.onclick=()=>{remember();state.offers.splice(i,1);state.source='manual';draw();
+    remove.onclick=()=>{remember();state.offers.splice(i,1);editedSample();save();draw();
       $('offers').children[Math.min(i,state.offers.length-1)].querySelector('input').focus();};
     twin.append(field(o,'size',i),units);
     row.append(number,twin,field(o,'price',i),field(o,'limit',i),remove);
@@ -99,6 +108,10 @@ function labels(){
   t=words(getLang());
   for(const n of document.querySelectorAll('[data-i]'))n.textContent=t[n.dataset.i];
   $('language').setAttribute('aria-label',t.language);$('item').placeholder=t.placeholder;
+  const locale=getLang(),trip=listWords(locale);
+  $('list-link').textContent=trip.nav;$('list-link').href='/list/?lang='+locale;
+  $('bill-link').href='/bill/?lang='+locale;
+  $('keep-label').textContent=trip.savePick;
   $('targetUnit').setAttribute('aria-label',t.unit);$('budget').placeholder=t.optional;
   $('share').textContent=navigator.share?t.share:t.copy;
   $('mark').textContent=isSample()?t.sample:state.source==='assist'?t.draft:t.edited;
@@ -116,8 +129,16 @@ function draw(){
   $('limits').checked=state.limited;options($('targetUnit'),state.unit,true);
   renderOffers();update(false);
 }
-function changed(){
-  if(isSample()){state.name=$('item').value;state.source='manual';state.fromSample=true;labels();}
+function editedSample(renamed=false){
+  if(isSample()){
+    state.sampleName=state.source;
+    state.source='manual';
+    state.fromSample=true;
+  }
+  if(renamed)delete state.sampleName;
+}
+function changed(renamed=false){
+  if(isSample()||renamed){editedSample(renamed);labels();}
   $('hand-msg').textContent='';selection=null;
   stopSpeech();save();clearTimeout(timer);
   timer=setTimeout(()=>update(false),95);
@@ -182,9 +203,10 @@ function display(input,result){
   const plan=fallback?affordable:best||stockOnly;
   const panel=$('plan-panel');
   $('empty-plan').hidden=true;panel.hidden=false;panel.classList.toggle('warn',!withinBudget);
-  $('plan-title').textContent=withinBudget?t.choose:fallback?t.less:best?t.cheapest:t.noStock;
+  const emptyShelf=offers.every(o=>o.limit===0);
+  $('plan-title').textContent=withinBudget?t.choose:!best?t.noStock:fallback?t.less:t.cheapest;
   const pay=$('pay');pay.textContent=plan?money(plan.cost):'—';pay.classList.toggle('long',pay.textContent.length>8);
-  $('left').textContent=!plan?t.sold:budget==null?fmt(plan.quantity,unit):money(Math.abs(budget-plan.cost))+' '+(plan.cost>budget?t.over:t.left);
+  $('left').textContent=!plan?(emptyShelf?t.sold:t.cannot):budget==null?fmt(plan.quantity,unit):money(Math.abs(budget-plan.cost))+' '+(plan.cost>budget?t.over:t.left);
   $('take').replaceChildren();$('summary').replaceChildren();$('take').hidden=!plan;$('summary').hidden=!plan;
   $('under').hidden=withinBudget||!best&&!fallback;
   $('under').textContent=withinBudget?'':[
@@ -192,7 +214,7 @@ function display(input,result){
     best?t.atLeast+' '+fmt(need,unit)+' · '+money(best.cost)+' ('+money(result.shortfall)+' '+t.over+').':''
   ].filter(Boolean).join(' ');
   const sendable=!!(plan&&(withinBudget||fallback||stockOnly));
-  $('send').hidden=$('share').hidden=!sendable;$('speak').hidden=!plan||plan.cost>999999999;
+  $('keep').hidden=$('send').hidden=$('share').hidden=!sendable;$('speak').hidden=!plan||plan.cost>999999999;
   $('hand-msg').textContent='';
   $('ask-shopkeeper').hidden=!plan;
   if(!plan){$('why').hidden=true;return;}
@@ -206,7 +228,12 @@ function display(input,result){
   $('summary').append(el('span','',t.total+' · '+fmt(plan.quantity,unit)),
     el('span','',!diff?t.exact:fmt(Math.abs(diff),unit)+' '+(diff>0?t.extra:t.short)));
   selection={kind:'packs',unit,rows:rows.map(({count,size})=>({count,size})),budget,total:plan.cost};
-  lastBefore={cost:plan.cost,items:rows.map(o=>({name:(state.name.trim()||t.pack)+' '+fmt(o.size,unit,false),qty:o.count,price:o.price}))};
+  const presetKey=isSample()?state.source:state.sampleName;
+  const presetRow=Object.hasOwn(samples,presetKey);
+  lastBefore={cost:plan.cost,items:rows.map(o=>({
+    name:(itemLabel().trim()||'Pack')+' '+fmt(o.size,unit,presetRow),qty:o.count,price:o.price,
+    ...(presetRow?{presetKey:presetKey+'/'+unit+'/'+o.size}:{})
+  }))};
   explanation(input,result);mountQuestion($('ask-shopkeeper'),'price');
 }
 function update(explicit){
@@ -237,11 +264,16 @@ function importDraft(d){
     return {unit:u,size:convert(o.size,u),price:fromRs(o.price),limit:''};
   });
   replace(next,'assist');
+  if(d.checkSizes){
+    const missing=d.checkSizes.target?$('need'):$('offers').children[d.checkSizes.rows[0]]?.querySelector('[data-key="size"]');
+    if(missing){missing.setAttribute('aria-invalid','true');missing.focus();
+      missing.addEventListener('input',()=>missing.removeAttribute('aria-invalid'),{once:true});}
+  }
 }
 $('picker').addEventListener('focusin',e=>{if(e.target.matches('input[type=text],input:not([type])'))capture();});
 $('picker').addEventListener('focusout',checkpoint);
 for(const [id,key] of [['item','name'],['need','need'],['budget','budget']]){
-  $(id).oninput=()=>{state[key]=$(id).value;changed();};
+  $(id).oninput=()=>{state[key]=$(id).value;changed(key==='name');};
 }
 $('targetUnit').onchange=()=>{
   remember();const prior=state.unit;state.unit=$('targetUnit').value;
@@ -262,6 +294,18 @@ $('example').onclick=()=>replace(preset('atta'));
 for(const b of $('samples').children)b.onclick=()=>replace(preset(b.dataset.s));
 $('undo').onclick=()=>{if(undo.length){stopSpeech();state=JSON.parse(undo.pop());save();draw();}};
 $('picker').onsubmit=e=>{e.preventDefault();stopSpeech();save();update(true);};
+$('keep').onclick=()=>{
+  if(!lastBefore||!selection)return;
+  if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
+  try{
+    if(savePick(sessionStorage,lastBefore.items)){
+      save();
+      location.assign('/list/?lang='+getLang());
+      return;
+    }
+  }catch { /* Site storage blocked. */ }
+  $('hand-msg').textContent=t.noStorage;
+};
 $('send').onclick=()=>{
   if(!lastBefore||!selection)return;
   if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
@@ -280,6 +324,7 @@ $('share').onclick=async()=>{
 mountLanguages($('language'),()=>{stopSpeech();draw();});
 mountAssist($('assist'),{kind:'packs',onResult:importDraft});
 const stopSpeech=bindSpeech($('speak'),()=>selection);
-window.addEventListener('pageshow',e=>{if(e.persisted){$('language').value=getLang();draw();}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!document.body.hidden){$('language').value=getLang();draw();}});
 draw();
+$('picker').inert=false;
 

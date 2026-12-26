@@ -1,9 +1,11 @@
-const CACHE='tolu-2026.12.26-v3';
+const CACHE='tolu-2026.12.26-v6';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
+  '/demo/','/demo/demo.css','/demo/app.js','/assets/share.jpg',
+  '/list/','/list/list.css','/list/app.js','/list/words.js','/lib/list.js',
   '/landing.css','/landing.js','/packs/packs.css','/packs/app.js','/packs/words.js',
   '/bill/bill.css','/bill/app.js','/bill/words.js','/privacy/privacy.css','/privacy/clear.js',
-  '/lib/language.js','/lib/media.js','/lib/assist.js','/lib/assist.css','/lib/optimizer.js','/lib/audit.js',
+  '/lib/language.js','/lib/media.js','/lib/assist.js','/lib/help-words.js','/lib/assist.css','/lib/optimizer.js','/lib/audit.js',
   ...['font.woff2','title.woff2','logo.svg','landing-market.svg','landing-atta.svg','tolu.webp',
     'detective.webp','icon-192.png','icon-512.png','voice/atta.json','cashier.json','bill.jpg','shelf.jpg'].map(x=>'/assets/'+x)
 ];

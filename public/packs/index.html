@@ -32,7 +32,8 @@
     <a class="brand" href="/"><img alt="" src="/assets/logo.svg" width="38" height="38">Tolu</a>
     <nav class="tools">
       <a href="/packs/" aria-current="page" data-i="name">Pack Picker</a>
-      <a href="/bill/" data-i="bill">Bill Check</a>
+      <a href="/list/" id="list-link">My list</a>
+      <a href="/bill/" id="bill-link" data-i="bill">Bill Check</a>
     </nav>
     <label class="language">
       <svg aria-hidden="true"><use href="#globe"/></svg>
@@ -52,7 +53,7 @@
     </div>
     <noscript>Turn on JavaScript to use Pack Picker. Manual calculations run on your device.</noscript>
     <div class="workspace">
-      <form class="pack-sheet" novalidate id="picker">
+      <form class="pack-sheet" novalidate id="picker" inert>
         <div class="section-title"><svg aria-hidden="true"><use href="#basket"/></svg><h2 data-i="shelf">Shelf prices</h2><span class="badge" id="mark"></span></div>
         <div id="assist"></div>
         <div class="sample-row" id="samples">
@@ -91,6 +92,7 @@
             <p id="under" hidden></p>
             <div class="plan-buttons">
               <button class="listen" id="speak" type="button"><svg aria-hidden="true"><use href="#speaker"/></svg><span data-i="speak">Hear my list</span></button>
+              <button id="keep" type="button"><svg aria-hidden="true"><use href="#plus"/></svg><span id="keep-label">Add to my list</span></button>
               <button class="share" id="share" type="button" data-i="copy">Copy list</button>
             </div>
             <button class="to-bill" id="send" type="button"><svg aria-hidden="true"><use href="#slip"/></svg><span data-i="check"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>

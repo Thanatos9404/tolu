@@ -1,0 +1,72 @@
+WEBVTT
+
+00:00.020 --> 00:02.908
+[Music]
+Can ₹400 buy 7 kg of atta?
+
+00:02.930 --> 00:06.058
+Let’s clear the example and start fresh.
+
+00:06.080 --> 00:10.198
+Play a sample voice note in Hindi.
+
+00:10.220 --> 00:13.448
+[Hindi voice note]
+“I need 7 kg of atta. My budget is ₹400.
+
+00:13.470 --> 00:15.808
+The 2 kg pack costs ₹119.
+
+00:15.830 --> 00:18.128
+It’s ₹278 for 5 kg.
+
+00:18.150 --> 00:21.788
+The 10 kg bag costs ₹501.50.
+
+00:21.810 --> 00:24.138
+Which one should I buy?”
+
+00:24.160 --> 00:26.498
+Saaras turns the voice note into text.
+
+00:26.520 --> 00:29.368
+You can fix any misheard numbers here.
+
+00:29.390 --> 00:33.278
+Check all three prices, right down to the 50 paise.
+
+00:33.300 --> 00:37.198
+One 5 kg bag and one 2 kg bag come to ₹397.
+
+00:37.220 --> 00:40.288
+Take that list to Bill Check.
+
+00:40.310 --> 00:43.788
+Let’s try a sample receipt.
+
+00:43.810 --> 00:48.578
+Document AI reads the quantities, prices and total.
+
+00:48.600 --> 00:52.928
+Tap an item to check its line on the receipt.
+
+00:52.950 --> 00:55.988
+The receipt says ₹516. Does it add up?
+
+00:56.010 --> 00:58.538
+Yes. But that’s ₹119 more than we planned.
+
+00:58.560 --> 01:01.368
+Confirm both pack sizes across Hindi and English.
+
+01:01.390 --> 01:05.018
+The bill lists two 2 kg bags. We planned for one.
+
+01:05.040 --> 01:08.478
+Open Ask the shopkeeper and choose Hindi.
+
+01:08.500 --> 01:13.188
+“Could you check the quantities against my basket?”
+
+01:13.210 --> 01:17.408
+Only one 2 kg bag? Ask about the extra ₹119.
