@@ -9,9 +9,11 @@
   "scripts": {
     "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
     "test:browser": "node tests/browser.mjs",
+    "test:questions": "node tests/questions.mjs",
     "test:dialogs": "node tests/dialogs.mjs",
     "test:demo": "node tests/demo.mjs",
     "test:practice": "node tests/practice.mjs",
+    "test:cashier": "node tests/cashier.mjs",
     "test:counter": "node tests/counter.mjs",
     "test:readout": "node tests/readout-browser.mjs",
     "test": "node --test tests/*.test.mjs tests/language-bench/bench.test.mjs",

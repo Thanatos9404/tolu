@@ -28,7 +28,7 @@ await ctx.route('**/*', async route=>{
       {unit:'g',name:'Atta',need:7000,budget:40000,offers:[{size:2000,price:11900},{size:5000,price:27800},{size:10000,price:50150}]}:
       {items:[{name:'Whole wheat atta 5 kg',price:27800,qty:1},{name:'Atta 2 kg',price:11900,qty:2}],total:51600,fees:0,discount:0,boxes:[[.44375,.48375],[.53875,.57875]]};
     result.mocks++;
-    return route.fulfill({json:{draft,terms:{conditions:kind==='packs'}}});
+    return route.fulfill({json:{draft,terms:{conditions:false,mixed:false}}});
   }
   if(req.method()!=='GET'||url.pathname.startsWith('/api/')){
     result.blocked.push(url.pathname);

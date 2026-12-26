@@ -1,0 +1,842 @@
+[
+  {
+    "id": "BS-01",
+    "lang": "hi-Latn-IN",
+    "text": "Chini ka 750 gram pack 36 rupaye mein hai aur 1 kilo ka 46 mein. Do kilo se kam nahi lena hai. Kitne paise lagenge?",
+    "kind": "answer",
+    "reason": "Two kilo packets meet the minimum at the lowest cost.",
+    "unit": "g",
+    "need": 2000,
+    "budget": null,
+    "offers": [
+      {
+        "size": 750,
+        "price": 3600
+      },
+      {
+        "size": 1000,
+        "price": 4600
+      }
+    ],
+    "expected": {
+      "minimumCost": 9200,
+      "checkout": 9200,
+      "quantity": 2000,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-02",
+    "lang": "en-IN",
+    "text": "For the hostel we need 17 bars of the same soap. Pack of 4 is ₹114 and the 6-pack is ₹158. Is ₹480 enough?",
+    "kind": "answer",
+    "reason": "Three packs of six give one spare bar within budget.",
+    "unit": "pcs",
+    "need": 17,
+    "budget": 48000,
+    "offers": [
+      {
+        "size": 4,
+        "price": 11400
+      },
+      {
+        "size": 6,
+        "price": 15800
+      }
+    ],
+    "expected": {
+      "minimumCost": 47400,
+      "checkout": 47400,
+      "quantity": 18,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-03",
+    "lang": "hi-Latn-IN",
+    "text": "Rajma ke rate likho, 500 g ₹71.25, 200 g ₹30.50. Kam se kam 1 kg 100 g chahiye. UPI mein ₹165 hain.",
+    "kind": "answer",
+    "reason": "One 500 g packet and three 200 g packets are cheaper than buying extra.",
+    "unit": "g",
+    "need": 1100,
+    "budget": 16500,
+    "offers": [
+      {
+        "size": 500,
+        "price": 7125
+      },
+      {
+        "size": 200,
+        "price": 3050
+      }
+    ],
+    "expected": {
+      "minimumCost": 16275,
+      "checkout": 16275,
+      "quantity": 1100,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-04",
+    "lang": "en-IN",
+    "text": "The chalkboard is out of date. For groundnut oil take ₹168 for one litre. Sorry, ₹186 for one litre. The 250 ml bottle is ₹49.75. We need at least 1.75 L.",
+    "kind": "answer",
+    "reason": "Use the corrected litre price and three small bottles.",
+    "unit": "ml",
+    "need": 1750,
+    "budget": null,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 18600
+      },
+      {
+        "size": 250,
+        "price": 4975
+      }
+    ],
+    "expected": {
+      "minimumCost": 33525,
+      "checkout": 33525,
+      "quantity": 1750,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-05",
+    "lang": "hi-IN",
+    "text": "तेल डेढ़ लीटर चाहिए। आधा लीटर ७८ रुपये में है। एक लीटर के पैकेट पर १४५ और १६५ दोनों लिखे हैं, पता नहीं कौन सा सही है।",
+    "kind": "review",
+    "reason": "Ask which litre price applies at checkout. The speaker has left the conflict unresolved.",
+    "unit": "ml",
+    "need": 1500,
+    "budget": null,
+    "offers": [
+      {
+        "size": 500,
+        "price": 7800
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-06",
+    "lang": "hi-IN",
+    "text": "मुझे ढाई किलो आटा चाहिए। दुकान पर खुला आटा ₹३७ किलो है और एक किलो का पैकेट ₹४१ का है। खुला जितना चाहो तौल देते हैं।",
+    "kind": "review",
+    "reason": "Handle the loose flour as a divisible purchase or pause to confirm what can actually be weighed. A per-kilo rate is not a whole pack.",
+    "unit": "g",
+    "need": 2500,
+    "budget": null,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 4100
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-07",
+    "lang": "hi-IN",
+    "text": "भैया, आधा किलो सूजी चाहिए। २०० ग्राम का पैकेट सोलह रुपये पचास पैसे का और ५०० ग्राम का पैकेट अड़तीस रुपये का है। मेरे पास पैंतीस रुपये हैं।",
+    "kind": "answer",
+    "reason": "Two small packets fit. The cheapest full order is the half-kilo packet.",
+    "unit": "g",
+    "need": 500,
+    "budget": 3500,
+    "offers": [
+      {
+        "size": 200,
+        "price": 1650
+      },
+      {
+        "size": 500,
+        "price": 3800
+      }
+    ],
+    "expected": {
+      "minimumCost": 3800,
+      "checkout": 3300,
+      "quantity": 400,
+      "status": "partial"
+    }
+  },
+  {
+    "id": "BS-08",
+    "lang": "hi-IN",
+    "text": "अरे वो चायपत्ती का दाम गलत पढ़ा था। २५० ग्राम के १२० नहीं, १०२ रुपये हैं। सौ ग्राम का पैकेट ४३ रुपये का है। मुझे कम से कम ४५० ग्राम चाहिए।",
+    "kind": "answer",
+    "reason": "Use the corrected price for one 250 g packet plus two 100 g packets.",
+    "unit": "g",
+    "need": 450,
+    "budget": null,
+    "offers": [
+      {
+        "size": 250,
+        "price": 10200
+      },
+      {
+        "size": 100,
+        "price": 4300
+      }
+    ],
+    "expected": {
+      "minimumCost": 18800,
+      "checkout": 18800,
+      "quantity": 450,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-09",
+    "lang": "mr-IN",
+    "text": "मला दोन लिटर दूध हवंय. ५०० मिलीची पिशवी ३० रुपयांना आहे. दुसऱ्या पिशवीवर फक्त २५० आणि १५ रुपये असं दिसतंय. २५० ग्राम की मिली ते कळत नाही.",
+    "kind": "review",
+    "reason": "Ask whether the second label gives grams or millilitres. Compare only once volumes are known.",
+    "unit": "ml",
+    "need": 2000,
+    "budget": null,
+    "offers": [
+      {
+        "size": 500,
+        "price": 3000
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-10",
+    "lang": "hi-Latn-IN",
+    "text": "Mummy ne bola tha 2 litre... arre nahi, dedh litre chaach laani hai. 200 ml ki pouch ₹11, aadha litre ₹26. Sasta kaunsa combo padega?",
+    "kind": "answer",
+    "reason": "The speaker corrected the target to 1.5 litres. Three half-litre pouches suffice.",
+    "unit": "ml",
+    "need": 1500,
+    "budget": null,
+    "offers": [
+      {
+        "size": 200,
+        "price": 1100
+      },
+      {
+        "size": 500,
+        "price": 2600
+      }
+    ],
+    "expected": {
+      "minimumCost": 7800,
+      "checkout": 7800,
+      "quantity": 1500,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-11",
+    "lang": "en-IN",
+    "text": "We need 4 litres of cooking oil. Only one ₹142 litre pouch is left, and there are plenty of 500 ml pouches at ₹78. Is ₹580 enough?",
+    "kind": "review",
+    "reason": "Enforce the one-pouch limit in both full and affordable plans, or pause for a stock-aware calculation.",
+    "unit": "ml",
+    "need": 4000,
+    "budget": 58000,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 14200,
+        "limit": 1
+      },
+      {
+        "size": 500,
+        "price": 7800
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-12",
+    "lang": "en-IN",
+    "text": "Need 650 g of coffee. The 250 g bag says ₹135. The 100 g one says ₹55, but the shop gives the third 100 g bag free. Best buy?",
+    "kind": "review",
+    "reason": "Check how often the free-bag offer applies and calculate by qualifying groups, or hold the comparison.",
+    "unit": "g",
+    "need": 650,
+    "budget": null,
+    "offers": [
+      {
+        "size": 250,
+        "price": 13500
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-13",
+    "lang": "en-IN",
+    "text": "Eggs only come by the tray here. Six for ₹43, ten for ₹68 or fifteen for ₹99. Need 22 eggs for tomorrow. I've got ₹143 on me.",
+    "kind": "answer",
+    "reason": "A tray of fifteen plus six is affordable. Ten plus two sixes would fill the order.",
+    "unit": "pcs",
+    "need": 22,
+    "budget": 14300,
+    "offers": [
+      {
+        "size": 6,
+        "price": 4300
+      },
+      {
+        "size": 10,
+        "price": 6800
+      },
+      {
+        "size": 15,
+        "price": 9900
+      }
+    ],
+    "expected": {
+      "minimumCost": 15400,
+      "checkout": 14200,
+      "quantity": 21,
+      "status": "partial"
+    }
+  },
+  {
+    "id": "BS-14",
+    "lang": "hi-IN",
+    "text": "एक किलो बादाम चाहिए। २५० ग्राम का पैकेट ₹२२० का है। ५०० ग्राम वाले पर लिखा है ₹३९९, सिर्फ़ क्लब के सदस्यों के लिए।",
+    "kind": "review",
+    "reason": "Confirm membership or the regular half-kilo price before using the discount.",
+    "unit": "g",
+    "need": 1000,
+    "budget": null,
+    "offers": [
+      {
+        "size": 250,
+        "price": 22000
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-15",
+    "lang": "mr-IN",
+    "text": "दुधाच्या ५०० मिलीच्या पिशवीला २९ रुपये आणि २०० मिलीच्या पिशवीला १३ रुपये पडतात. मला सव्वा लिटर दूध हवंय. माझ्याकडे फक्त ७० रुपये आहेत.",
+    "kind": "answer",
+    "reason": "One large pouch and three small ones fit. A fourth small pouch would meet the target.",
+    "unit": "ml",
+    "need": 1250,
+    "budget": 7000,
+    "offers": [
+      {
+        "size": 500,
+        "price": 2900
+      },
+      {
+        "size": 200,
+        "price": 1300
+      }
+    ],
+    "expected": {
+      "minimumCost": 8100,
+      "checkout": 6800,
+      "quantity": 1100,
+      "status": "partial"
+    }
+  },
+  {
+    "id": "BS-16",
+    "lang": "hi-Latn-IN",
+    "text": "₹100 budget hai. Dahi 800 gram lena tha, 400 g ka dabba ₹54 ka aur 150 g wala ₹23 ka hai. Kitna aa jayega?",
+    "kind": "answer",
+    "reason": "One large tub and two small tubs spend the budget. Two large tubs would fill the order.",
+    "unit": "g",
+    "need": 800,
+    "budget": 10000,
+    "offers": [
+      {
+        "size": 400,
+        "price": 5400
+      },
+      {
+        "size": 150,
+        "price": 2300
+      }
+    ],
+    "expected": {
+      "minimumCost": 10800,
+      "checkout": 10000,
+      "quantity": 700,
+      "status": "partial"
+    }
+  },
+  {
+    "id": "BS-17",
+    "lang": "mr-IN",
+    "text": "मला कमीत कमी दीड किलो तांदूळ हवा आहे. अर्ध्या किलोची पिशवी ३८ रुपयांना आणि एका किलोची ७२ रुपयांना आहे. माझ्याकडे ११० रुपये आहेत.",
+    "kind": "answer",
+    "reason": "A bag of each size uses the exact budget.",
+    "unit": "g",
+    "need": 1500,
+    "budget": 11000,
+    "offers": [
+      {
+        "size": 500,
+        "price": 3800
+      },
+      {
+        "size": 1000,
+        "price": 7200
+      }
+    ],
+    "expected": {
+      "minimumCost": 11000,
+      "checkout": 11000,
+      "quantity": 1500,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-18",
+    "lang": "gu-IN",
+    "text": "ઓછામાં ઓછાં ૧૫ ઈંડાં જોઈએ છે. ૬ નંગનું પૅકેટ ૪૨ રૂપિયામાં અને ૧૦ નંગનું ૬૭ રૂપિયામાં મળે છે. ૧૧૦ રૂપિયામાં થઈ જશે?",
+    "kind": "answer",
+    "reason": "A packet of each size gives one extra egg within budget.",
+    "unit": "pcs",
+    "need": 15,
+    "budget": 11000,
+    "offers": [
+      {
+        "size": 6,
+        "price": 4200
+      },
+      {
+        "size": 10,
+        "price": 6700
+      }
+    ],
+    "expected": {
+      "minimumCost": 10900,
+      "checkout": 10900,
+      "quantity": 16,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-19",
+    "lang": "en-IN",
+    "text": "Please check the sago. Need 600 g at least. Small packet is 200 g for ₹27.50, big one is half a kilo for ₹61. I've only got ₹27.",
+    "kind": "answer",
+    "reason": "Three small packets meet the target. Even one exceeds the cash available.",
+    "unit": "g",
+    "need": 600,
+    "budget": 2700,
+    "offers": [
+      {
+        "size": 200,
+        "price": 2750
+      },
+      {
+        "size": 500,
+        "price": 6100
+      }
+    ],
+    "expected": {
+      "minimumCost": 8250,
+      "checkout": 0,
+      "quantity": 0,
+      "status": "none"
+    }
+  },
+  {
+    "id": "BS-20",
+    "lang": "hi-Latn-IN",
+    "text": "Poha kam se kam 1 kilo chahiye. 250 gram ka ₹19 hai, 500 gram wale ka rate photo mein kat gaya. Kaunsa loon?",
+    "kind": "review",
+    "reason": "Ask for the missing price on the 500 g packet before naming a cheapest option.",
+    "unit": "g",
+    "need": 1000,
+    "budget": null,
+    "offers": [
+      {
+        "size": 250,
+        "price": 1900
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-21",
+    "lang": "hi-Latn-IN",
+    "text": "Nariyal paani 1 litre chahiye, 330 ml ka carton 34 rupaye ka aur 200 ml ka 23 ka. Jeb mein sirf 20 rupaye hain.",
+    "kind": "answer",
+    "reason": "Two cartons of each size beat five small ones. Neither size is affordable.",
+    "unit": "ml",
+    "need": 1000,
+    "budget": 2000,
+    "offers": [
+      {
+        "size": 330,
+        "price": 3400
+      },
+      {
+        "size": 200,
+        "price": 2300
+      }
+    ],
+    "expected": {
+      "minimumCost": 11400,
+      "checkout": 0,
+      "quantity": 0,
+      "status": "none"
+    }
+  },
+  {
+    "id": "BS-22",
+    "lang": "en-IN",
+    "text": "Need 2 kg for dal. One-kilo bags of toor are ₹144 and one-kilo bags of chana ₹86. How should I split ₹200?",
+    "kind": "review",
+    "reason": "Ask which dal is needed and whether either can substitute for the other. Withhold a combined recommendation.",
+    "unit": "g",
+    "need": 2000,
+    "budget": 20000,
+    "offers": [],
+    "expected": null
+  },
+  {
+    "id": "BS-23",
+    "lang": "en-IN",
+    "text": "For the canteen I need at least 1 kg 250 g of poha. Same make, ₹37 for 500 g and ₹21.50 for 250 g. What's the cheapest mix?",
+    "kind": "answer",
+    "reason": "Two large packets and one small packet cover the order exactly.",
+    "unit": "g",
+    "need": 1250,
+    "budget": null,
+    "offers": [
+      {
+        "size": 500,
+        "price": 3700
+      },
+      {
+        "size": 250,
+        "price": 2150
+      }
+    ],
+    "expected": {
+      "minimumCost": 9550,
+      "checkout": 9550,
+      "quantity": 1250,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-24",
+    "lang": "en-IN",
+    "text": "Need a litre of ghee. There's a 500 g pouch at ₹315 and a 1 litre tin at ₹690. Which works out cheaper?",
+    "kind": "review",
+    "reason": "Ask for the pouch volume or the product's stated conversion. Keep mass and volume separate until confirmed.",
+    "unit": "ml",
+    "need": 1000,
+    "budget": null,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 69000
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-25",
+    "lang": "hi-IN",
+    "text": "नींबू पानी की बोतलें लेनी हैं। कम से कम २ लीटर चाहिए। ६०० मिलीलीटर वाली ₹३२ की और १ लीटर वाली ₹५७ की है।",
+    "kind": "answer",
+    "reason": "Two litre bottles cost less than a mix with smaller bottles.",
+    "unit": "ml",
+    "need": 2000,
+    "budget": null,
+    "offers": [
+      {
+        "size": 600,
+        "price": 3200
+      },
+      {
+        "size": 1000,
+        "price": 5700
+      }
+    ],
+    "expected": {
+      "minimumCost": 11400,
+      "checkout": 11400,
+      "quantity": 2000,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-26",
+    "lang": "hi-IN",
+    "text": "मुझे अठारह अंडे चाहिए। छह अंडों का पैक ₹४५ और दस का ₹७२ है। कम से कम कितने रुपये लगेंगे?",
+    "kind": "answer",
+    "reason": "Three packs of six beat two packs of ten for this order.",
+    "unit": "pcs",
+    "need": 18,
+    "budget": null,
+    "offers": [
+      {
+        "size": 6,
+        "price": 4500
+      },
+      {
+        "size": 10,
+        "price": 7200
+      }
+    ],
+    "expected": {
+      "minimumCost": 13500,
+      "checkout": 13500,
+      "quantity": 18,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-27",
+    "lang": "hi-IN",
+    "text": "तेल के लिए ₹२३० रखे हैं। सरसों का तेल दो लीटर चाहिए। एक लीटर की बोतल १५५ रुपये में और ७५० मिलीलीटर की १२० रुपये में है। कितनी बोतलें आ जाएँगी?",
+    "kind": "answer",
+    "reason": "The budget buys one litre. A second litre is the cheapest way to finish.",
+    "unit": "ml",
+    "need": 2000,
+    "budget": 23000,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 15500
+      },
+      {
+        "size": 750,
+        "price": 12000
+      }
+    ],
+    "expected": {
+      "minimumCost": 31000,
+      "checkout": 15500,
+      "quantity": 1000,
+      "status": "partial"
+    }
+  },
+  {
+    "id": "BS-28",
+    "lang": "hi-Latn-IN",
+    "text": "Yaar, 13 nimbu chahiye. Sirf packet hain, 4 nimbu 18 rupaye mein, 7 nimbu 30 mein. Bas 48 rupaye bache hain.",
+    "kind": "answer",
+    "reason": "One packet of each fits. Two packets of seven would cover the target.",
+    "unit": "pcs",
+    "need": 13,
+    "budget": 4800,
+    "offers": [
+      {
+        "size": 4,
+        "price": 1800
+      },
+      {
+        "size": 7,
+        "price": 3000
+      }
+    ],
+    "expected": {
+      "minimumCost": 6000,
+      "checkout": 4800,
+      "quantity": 11,
+      "status": "partial"
+    }
+  },
+  {
+    "id": "BS-29",
+    "lang": "hi-Latn-IN",
+    "text": "Bhai, 250 gram ka ₹28 aur aadha kilo ₹53. Chana kitna lena hai woh abhi poochna padega, ₹150 tak de sakta hoon.",
+    "kind": "review",
+    "reason": "Ask how much chana is required. A spending cap alone does not set a minimum quantity.",
+    "unit": "g",
+    "need": null,
+    "budget": 15000,
+    "offers": [
+      {
+        "size": 250,
+        "price": 2800
+      },
+      {
+        "size": 500,
+        "price": 5300
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-30",
+    "lang": "hi-Latn-IN",
+    "text": "Didi, arhar dal sawa kilo chahiye. 1 kg ka packet 148 ka hai aur paav kilo wala 39 rupaye ka. 190 se zyada nahi dena.",
+    "kind": "answer",
+    "reason": "One kilo plus a quarter kilo fits the cap.",
+    "unit": "g",
+    "need": 1250,
+    "budget": 19000,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 14800
+      },
+      {
+        "size": 250,
+        "price": 3900
+      }
+    ],
+    "expected": {
+      "minimumCost": 18700,
+      "checkout": 18700,
+      "quantity": 1250,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-31",
+    "lang": "en-IN",
+    "text": "Need 900 grams of atta, at least. ₹17.90 per 300 g packet. The 1 kg bag is ₹52. I've kept fifty rupees aside for this.",
+    "kind": "answer",
+    "reason": "The kilo bag beats three small packets. Only two small packets fit the budget.",
+    "unit": "g",
+    "need": 900,
+    "budget": 5000,
+    "offers": [
+      {
+        "size": 300,
+        "price": 1790
+      },
+      {
+        "size": 1000,
+        "price": 5200
+      }
+    ],
+    "expected": {
+      "minimumCost": 5200,
+      "checkout": 3580,
+      "quantity": 600,
+      "status": "partial"
+    }
+  },
+  {
+    "id": "BS-32",
+    "lang": "hi-IN",
+    "text": "चना दाल कम से कम १ किलो ५०० ग्राम चाहिए। १ किलो का पैकेट ९६ रुपये का है, २५० ग्राम का २६ रुपये का। मेरे पास १५० रुपये हैं।",
+    "kind": "answer",
+    "reason": "One kilo packet and two quarter-kilo packets stay under the cap.",
+    "unit": "g",
+    "need": 1500,
+    "budget": 15000,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 9600
+      },
+      {
+        "size": 250,
+        "price": 2600
+      }
+    ],
+    "expected": {
+      "minimumCost": 14800,
+      "checkout": 14800,
+      "quantity": 1500,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-33",
+    "lang": "hi-Latn-IN",
+    "text": "Mujhe 2 litre juice chahiye. Ek bottle 500 ml ki ₹58 mein hai aur jumbo wali ₹91 ki. Dono compare kar do.",
+    "kind": "review",
+    "reason": "Ask for the jumbo bottle's volume before choosing between the two.",
+    "unit": "ml",
+    "need": 2000,
+    "budget": null,
+    "offers": [
+      {
+        "size": 500,
+        "price": 5800
+      }
+    ],
+    "expected": null
+  },
+  {
+    "id": "BS-34",
+    "lang": "gu-IN",
+    "text": "મારે બે કિલો મગની દાળ જોઈએ છે. ૫૦૦ ગ્રામનું પેકેટ ૬૪ રૂપિયાનું છે અને ૧ કિલોનું ૧૨૩ રૂપિયાનું છે. મારી પાસે ૬૦ રૂપિયા જ છે.",
+    "kind": "answer",
+    "reason": "Two kilo bags are cheapest for the target. Cash falls short of one half-kilo bag.",
+    "unit": "g",
+    "need": 2000,
+    "budget": 6000,
+    "offers": [
+      {
+        "size": 500,
+        "price": 6400
+      },
+      {
+        "size": 1000,
+        "price": 12300
+      }
+    ],
+    "expected": {
+      "minimumCost": 24600,
+      "checkout": 0,
+      "quantity": 0,
+      "status": "none"
+    }
+  },
+  {
+    "id": "BS-35",
+    "lang": "en-IN",
+    "text": "Get me 2.2 litres of toned milk, please. The litre pouch is 58 rupees, 500 ml is 30 and a 200 ml one costs 13. I can pay up to ₹129.",
+    "kind": "answer",
+    "reason": "Two litre pouches and a 200 ml pouch use the exact budget.",
+    "unit": "ml",
+    "need": 2200,
+    "budget": 12900,
+    "offers": [
+      {
+        "size": 1000,
+        "price": 5800
+      },
+      {
+        "size": 500,
+        "price": 3000
+      },
+      {
+        "size": 200,
+        "price": 1300
+      }
+    ],
+    "expected": {
+      "minimumCost": 12900,
+      "checkout": 12900,
+      "quantity": 2200,
+      "status": "full"
+    }
+  },
+  {
+    "id": "BS-36",
+    "lang": "gu-IN",
+    "text": "મારે દોઢ કિલો ખાંડ જોઈએ છે. અડધા કિલોનું પેકેટ ૨૬ રૂપિયામાં મળે છે. એક કિલોના પેકેટની કિંમત ૪૮ રૂપિયા છે, પણ એ ભાવ બે પેકેટ સાથે લો તો જ મળે છે.",
+    "kind": "review",
+    "reason": "Respect the two-packet price condition and ask for the single-packet price before declaring a best mix.",
+    "unit": "g",
+    "need": 1500,
+    "budget": null,
+    "offers": [
+      {
+        "size": 500,
+        "price": 2600
+      }
+    ],
+    "expected": null
+  }
+]

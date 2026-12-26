@@ -12,6 +12,8 @@
   <link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/lib/assist.css">
   <link rel="stylesheet" href="/bill/bill.css">
+  <link rel="stylesheet" href="/packs/counter.css">
+  <link rel="stylesheet" href="/bill/cashier.css">
   <script type="module" src="/bill/app.js"></script>
 </head>
 <body>
@@ -120,6 +122,10 @@
             <div id="changes"></div>
             <div id="linked"></div>
             <p id="name-hint" class="small" hidden data-msg="hint">Match names and pack sizes to compare the same items.</p>
+            <button class="subtle" id="counter-open" type="button" hidden aria-haspopup="dialog" aria-controls="counter-card">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M3 9V4q0-1 1-1h5m6 0h5q1 0 1 1v5m0 6v5q0 1-1 1h-5m-6 0H4q-1 0-1-1v-5"/></svg>
+              <span id="counter-label">Show cashier</span>
+            </button>
             <div class="voice-row">
               <button type="button" class="audio" id="speak" data-msg="speak">Hear the check</button>
               <button type="button" class="link" id="edit"><span data-msg="editBill">Edit bill</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
@@ -169,6 +175,43 @@
       <button type="button" class="remove"><svg aria-hidden="true"><use href="#close"/></svg></button>
     </div>
   </template>
+  <dialog id="counter-card" aria-labelledby="counter-name" aria-describedby="counter-example counter-quantity counter-compare counter-sum counter-request">
+    <div class="counter-wrap">
+      <div class="counter-tools" id="counter-tools">
+        <span class="brand"><img src="/assets/logo.svg" alt="" width="35" height="35"><span>Tolu</span></span>
+        <label class="language">
+          <svg aria-hidden="true"><use href="#globe"/></svg>
+          <select id="counter-language"></select>
+          <svg aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <button id="counter-close" type="button" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <div class="counter-slip" aria-live="polite" aria-atomic="true">
+        <div class="counter-top">
+          <div>
+            <div class="counter-tags"><span id="counter-example" data-clear hidden></span></div>
+            <h2 id="counter-name" data-clear></h2>
+            <p id="counter-quantity" data-clear></p>
+          </div>
+          <img src="/assets/detective.webp" alt="" width="128" height="128">
+        </div>
+        <dl id="counter-compare">
+          <div>
+            <dt><svg aria-hidden="true"><use href="#basket"/></svg><span id="counter-planned" data-clear></span></dt>
+            <dd id="counter-planned-count" data-clear></dd>
+          </div>
+          <div>
+            <dt><svg aria-hidden="true"><use href="#slip"/></svg><span id="counter-billed" data-clear></span></dt>
+            <dd id="counter-billed-count" data-clear></dd>
+          </div>
+        </dl>
+        <div class="counter-sum" id="counter-sum"><span id="counter-total" data-clear></span><strong id="counter-price" data-clear></strong></div>
+        <p id="counter-request" data-clear></p>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
 

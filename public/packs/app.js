@@ -4,6 +4,7 @@ import { parseMoney, parseQuantity } from '../lib/audit.js';
 import { mountLanguages, getLang } from '../lib/language.js';
 import { mountAssist, bindSpeech, mountQuestion } from '../lib/assist.js';
 import { words } from './words.js';
+import { helpWords } from '../lib/help-words.js';
 import { mountCounter } from './counter.js';
 import { preparePick } from '../lib/list.js';
 import { listWords } from '../list/words.js';
@@ -126,6 +127,7 @@ function labels(){
   $('sample-info').hidden=!isSample();
   for(const b of $('samples').children)b.setAttribute('aria-pressed',String(b.dataset.s===state.source));
   $('caution').hidden=state.source!=='assist';
+  $('reference').querySelector('summary').textContent=helpWords(getLang()).original;
   $('undo').hidden=!undo.length;
 }
 function draw(){
@@ -300,7 +302,24 @@ function update(explicit){
     }
   }
 }
+function forgetNote(){
+  const details=$('reference');
+  details.hidden=true;details.open=false;details.querySelector('p').textContent='';
+}
+function enterManually({reason,originalText}){
+  const next=empty();
+  next.limited=reason==='stock';
+  replace(next,'new');
+  if(originalText){
+    const details=$('reference');
+    details.querySelector('p').textContent=originalText;
+    details.hidden=false;details.open=true;
+    details.scrollIntoView({block:'nearest'});
+  }
+}
+window.addEventListener('pagehide',forgetNote);
 function replace(next,kind='sample'){
+  forgetNote();
   checkpoint();remember();stopSpeech();state=next;save();draw();
   if(kind==='new')$('item').focus();
   if(kind==='assist'){$('caution').scrollIntoView({block:'nearest'});if(!state.need)$('need').focus();}
@@ -342,7 +361,7 @@ $('addpack').onclick=()=>{
 $('clear').onclick=()=>replace(empty(),'new');
 $('example').onclick=()=>replace(preset('atta'));
 for(const b of $('samples').children)b.onclick=()=>replace(preset(b.dataset.s));
-$('undo').onclick=()=>{if(undo.length){stopSpeech();state=JSON.parse(undo.pop());save();draw();}};
+$('undo').onclick=()=>{if(undo.length){stopSpeech();forgetNote();state=JSON.parse(undo.pop());save();draw();}};
 $('picker').onsubmit=e=>{e.preventDefault();stopSpeech();save();update(true);};
 $('keep').onclick=()=>{
   if(!lastBefore||!selection)return;
@@ -373,7 +392,7 @@ $('share').onclick=async()=>{
   }catch(e){if(e.name!=='AbortError')$('hand-msg').textContent=text;}
 };
 mountLanguages($('language'),()=>{stopSpeech();draw();});
-mountAssist($('assist'),{kind:'packs',onResult:importDraft});
+mountAssist($('assist'),{kind:'packs',onResult:importDraft,onManual:enterManually});
 const stopSpeech=bindSpeech($('speak'),()=>selection);
 const setCounterPlan=mountCounter(()=>{
   stopSpeech();

@@ -1,0 +1,178 @@
+[
+  {
+    "id": "FS-01",
+    "text": "I need at least 1.5 kg of toor dal for the week. The same dal comes in 500 g for ₹89.50, 1 kg for ₹174 and 2 kg for ₹339. Can I manage with ₹260?",
+    "lang": "en",
+    "kind": "answer",
+    "unit": "g",
+    "need": 1500,
+    "budget": 26000,
+    "offers": [{"size": 500, "price": 8950}, {"size": 1000, "price": 17400}, {"size": 2000, "price": 33900}]
+  },
+  {
+    "id": "FS-02",
+    "text": "Doodh 2 litre chahiye. 200 ml ka pouch ₹12, aadha litre ₹30 aur 1 L ₹60. Kaunse pouch loon?",
+    "lang": "hi-Latn",
+    "kind": "answer",
+    "unit": "ml",
+    "need": 2000,
+    "budget": null,
+    "offers": [{"size": 200, "price": 1200}, {"size": 500, "price": 3000}, {"size": 1000, "price": 6000}]
+  },
+  {
+    "id": "FS-03",
+    "text": "চিঁড়ে ৫০০ গ্রাম ৩৮ টাকা আর ১ কেজি ৭২ টাকা। বাড়িতে চারজন, সকালের জলখাবারের জন্য কোনটা নেব?",
+    "lang": "bn",
+    "kind": "review",
+    "reason": "A headcount does not establish the minimum weight of flattened rice. Ask how many grams are needed."
+  },
+  {
+    "id": "FS-04",
+    "text": "குறைந்தது 18 முட்டை வேணும். 6 முட்டை ₹41, 12 முட்டை ₹79, 30 முட்டை ₹192. ₹125க்குள்ள வாங்க முடியுமா?",
+    "lang": "ta",
+    "kind": "answer",
+    "unit": "pcs",
+    "need": 18,
+    "budget": 12500,
+    "offers": [{"size": 6, "price": 4100}, {"size": 12, "price": 7900}, {"size": 30, "price": 19200}]
+  },
+  {
+    "id": "FS-05",
+    "text": "कम से कम सवा दो किलो आटा लेना है। 500 ग्राम का पैकेट ₹28, 1 किलो का ₹54 और 2 किलो का ₹103 में है। ₹120 में हो जाएगा क्या?",
+    "lang": "hi",
+    "kind": "answer",
+    "unit": "g",
+    "need": 2250,
+    "budget": 12000,
+    "offers": [{"size": 500, "price": 2800}, {"size": 1000, "price": 5400}, {"size": 2000, "price": 10300}]
+  },
+  {
+    "id": "FS-06",
+    "text": "I need 1 litre of coconut oil. The bottle says 500 ml for ₹165 and the pouch says 900 g for ₹280. Which works out cheaper?",
+    "lang": "en",
+    "kind": "review",
+    "reason": "The pouch gives mass and the target gives volume. Ask for the pouch volume or the product's mass-to-volume conversion."
+  },
+  {
+    "id": "FS-07",
+    "text": "অন্তত ১ লিটার ২৫০ মিলি সর্ষের তেল লাগবে। ২০০ মিলি ৩৬ টাকা, ৫০০ মিলি ৮৫ টাকা আর ১ লিটার ১৬৯ টাকা। কীভাবে নিলে খরচ কম হবে?",
+    "lang": "bn",
+    "kind": "answer",
+    "unit": "ml",
+    "need": 1250,
+    "budget": null,
+    "offers": [{"size": 200, "price": 3600}, {"size": 500, "price": 8500}, {"size": 1000, "price": 16900}]
+  },
+  {
+    "id": "FS-08",
+    "text": "मला २ किलो साखर हवी आहे. किलोचं पाकीट ४८ रुपयांना आहे. दोन पाकिटांवर मेंबरला १० रुपये सूट आहे म्हणे. माझी मेंबरशिप चालू आहे का माहीत नाही. किती पडेल?",
+    "lang": "mr",
+    "kind": "review",
+    "reason": "The price depends on membership. Confirm eligibility and the applicable fixed price for the pair."
+  },
+  {
+    "id": "FS-09",
+    "text": "Dishwasher tablets, same brand. Shelf tags read 10 tabs Rs 115 / 20 tabs Rs 225 / 24 tabs Rs 259 / 30 tabs Rs 329. Need at least 44 tabs, limit Rs 485. What packs should I get?",
+    "lang": "en",
+    "kind": "answer",
+    "unit": "pcs",
+    "need": 44,
+    "budget": 48500,
+    "offers": [{"size": 10, "price": 11500}, {"size": 20, "price": 22500}, {"size": 24, "price": 25900}, {"size": 30, "price": 32900}]
+  },
+  {
+    "id": "FS-10",
+    "text": "१०० ग्रॅम चहा हवा आहे. १०० ग्रॅमचा पुडा ४८ रुपयांना आणि २५० ग्रॅमचा ११० रुपयांना आहे. माझ्याकडे सुट्टे ४५ रुपयेच आहेत, त्यात जमेल का?",
+    "lang": "mr",
+    "kind": "answer",
+    "unit": "g",
+    "need": 100,
+    "budget": 4500,
+    "offers": [{"size": 100, "price": 4800}, {"size": 250, "price": 11000}]
+  },
+  {
+    "id": "FS-11",
+    "text": "दही कम से कम 750 ग्राम चाहिए। 200 ग्राम का कप ₹22 है और 400 ग्राम वाले के दाम का स्टिकर फट गया है। दोनों में कौन सा सस्ता पड़ेगा?",
+    "lang": "hi",
+    "kind": "review",
+    "reason": "The price of the 400 g cup is missing. Obtain it before comparing both sizes."
+  },
+  {
+    "id": "FS-12",
+    "text": "750ml handwash refill chahiye... 180ml ₹39.50, 375ml ₹79, 800ml ₹158. Budget ₹158 hai, kaunsa loon?",
+    "lang": "hi-Latn",
+    "kind": "answer",
+    "unit": "ml",
+    "need": 750,
+    "budget": 15800,
+    "offers": [{"size": 180, "price": 3950}, {"size": 375, "price": 7900}, {"size": 800, "price": 15800}]
+  },
+  {
+    "id": "FS-13",
+    "text": "Need 800 g of paneer. There's a 200 g block for ₹90 and the counter sells it loose at ₹410/kg, cut to whatever weight I ask. What's the cheapest way to buy it?",
+    "lang": "en",
+    "kind": "review",
+    "reason": "The loose counter rate does not specify a fixed pack. Confirm which fixed portions are offered or handle variable weights separately."
+  },
+  {
+    "id": "FS-14",
+    "text": "வேர்க்கடலை குறைந்தது 600 கிராம் வேணும். 100 கிராம் ₹18, 250 கிராம் ₹43, 500 கிராம் ₹88. எந்த பாக்கெட்டுகளை வாங்கினா செலவு குறையும்?",
+    "lang": "ta",
+    "kind": "answer",
+    "unit": "g",
+    "need": 600,
+    "budget": null,
+    "offers": [{"size": 100, "price": 1800}, {"size": 250, "price": 4300}, {"size": 500, "price": 8800}]
+  },
+  {
+    "id": "FS-15",
+    "text": "Chai patti 500g leni hai. 100g wala ₹55 hai aur bade pouch pe ₹199 dikh raha hai, weight nahi dikh raha. Dono mein kaunsa sasta padega?",
+    "lang": "hi-Latn",
+    "kind": "review",
+    "reason": "The price of the larger pouch is visible but its net weight is unknown. Ask for that weight."
+  },
+  {
+    "id": "FS-16",
+    "text": "Need at least 3 L of sunflower oil. Same brand, shelf tags read 200 mL ₹31, 500 mL ₹74, 750 mL ₹108, 1 L ₹149, 2 L ₹282, 5 L ₹699. Spending cap ₹425. What fits?",
+    "lang": "en",
+    "kind": "answer",
+    "unit": "ml",
+    "need": 3000,
+    "budget": 42500,
+    "offers": [{"size": 200, "price": 3100}, {"size": 500, "price": 7400}, {"size": 750, "price": 10800}, {"size": 1000, "price": 14900}, {"size": 2000, "price": 28200}, {"size": 5000, "price": 69900}]
+  },
+  {
+    "id": "FS-17",
+    "text": "जन्मदिन के लिए कम से कम 35 पेपर कप चाहिए। 10 कप का पैकेट ₹24, 15 का ₹34 और 25 का ₹58 है। ₹80 में कितने कप आ पाएँगे?",
+    "lang": "hi",
+    "kind": "answer",
+    "unit": "pcs",
+    "need": 35,
+    "budget": 8000,
+    "offers": [{"size": 10, "price": 2400}, {"size": 15, "price": 3400}, {"size": 25, "price": 5800}]
+  },
+  {
+    "id": "FS-18",
+    "text": "এক কেজি চাল আর এক লিটার সর্ষের তেল লাগবে। চাল ৫০০ গ্রাম ৩৫ টাকা, তেল ৫০০ মিলি ৮২ টাকা। ২৫০ টাকায় দুটোই হবে?",
+    "lang": "bn",
+    "kind": "review",
+    "reason": "There are two distinct products with separate targets and a shared budget. Split the comparisons or use a multiple-product planner."
+  },
+  {
+    "id": "FS-19",
+    "text": "900g poha lena hai. 250g ka ₹18.75, 450g ka ₹34.50, 1kg ka ₹70. Mere paas ₹68.50 hain, kitna mil jayega?",
+    "lang": "hi-Latn",
+    "kind": "answer",
+    "unit": "g",
+    "need": 900,
+    "budget": 6850,
+    "offers": [{"size": 250, "price": 1875}, {"size": 450, "price": 3450}, {"size": 1000, "price": 7000}]
+  },
+  {
+    "id": "FS-20",
+    "text": "ஒரு கிலோ முந்திரி வேணும். 250 கிராம் ₹195, 500 கிராம் ₹405. கடையில் 250 கிராம் பாக்கெட் ஒண்ணேதான் இருக்கு. எப்படி சேர்த்து வாங்கலாம்?",
+    "lang": "ta",
+    "kind": "review",
+    "reason": "Only one small pack remains. The stock constraint changes the solution and requires a bounded-stock comparison."
+  }
+]

@@ -1,5 +1,7 @@
 import { readout, offlineNotice } from './readout.js';
 import { helpWords } from './help-words.js';
+import { reviewOf } from './review.js';
+import { questions } from './questions.js';
 import { getLang, allLanguages } from './language.js';
 import { cropImage, photo, toWav, toBase64 } from './media.js';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
@@ -52,7 +54,7 @@ const rs=n=>n==null?'?':'₹'+(n/100).toLocaleString('en-IN',{
   minimumFractionDigits:n%100===0?0:2,maximumFractionDigits:2
 });
 let count=0;
-export function mountAssist(host,{kind,onResult}) {
+export function mountAssist(host,{kind,onResult,onManual}) {
   const packs=kind==='packs';
   const actions=el('div','tolu-actions'),dialog=el('dialog','tolu-dialog');
   const header=el('div','tolu-head'),title=el('h2'),close=button('',()=>dialog.close(),'tolu-close');
@@ -75,6 +77,7 @@ export function mountAssist(host,{kind,onResult}) {
     clearInterval(timer);if(recorder?.state==='recording'){recorder.onstop=null;recorder.stop()}
     stream?.getTracks().forEach(t=>t.stop());stream=null;
     if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl=null;}
+    title.removeAttribute('aria-describedby');
     state?.abort();state=null;pane.replaceChildren();show();
   }
   dialog.addEventListener('close',()=>{if(!dialog.open)release();});
@@ -126,23 +129,43 @@ export function mountAssist(host,{kind,onResult}) {
   }
   function preview({draft,terms},canvas,back,originalText=''){
     const t=words();pane.replaceChildren();title.textContent=t.draft;
-    const prompt=el('p','',tr(6));pane.append(prompt);
+    const reason=packs?reviewOf(draft,terms,!!canvas):null;
+    const q=questions[getLang()]||questions.en;
+    const prompt=el('p',reason?'tolu-message bad tolu-check':'',reason?q[reason]:tr(6));
+    if(reason){
+      prompt.dataset.reason=reason;
+      prompt.id=title.id+'-question';
+      title.setAttribute('aria-describedby',prompt.id);
+    }
+    pane.append(prompt);
     if(originalText){
       const note=el('details','tolu-original'),copy=el('p','',originalText);
       copy.dir='auto';
       note.append(el('summary','',t.original),copy);
-      note.open=!!draft.checkSizes;
+      note.open=!!draft.checkSizes||!!reason||!!draft.advisory;
       pane.append(note);
-    }
-    if(draft.checkSizes)pane.append(el('p','tolu-message bad',t.sizeWarning));
-    if(terms?.conditions || terms?.mixed || terms?.unchecked || (draft.caution&&!draft.checkSizes)){
-      const reason=terms?.mixed?t.mixed:terms?.conditions?t.conditions:t.caution;
-      pane.append(el('p','tolu-message bad',reason));
     }
     if(canvas){
       canvas.setAttribute('role','img');canvas.setAttribute('aria-label',packs?t.packPhoto:t.billPhoto);
       pane.append(canvas);
     }
+    if(reason){
+      // No automatic transfer from an uncertain draft. Only the original
+      // note can be kept for reference, in this document, never in storage.
+      const revise=button(canvas?t.back:q.revise,()=>{
+        title.removeAttribute('aria-describedby');
+        back();
+        pane.querySelector('textarea')?.focus();
+      },'tolu-primary');
+      const enter=button(q.manual,()=>{
+        dialog.close();
+        onManual({reason,originalText});
+      });
+      pane.append(row(enter,revise));
+      return;
+    }
+    if(draft.checkSizes)pane.append(el('p','tolu-message bad',t.sizeWarning));
+    else if(draft.advisory)pane.append(el('p','tolu-message bad',draft.advisory==='amount'?t.caution:t.mixed));
     const list=el('div','tolu-preview');
     list.setAttribute('role','region');list.setAttribute('aria-label',t.draft);list.tabIndex=0;
     if(packs)pane.append(el('p','',[draft.name,draft.need&&draft.unit?sizeLabel(draft.need,draft.unit,t):t.setAmount,draft.budget!=null?t.budget+' '+rs(draft.budget):''].filter(Boolean).join(' · ')));

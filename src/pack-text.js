@@ -3,18 +3,34 @@ import { normalDigits, standardUnit } from '../public/lib/audit.js';
 // Only normalize a literal amount next to a known unit. Keep the shopper's
 // original transcript in the browser for comparison. Never infer a price.
 const units = { kg: ['g',1000], g: ['g',1], L: ['ml',1000], ml: ['ml',1], pcs: ['pcs',1] };
+const followsCurrency = (source,offset) => /(?:₹|(?:^|\s)rs\.?)\s*$/iu.test(source.slice(Math.max(0,offset-9),offset));
 export function packText(source) {
-  const measures = [];
-  const text = normalDigits(source).replace(/(?<![\d.,\p{L}])(\d{1,6}(?:\.\d{1,3})?)\s*([\p{L}\p{M}]+(?:\.[\p{L}\p{M}]+)*)/gu,
-    (full, digits, word) => {
+  const canonical = normalDigits(source).replace(/(?<![\d.,\p{L}])(\d{1,6}(?:\.\d{1,3})?)\s*([\p{L}\p{M}]+(?:\.[\p{L}\p{M}]+)*)/gu,
+    (full, digits, word, offset, original) => {
+      if (followsCurrency(original,offset)) return full;
       const code = standardUnit(word);
       if (!code) return full;
       const [unit,factor] = units[code];
       const n = Math.round(Number(digits) * 1000) * factor / 1000;
       if (!Number.isInteger(n) || n < 1 || n > 100000) return full;
-      measures.push({unit, n});
       return digits + ' ' + code;
     });
+  // A compound measure needs both units, descending, with no comma, price
+  // or conjunction between them. Do not join a row of adjacent shelf sizes
+  // followed by a price. Preserve the original note for shopper review.
+  const text=canonical.replace(/(?<![\d.,₹×*])(\d{1,3})\s+(kg|L)\s+(\d{1,3})\s+(g|ml)(?![\p{L}\p{M}]|\s*(?:₹|Rs\.?\s*\d|@|for\s+\d))/gu,
+    (full,whole,major,part,minor,offset,source)=>{
+      if (followsCurrency(source,offset) || units[major][0]!==minor || !Number(part) || !Number(whole) ||
+        /(?:[×*]|\d\s*x)\s*$/i.test(source.slice(Math.max(0,offset-6),offset)))return full;
+      const total=Number(whole)*1000+Number(part);
+      return total<=100000?total+' '+minor:full;
+    });
+  const measures=[];
+  for (const m of text.matchAll(/(?<![\d.,\p{L}])(\d{1,6}(?:\.\d{1,3})?) (kg|g|L|ml|pcs)(?![\p{L}\p{M}])/gu)) {
+    if (followsCurrency(text,m.index))continue;
+    const [unit,factor]=units[m[2]],n=Math.round(Number(m[1])*1000)*factor/1000;
+    if (Number.isInteger(n)&&n>0&&n<=100000)measures.push({unit,n});
+  }
   return {text, measures};
 }
 
@@ -37,4 +53,62 @@ export function guardMeasures(draft, evidence) {
     need: target ? null : draft.need,
     offers: draft.offers.map((offer,i) => unknown.includes(i) ? { ...offer, size: null } : offer)
   };
+}
+
+// An extraction can look complete even though the original contains a
+// second unit, an unavailable pack or another currency amount. These checks
+// can only ask a question. They never insert numbers into a shopping plan.
+export function guardNote(draft,{text,measures}) {
+  const hold=review=>({...draft,caution:true,review});
+  const dimensions=new Set(measures.map(m=>m.unit).filter(unit=>unit!=='pcs'));
+  if (dimensions.size>1 || (dimensions.size===1 && draft.unit && !dimensions.has(draft.unit)))
+    return hold('unit');
+  // Count spelled-out units as well when the transcript itself raises
+  // doubt, e.g. 'grams or millilitres?' without a number beside both.
+  if (draft.review==='unit'||/(?:\bor\b|की|या|અથવા|किंवा)/iu.test(text)) {
+    const unitsSeen=new Set(dimensions);
+    for(const match of text.matchAll(/[\p{L}\p{M}]+(?:\.[\p{L}\p{M}]+)*/gu)) {
+      const code=standardUnit(match[0]);
+      if(code&&code!=='pcs')unitsSeen.add(units[code][0]);
+    }
+    if(unitsSeen.size>1)return hold('unit');
+  }
+  if (/\b(?:sold out|out of stock|limited stock|only (?:one|two|three|\d+) (?:[^।.!?,]{0,32} )?(?:left|available|in stock))\b|स्टॉक में सिर्फ|खत्म हो गया|स्टॉक खत्म/iu.test(text)) return hold('stock');
+  if (/\b(?:sold loose|sold by weight|loose (?:flour|rice|sugar)|by the scoop)\b|खुला |खुली |तौल कर|तौल के/iu.test(text)) return hold('loose');
+
+  // If the note has two different prices for one size the lower one may
+  // refer to another variety, a member price or an outdated label.
+  if (/\s(?:and|or|और|व|અને|आणि|aur)\s|[+&]/iu.test(draft.name))return hold('mixed');
+  const pricePerSize=new Map();
+  for (const {size,price} of draft.offers){
+    if (size==null||price==null)continue;
+    if (pricePerSize.has(size)&&pricePerSize.get(size)!==price) return hold('price');
+    pricePerSize.set(size,price);
+  }
+  // A missing budget sometimes comes back as a zero. Do not treat the
+  // shopper as having no money or silently change a possible zero to infinity.
+  if (draft.budget===0&&!/(?:^|[^\d.])0(?:\.00?)?(?![\d.])|\bzero\b|शून्य|शुन्य|જીરો/iu.test(text))
+    return hold('budget');
+  const amounts=new Set(draft.offers.map(o=>o.price));
+  if (draft.budget!=null) amounts.add(draft.budget);
+  const prices=[...text.matchAll(/(?:₹|(?<!\p{L})rs\.?)\s*(\d{1,7}(?:,\d{2,3})*(?:\.\d{1,2})?)(?!\d|\.\d|\s*%)/giu)];
+  // Corrections or MRP + offer pairs can legitimately remove an amount.
+  const correction=/\b(?:sorry|correction|actually|was|mrp|instead|old price|now|nahi)\b|नहीं|गलत|दुरुस्ती|બદલે/iu.test(text);
+  for(const m of prices){
+    const value=Math.round(Number(m[1].replaceAll(',',''))*100);
+    const before=text.slice(Math.max(0,m.index-34),m.index);
+    const after=text.slice(m.index+m[0].length,m.index+m[0].length+24);
+    const cap=/(?:budget|can spend|have got|on me|can pay|up to|spend at most|with me|मेरे पास|बजट|mere paas)\s*(?:is|of|:|है)?\s*$/iu.test(before) ||
+      /^\s*(?:enough|in (?:cash|my wallet)|to spend|tak\b|तक(?:\s|$))/iu.test(after);
+    if (cap && draft.budget!==value && !correction) return hold('budget');
+    if (!amounts.has(value) && !correction) return hold('price');
+  }
+  // Generic product/unit/amount guesses alone were noisy in our first
+  // offline evaluation. Keep them as visible, explicit review prompts
+  // when the fields are complete. Missing values and Prism still block.
+  if (['amount','mixed','unit'].includes(draft.review)) {
+    const {review,...rest}=draft;
+    return {...rest,advisory:review};
+  }
+  return draft;
 }

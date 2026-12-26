@@ -2,6 +2,7 @@ import { audit, BillError, billLimits, lineAmount, parseMoney, parseQuantity, ma
 import { getLang, mountLanguages } from '../lib/language.js';
 import { mountAssist, bindSpeech } from '../lib/assist.js';
 import { words } from './words.js';
+import { cashierView, mountCashier } from './cashier.js';
 import { listWords } from '../list/words.js';
 
 const $ = id => document.getElementById(id);
@@ -434,6 +435,7 @@ function refresh() {
     $('welcome-text').textContent = fromCart ? t.readyText : t.welcomeText;
   }
   publishSpeech(display ? last : null);
+  setCashier(display ? cashierView(last) : null, lang, state.source === 'sample');
   if (readyToCheck) persist();
 }
 function onEdit() {
@@ -592,11 +594,12 @@ document.querySelector('.tools [aria-current]').addEventListener('click', event 
   $('workspace').scrollIntoView({ block: 'start' });
 });
 
+const setCashier = mountCashier(() => stopSpeech(), money);
 restore();
 translate(lang);
 mountLanguages($('language'), translate);
 mountAssist($('assist'), { kind: 'bill', onResult: applyAssisted });
-bindSpeech($('speak'), () => last && state.checked ? {
+const stopSpeech = bindSpeech($('speak'), () => last && state.checked ? {
   kind: 'bill', ...speechNumbers(last)
 } : null);
 readyToCheck = true;

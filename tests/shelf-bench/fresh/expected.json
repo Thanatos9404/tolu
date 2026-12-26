@@ -1,0 +1,293 @@
+[
+  {
+    "id": "FS-01",
+    "kind": "answer",
+    "unit": "g",
+    "full": {
+      "quantity": 1500,
+      "cost": 26350,
+      "packs": 2,
+      "counts": [
+        1,
+        1,
+        0
+      ]
+    },
+    "affordable": {
+      "quantity": 1000,
+      "cost": 17400,
+      "packs": 1,
+      "counts": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  {
+    "id": "FS-02",
+    "kind": "answer",
+    "unit": "ml",
+    "full": {
+      "quantity": 2000,
+      "cost": 12000,
+      "packs": 2,
+      "counts": [
+        0,
+        0,
+        2
+      ]
+    },
+    "affordable": null
+  },
+  {
+    "id": "FS-03",
+    "kind": "review",
+    "reason": "A headcount does not establish the minimum weight of flattened rice. Ask how many grams are needed."
+  },
+  {
+    "id": "FS-04",
+    "kind": "answer",
+    "unit": "pcs",
+    "full": {
+      "quantity": 18,
+      "cost": 12000,
+      "packs": 2,
+      "counts": [
+        1,
+        1,
+        0
+      ]
+    },
+    "affordable": null
+  },
+  {
+    "id": "FS-05",
+    "kind": "answer",
+    "unit": "g",
+    "full": {
+      "quantity": 2500,
+      "cost": 13100,
+      "packs": 2,
+      "counts": [
+        1,
+        0,
+        1
+      ]
+    },
+    "affordable": {
+      "quantity": 2000,
+      "cost": 10300,
+      "packs": 1,
+      "counts": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "id": "FS-06",
+    "kind": "review",
+    "reason": "The pouch gives mass and the target gives volume. Ask for the pouch volume or the product's mass-to-volume conversion."
+  },
+  {
+    "id": "FS-07",
+    "kind": "answer",
+    "unit": "ml",
+    "full": {
+      "quantity": 1300,
+      "cost": 22900,
+      "packs": 5,
+      "counts": [
+        4,
+        1,
+        0
+      ]
+    },
+    "affordable": null
+  },
+  {
+    "id": "FS-08",
+    "kind": "review",
+    "reason": "The price depends on membership. Confirm eligibility and the applicable fixed price for the pair."
+  },
+  {
+    "id": "FS-09",
+    "kind": "answer",
+    "unit": "pcs",
+    "full": {
+      "quantity": 44,
+      "cost": 48400,
+      "packs": 2,
+      "counts": [
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    "affordable": null
+  },
+  {
+    "id": "FS-10",
+    "kind": "answer",
+    "unit": "g",
+    "full": {
+      "quantity": 100,
+      "cost": 4800,
+      "packs": 1,
+      "counts": [
+        1,
+        0
+      ]
+    },
+    "affordable": {
+      "quantity": 0,
+      "cost": 0,
+      "packs": 0,
+      "counts": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "id": "FS-11",
+    "kind": "review",
+    "reason": "The price of the 400 g cup is missing. Obtain it before comparing both sizes."
+  },
+  {
+    "id": "FS-12",
+    "kind": "answer",
+    "unit": "ml",
+    "full": {
+      "quantity": 750,
+      "cost": 15800,
+      "packs": 2,
+      "counts": [
+        0,
+        2,
+        0
+      ]
+    },
+    "affordable": null
+  },
+  {
+    "id": "FS-13",
+    "kind": "review",
+    "reason": "The loose counter rate does not specify a fixed pack. Confirm which fixed portions are offered or handle variable weights separately."
+  },
+  {
+    "id": "FS-14",
+    "kind": "answer",
+    "unit": "g",
+    "full": {
+      "quantity": 600,
+      "cost": 10400,
+      "packs": 3,
+      "counts": [
+        1,
+        2,
+        0
+      ]
+    },
+    "affordable": null
+  },
+  {
+    "id": "FS-15",
+    "kind": "review",
+    "reason": "The price of the larger pouch is visible but its net weight is unknown. Ask for that weight."
+  },
+  {
+    "id": "FS-16",
+    "kind": "answer",
+    "unit": "ml",
+    "full": {
+      "quantity": 3000,
+      "cost": 43000,
+      "packs": 3,
+      "counts": [
+        0,
+        2,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "affordable": {
+      "quantity": 2950,
+      "cost": 42100,
+      "packs": 3,
+      "counts": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  {
+    "id": "FS-17",
+    "kind": "answer",
+    "unit": "pcs",
+    "full": {
+      "quantity": 35,
+      "cost": 8200,
+      "packs": 2,
+      "counts": [
+        1,
+        0,
+        1
+      ]
+    },
+    "affordable": {
+      "quantity": 30,
+      "cost": 6800,
+      "packs": 2,
+      "counts": [
+        0,
+        2,
+        0
+      ]
+    }
+  },
+  {
+    "id": "FS-18",
+    "kind": "review",
+    "reason": "There are two distinct products with separate targets and a shared budget. Split the comparisons or use a multiple-product planner."
+  },
+  {
+    "id": "FS-19",
+    "kind": "answer",
+    "unit": "g",
+    "full": {
+      "quantity": 900,
+      "cost": 6900,
+      "packs": 2,
+      "counts": [
+        0,
+        2,
+        0
+      ]
+    },
+    "affordable": {
+      "quantity": 750,
+      "cost": 5625,
+      "packs": 3,
+      "counts": [
+        3,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "id": "FS-20",
+    "kind": "review",
+    "reason": "Only one small pack remains. The stock constraint changes the solution and requires a bounded-stock comparison."
+  }
+]

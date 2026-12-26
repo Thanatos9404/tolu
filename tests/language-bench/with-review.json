@@ -1,0 +1,782 @@
+[
+  {
+    "lang": "en",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "atta",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "mixed"
+    },
+    "extractMs": 511
+  },
+  {
+    "lang": "hi",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "आटा",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 367
+  },
+  {
+    "lang": "bn",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "আটা",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 380
+  },
+  {
+    "lang": "gu",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "ઘઉંનો લોટ",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 408
+  },
+  {
+    "lang": "kn",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "ಗೋಧಿ ಹಿಟ್ಟು",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "mixed"
+    },
+    "extractMs": 356
+  },
+  {
+    "lang": "ml",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "ഗോതമ്പുപൊടി",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 391
+  },
+  {
+    "lang": "mr",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "गव्हाचं पीठ",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 386
+  },
+  {
+    "lang": "od",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "atta",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "mixed"
+    },
+    "extractMs": 394
+  },
+  {
+    "lang": "pa",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "ਆਟਾ",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "mixed"
+    },
+    "extractMs": 368
+  },
+  {
+    "lang": "ta",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "கோதுமை மாவு",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 397
+  },
+  {
+    "lang": "te",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "గోధుమ పిండి",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 375
+  },
+  {
+    "lang": "as",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "আটা",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 365
+  },
+  {
+    "lang": "ur",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "آٹا",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "mixed"
+    },
+    "extractMs": 390
+  },
+  {
+    "lang": "ne",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "गहुँको पिठो",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 367
+  },
+  {
+    "lang": "kok",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "aato",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 360
+  },
+  {
+    "lang": "ks",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "آٹہٕ",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        }
+      ],
+      "caution": false
+    },
+    "extractMs": 346
+  },
+  {
+    "lang": "sd",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "اٽو",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 349
+  },
+  {
+    "lang": "sa",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "godhūmacūrṇam",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "mixed"
+    },
+    "extractMs": 370
+  },
+  {
+    "lang": "sat",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "ᱟᱴᱟ",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": false
+    },
+    "extractMs": 363
+  },
+  {
+    "lang": "mni",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "atta",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 367
+  },
+  {
+    "lang": "brx",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "आटा",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 342
+  },
+  {
+    "lang": "mai",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "आटा",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        },
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 348
+  },
+  {
+    "lang": "doi",
+    "terms": {
+      "conditions": false,
+      "mixed": false
+    },
+    "reusedTerms": true,
+    "draft": {
+      "name": "aatta",
+      "unit": "g",
+      "need": 7000,
+      "budget": 40000,
+      "offers": [
+        {
+          "size": 5000,
+          "price": 27800,
+          "limit": null
+        },
+        {
+          "size": 2000,
+          "price": 11900,
+          "limit": null
+        },
+        {
+          "size": 10000,
+          "price": 50150,
+          "limit": null
+        }
+      ],
+      "caution": true,
+      "advisory": "unit"
+    },
+    "extractMs": 349
+  }
+]

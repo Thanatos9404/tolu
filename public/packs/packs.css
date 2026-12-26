@@ -116,3 +116,7 @@
   .plan-pay img{width:70px}#pay{font-size:44px}
   .to-bill,.go-find{font-size:14px}
 }
+
+#reference{margin:12px 0 4px;padding:4px 12px;border-radius:14px;background:#f3f7ef;color:#164830;max-width:100%;overflow-wrap:anywhere}
+#reference summary{padding:11px 0;min-height:44px;cursor:pointer;font-weight:800;font-size:14px}
+#reference p{margin:0 0 12px;font-size:15px;line-height:1.55;white-space:pre-wrap;max-height:9em;overflow:auto}

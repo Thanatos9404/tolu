@@ -12,12 +12,15 @@ We sent the 23 synthetic notes through the same Sarvam 105B extraction and Prism
 | --- | ---: | ---: | ---: |
 | [Pilot](pilot.json) | 22/23 | 22/23 | 23/23 |
 | [With unit handling](after-units.json) | 23/23 | 23/23 | 23/23 |
+| [With clarification checks](with-review.json) | 23/23 | 23/23 | 23/23 |
 
 [The change](../../src/pack-text.js) standardizes recognized units after normalizing local digits. When the text contains a checkable set of weights, an unsupported draft size is left blank for the shopper. A [regression test](../measure.test.mjs) supplies the original Telugu mistake and checks that it cannot go through as a 1 kg pack. The review screen also keeps the original note available.
 
 We collected one new extraction for each of the 20 texts changed by unit handling. English, Manipuri and Bodo had unchanged model inputs. Their original drafts are marked `reused` in the second file. Each of the 23 separate Prism checks was reused because its input did not change. There were no repeated attempts to pick a better answer. The second set has 18 caution flags and no Prism conditions or mixed-product flags. This is a small regression set for one kind of grocery request. Results may change on another run.
 
-To verify the numbers above, run `node bench.mjs pilot.json` and `node bench.mjs after-units.json` in this folder. Both files hold the normalized drafts from synthetic examples. They have no customer data, request IDs or credentials.
+The third set follows a change to the extraction schema and prompt. It uses one new extraction for each of the 23 notes and the original 23 Prism checks. All were available for confirmation, with 21 additional review prompts. See the [separate unseen examples](../shelf-bench/) for missing quantities, different goods, mixed units and other difficulties.
+
+To verify the numbers above, run `node bench.mjs pilot.json`, `node bench.mjs after-units.json` and `node bench.mjs with-review.json` in this folder. All three files hold the normalized drafts from synthetic examples. They have no customer data, request IDs or credentials.
 
 ## Reproduce locally
 
