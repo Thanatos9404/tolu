@@ -86,6 +86,8 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 .product-info { flex: 1; min-width: 0; display: grid; gap: 3px }
 .product-info bdi { overflow-wrap: anywhere; font-weight: 800; font-size: 17px; line-height: 1.4 }
 .product-info small { font-weight: 650; font-size: 14px; color: var(--muted) }
+.pending { display: flex; gap: 5px 10px; flex-wrap: wrap; align-items: center }
+.price-tag { padding: 3px 9px; background: #fff0bc; color: #704308; font-size: 13px; font-weight: 800; border-radius: 10px }
 .subtotal { font-weight: 800; font-size: 17px; white-space: nowrap }
 .edit {
   display: grid;
@@ -144,11 +146,12 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 .warn .sum-label svg { color: var(--sun) }
 .sum-main { margin: 12px 0 18px; min-height: 88px; justify-content: space-between }
 .sum-main > div { min-width: 0; flex: 1 }
-.sum-main img { width: clamp(80px, 8.2vw, 113px); height: auto; transform: rotate(5deg); filter: drop-shadow(0 5px 0 #002a1966) }
+.sum-main img { width: clamp(80px, 8.2vw, 113px); height: auto; margin-right: 5px; transform: rotate(5deg); filter: drop-shadow(0 5px 0 #002a1966) }
 #grand { font-size: clamp(44px, 4.7vw, 70px); letter-spacing: -.06em; font-weight: 800; display: block; line-height: 1.1 }
 #grand.long { font-size: clamp(28px, 3vw, 44px) }
 .sum-main:has(#grand.extra-long) img { display: none }
 #balance { font-size: 17px; line-height: 1.45; font-weight: 750; color: #ffe076; margin-top: 5px }
+#cap { color: #ffe076; font-weight: 750; font-size: 16px; margin: -5px 0 15px }
 #figures { display: grid; gap: 10px; padding-top: 18px; border-top: 1px dashed #ffffff45 }
 #figures div { justify-content: space-between; font-size: 16px; font-weight: 650; flex-wrap: wrap }
 #figures dd { font-weight: 800; white-space: nowrap }
@@ -178,6 +181,9 @@ progress::-moz-progress-bar { background: #23995f; border-radius: 10px }
 #revert { display: flex; margin: 8px 0 -8px auto }
 #partial { cursor: pointer; font-size: 14px; font-weight: 700; padding-block: 9px 0; gap: 9px; min-height: 47px }
 #picked-only { width: 19px; height: 19px; flex: 0 0 19px; margin: 0; accent-color: var(--green) }
+#checkout-note { margin-top: 12px; font-size: 14px; font-weight: 650; color: #45564d }
+#checkout:disabled { color: #536257; background: #e2eade; border-color: #cbdacb; box-shadow: none; opacity: 1; transform: none }
+#bill-cost:empty { display: none }
 .checkout { margin-top: 15px }
 .checkout .gold { flex-wrap: wrap; gap: 4px 9px }
 #bill-cost { white-space: nowrap; font-weight: 800 }
@@ -203,10 +209,12 @@ body:has(dialog[open]) { overflow: hidden }
 .pick-block h3, .projected { margin:0 0 6px; color:#355548; font-size:14px; font-weight:750 }
 .pick-block p { display:flex; align-items:baseline; justify-content:space-between; gap:11px; margin:3px 0; font-size:16px }
 .pick-block bdi { min-width:0 }
+.pick-block .price-tag { max-width:48%; flex-shrink:0 }
 .pick-block strong { white-space:nowrap }
 #revision-note { margin:14px 0; color:#8c4317; font-weight:700; font-size:14px }
 #revision .subtle { width:100%; min-height:49px; margin-top:7px; gap:9px; justify-content:space-between; flex-wrap:wrap; text-align:start }
 #revision .subtle strong { white-space:nowrap }
+#revision .subtle small { flex-basis:100%; text-align:start; font-size:13px; font-weight:650 }
 #decline-pick { display:block; margin:8px auto 0; min-height:42px; padding:4px 16px }
 #item-form {
   display: grid;
@@ -214,16 +222,19 @@ body:has(dialog[open]) { overflow: hidden }
   grid-template-columns: minmax(0,1fr) minmax(0,1fr);
   align-items: end;
 }
-#item-form h2, #item-form .product, .edit-actions, #editor-error, #line-amount { grid-column: 1/-1 }
+#item-form h2, #item-form .product, .edit-actions, #editor-error, #line-amount, #shelf-item,
+#item-form .unit-price:has(:required) { grid-column: 1/-1 }
+#shelf-item { font-size: 17px; font-weight: 750; color: var(--green-dark); margin-top: -6px }
 #item-form h2 { font-weight: 800; font-size: 25px; line-height: 1.3 }
 #item-form label { min-width: 0; display: grid; gap: 6px; font-size: 14px; color: #43594a; font-weight: 750 }
 #item-form input { width: 100%; background: #fdfefb }
 #editor-error { margin-block: 0 }
 #line-amount { font-size: 15px; font-weight: 750; color: var(--green-dark); min-height: 23px }
+#line-amount.hint { font-size: 14px; font-weight: 650; color: var(--muted) }
 .edit-actions { justify-content: end; flex-wrap: wrap; gap: 7px 16px }
 #remove { color: var(--terracotta); margin-right: auto }
 #cancel { color: var(--muted) }
-#save { min-width: 100px }
+#save { min-width: 100px; max-width: 100% }
 @media (max-height: 550px), (max-width: 820px) {
   .summary { position: static }
 }
@@ -233,6 +244,7 @@ body:has(dialog[open]) { overflow: hidden }
     background: #e4f7e2; border: 1px solid #c5e5c3; border-radius: 12px; padding: 8px 12px; font-size: 14px;
   }
   #jump.over { background: #ffe4ce; border-color: #edc499; color: #873409 }
+  #jump { max-width: 100% }
   #jump svg { width: 15px; height: 15px }
   .badge { margin-left: 0 }
   .intro { gap: 5px }
@@ -249,7 +261,7 @@ body:has(dialog[open]) { overflow: hidden }
   .sheet-head .section-title { gap: 6px }
   .edit { width: 40px; flex: 0 0 40px }
   .sum-main img { width: 79px }
-  #grand { font-size: 50px }
+  #grand { font-size: clamp(38px, 25vw - 40px, 50px) }
   .sheet-head { padding-top: 14px }
 }
 @media (max-width: 395px) {
@@ -272,6 +284,9 @@ body:has(dialog[open]) { overflow: hidden }
 @media (forced-colors: active) {
   .mark { forced-color-adjust: none; color: Canvas; background: Canvas; border-color: ButtonText }
   #groceries input:checked + .mark { color: HighlightText; background: Highlight }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .subtle:hover, .subtle:active { transform: none }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mark, progress::-webkit-progress-value { transition: background .15s ease, width .2s ease }

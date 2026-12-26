@@ -1,4 +1,4 @@
-const CACHE='tolu-2026.12.26-v13';
+const CACHE='tolu-2026.12.26-v14';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
   '/demo/','/demo/demo.css','/demo/app.js','/assets/share.jpg',

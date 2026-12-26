@@ -1,6 +1,6 @@
 // A trip stays in this tab. Keep prices in integer paise and round each
 // extended line once, just as Bill Check does.
-import { audit, billLimits, BillError, lineAmount } from './audit.js';
+import { audit, billLimits, BillError, lineAmount, thousandths } from './audit.js';
 
 export const listKey = 'tolu.list.v1';
 export const pendingKey = 'tolu.pick.v1';
@@ -16,7 +16,10 @@ function rowsOf(items, fromPick = false) {
     }
     if (!fromPick && typeof item.checked !== 'boolean') throw new BillError('invalid', at);
     const { name, qty, price } = item;
-    sum += lineAmount(qty, price, at);
+    // Only an unchecked list row can wait for a price. Pack Picker results
+    // must be priced, and a missing property or empty string is still invalid.
+    if (price === null && !fromPick && !item.checked) thousandths(qty, at + '.qty');
+    else sum += lineAmount(qty, price, at);
     if (sum > billLimits.paise) throw new BillError('large', at + '.price');
     const row = { name: name.trim(), qty, price, checked: fromPick ? false : item.checked };
     // Preset labels can change scripts. A shopper renaming one creates a normal custom row.
@@ -142,12 +145,17 @@ export function takePending(storage, current) {
 
 export function totals(list) {
   const { items, budget } = checkedList(list);
-  let total = 0, picked = 0, count = 0;
+  let total = 0, picked = 0, count = 0, unpriced = 0;
   for (const row of items) {
+    if (row.price === null) { unpriced++; continue; }
     const amount = lineAmount(row.qty, row.price);
     total += amount;
     if (row.checked) { picked += amount; count++; }
   }
+  // Keep the existing contract for complete lists. Incomplete sums belong
+  // only in subtotal. There is no final cost or budget balance yet.
+  if (unpriced) return { count, picked, subtotal: total, unpriced,
+    total: null, remaining: null, balance: null };
   return { count, total, picked, remaining: total - picked,
     balance: budget === null ? null : budget - total };
 }
@@ -166,7 +174,10 @@ export function oneLess(list) {
 }
 
 export function forBill(list, pickedOnly = false) {
-  const items = checkedList(list).items.filter(item => !pickedOnly || item.checked)
+  const rows = checkedList(list).items;
+  const pending = rows.findIndex(row => row.price === null);
+  if (pending !== -1 && pickedOnly !== true) throw new BillError('unpriced', 'items.' + pending + '.price');
+  const items = rows.filter(item => !pickedOnly || item.checked)
     .map(({ name, qty, price }) => ({ name, qty, price }));
   audit({ items, expected: items });
   return items;
@@ -174,6 +185,7 @@ export function forBill(list, pickedOnly = false) {
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 export function money(paise) {
+  if (paise === null) return '—';
   const fraction = paise % 100;
   return '₹' + inr.format(Math.floor(paise / 100)) + (fraction ? '.' + String(fraction).padStart(2, '0') : '');
 }
@@ -182,8 +194,15 @@ export function money(paise) {
 // cash and all storage metadata from the plain-text shopping checklist.
 export function listText(list, words) {
   const valid = checkedList(list);
-  const lines = valid.items.map(({ name, qty, price, checked }) =>
-    (checked ? '☑ ' : '☐ ') + name.replace(/[\n\r\t]+/g, ' ') + ' · ' + qty + ' × ' + money(price) +
-    (qty === 1 ? '' : ' = ' + money(lineAmount(qty, price))));
-  return ['Tolu · ' + words.title, ...lines, words.total + ' · ' + money(totals(valid).total)].join('\n');
+  const lines = valid.items.map(({ name, qty, price, checked }) => {
+    const label = (checked ? '☑ ' : '☐ ') + name.replace(/[\n\r\t]+/g, ' ') + ' · ';
+    if (price === null) return label + words.qty + ' ' + qty + ' · ' + words.checkPrice;
+    return label + qty + ' × ' + money(price) + (qty === 1 ? '' : ' = ' + money(lineAmount(qty, price)));
+  });
+  const { total, subtotal, unpriced } = totals(valid);
+  if (unpriced) {
+    if (unpriced < valid.items.length) lines.push(words.knownTotal + ' · ' + money(subtotal));
+    lines.push(words.pricesToCheck + ' · ' + unpriced);
+  } else lines.push(words.total + ' · ' + money(total));
+  return ['Tolu · ' + words.title, ...lines].join('\n');
 }

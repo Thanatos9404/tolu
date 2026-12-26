@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shopping List — Tolu</title>
-  <meta name="description" content="Put groceries from Pack Picker on one list, tick them off against your budget and send the basket to Bill Check.">
+  <meta name="description" content="Make a grocery list at home, add prices at the shop and check your basket against your budget and bill.">
   <meta name="theme-color" content="#fffbee">
   <link rel="canonical" href="https://tolu.ringback-cloud.workers.dev/list/">
   <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
@@ -82,21 +82,22 @@
       </section>
 
       <section class="summary" id="summary" tabindex="-1" aria-labelledby="full-total">
-        <div class="totals">
+        <div class="totals" aria-live="polite" aria-atomic="true">
           <div class="sum-label">
             <svg aria-hidden="true"><use href="#wallet"/></svg>
-            <h2 data-i="total" id="full-total">Full list total</h2>
+            <h2 id="full-total">Full list total</h2>
           </div>
           <div class="sum-main">
-            <div aria-live="polite" aria-atomic="true">
+            <div>
               <strong id="grand">—</strong>
               <p id="balance" hidden></p>
             </div>
             <img src="/assets/tolu.webp" alt="" width="106" height="106">
           </div>
-          <dl id="figures" aria-live="polite">
+          <p id="cap" hidden></p>
+          <dl id="figures">
             <div><dt data-i="inBag">In your basket</dt><dd id="picked">—</dd></div>
-            <div><dt data-i="toPick">Still to pick</dt><dd id="remaining">—</dd></div>
+            <div><dt id="remaining-label">Still to pick</dt><dd id="remaining">—</dd></div>
           </dl>
         </div>
         <div class="lower">
@@ -111,6 +112,7 @@
           </div>
           <button type="button" class="link" id="revert" data-i="undo" hidden>Undo</button>
           <label id="partial" hidden><input id="picked-only" type="checkbox" checked><span data-i="pickedOnly">Compare only the items I picked up</span></label>
+          <p id="checkout-note" hidden data-i="needPrices">Add the missing prices to check the full list against your bill.</p>
           <div class="checkout" hidden>
             <button class="subtle" id="share" type="button">Share list</button>
             <button class="subtle gold" id="checkout" type="button">
@@ -147,12 +149,13 @@
   <dialog id="editor" aria-labelledby="edit-title">
     <form id="item-form" novalidate>
       <h2 id="edit-title">Add item</h2>
+      <p id="shelf-item" hidden></p>
       <label class="product"><span data-i="item">Item</span>
         <input type="text" id="item" dir="auto" enterkeyhint="next" autocomplete="off" maxlength="80" required autofocus>
       </label>
       <label><span data-i="qty">Qty</span><input id="qty" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="16" required></label>
-      <label><span data-i="each">₹ each</span><input id="price" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="16" required></label>
-      <p id="line-amount"></p>
+      <label class="unit-price"><span data-i="each">₹ each</span><input id="price" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="16"></label>
+      <p id="line-amount" aria-live="polite"></p>
       <p class="form-error" id="editor-error" role="alert" hidden></p>
       <div class="edit-actions">
         <button class="link" type="button" id="remove" data-i="remove" hidden>Remove item</button>

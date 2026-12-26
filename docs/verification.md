@@ -20,6 +20,17 @@ Two private Sarvam applications also used the deployed MCP endpoint. [One Hindi 
 
 The [multilingual text check](../tests/language-bench/) records the pilot error and the effect of the unit normalization change. Both predictions files can be scored locally. The scope is one synthetic flour request per language, with the offers in different orders, using 14 numeral sets in total.
 
+## A ₹160 errand
+
+Open [My list](https://tolu.ringback-cloud.workers.dev/list/) in a new tab and set the trip budget to ₹160. Add two 500 ml milk pouches at ₹31 each, one ₹34 soap and one tea packet with the price blank. A self-contained browser run used these illustrative prices. The phone was offline after loading Tolu.
+
+| Before leaving home | At the shelf | At checkout |
+| --- | --- | --- |
+| ₹96 of known prices leaves ₹64 for tea. | Tick tea. Enter ₹64. The planned total becomes ₹160. | A ₹165 receipt shows a ₹5 gap. After confirming tea was billed at ₹69, Tolu points to the price change. |
+| <img src="field/tea-hi.png" width="245" alt="Hindi list shows 64 rupees left for tea."> | <img src="field/tea-price-en.png" width="245" alt="Tea price entry at the shop."> | <img src="field/tea-check-ta.png" width="218" alt="Tamil bill check shows the price of tea increased by five rupees."> |
+
+A cap applies to the whole row. If two items still need a price, we show the known subtotal and how many prices are missing. No unknown value becomes zero. To check out early, choose the items you have picked and explicitly opt to compare only those.
+
 ## When to ask someone instead
 
 The [shelf-note evaluation](../tests/shelf-bench/) separates an initial pass, development work and 20 previously unseen requests. The unseen set gave twelve exact answers for twelve complete notes. Seven of eight unclear notes stopped. The last one asked about breakfast for a household of four. A model invented a 2 kg target. Tolu now asks for the missing weight. Recorded mistakes stay in the repo, so the effect of a local change can be checked without credits.
@@ -51,6 +62,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:questions` | Ten different clarification screens in each of 11 interface languages, keyboard focus, manual stock entry, undo, corrected note and privacy of the original. |
 | `npm run test:shelf` | 79 recorded drafts run through the mobile UI with current local checks. This includes 58 comparisons, 20 incomplete or unsupported requests and one complete request held for an uncertain budget. No upstream requests. |
 | `npm run test:confirmation` | Five mobile and desktop navigation checks, all 11 languages offline, provisional totals, verified line counts, rechecking edited rows, reconnection and preservation of unsent text. |
+| `npm run test:unpriced` | Incomplete list, shelf prices, privacy of shared text, picked items, revisions, reload, weighted quantities and 11 interface languages. Starts its own local server. |
 | `npm run test:field` | Type two reported masala packet prices while offline, change the spending limit, bring the expected quantity to the bill, verify an extra scan and open the private card. |
 | `npm run test:cashier` | Offline checkout and back navigation, 23 fixed questions, 172 layouts and mixed script confirmations. Tests also check hiding household totals and free text on the private card. |
 | `npm run test:dialogs` | 22 assistance flows, 154 layout states and 44 simulated responses. These check the interface, not provider accuracy. |

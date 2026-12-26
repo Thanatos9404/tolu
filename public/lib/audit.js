@@ -52,7 +52,7 @@ function paise(amount, field) {
   return amount;
 }
 
-function thousandths(qty, field) {
+export function thousandths(qty, field) {
   if (typeof qty !== 'number' || !Number.isFinite(qty) || qty <= 0 ||
       qty > billLimits.qty || Math.round(qty * 1000) / 1000 !== qty) {
     throw new BillError('quantity', field);

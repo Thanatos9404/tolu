@@ -26,6 +26,8 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 
 **Noisy counter?** Choose **Show shopkeeper** in [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?round=tight&lang=hi). Switch the card to the language the shopkeeper reads. The large print shows just the selected packs, quantity, prices, total and a short question. It marks a partial purchase. Your budget, balance and any custom text stay off the card. Closing it returns to the full comparison. Keep your phone in your hand.
 
+**Shopping before you know all the prices?** [Start a list](https://tolu.ringback-cloud.workers.dev/list/). Enter ₹160, two milk pouches at ₹31 each, soap at ₹34, and tea with its price blank. The known subtotal is ₹96. That leaves [up to ₹64 for tea](docs/field/tea-hi.png). Tick tea to enter its shelf price. A blank means unknown. Enter ₹0 only for a free item.
+
 **Only have the printed total?** Choose **Use my planned items** and type the amount. Tolu compares totals. A matching amount can still hide a missing item and an extra one. Review each line against the receipt and tick the confirmation before checking individual changes. Editing a line clears that confirmation.
 
 **Showing a bill at the counter?** Open [the ₹516 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta), then **Show cashier**. It shows just line 2, the planned and billed counts, and the ₹119 line difference. Choose a polite question in any of 22 scheduled Indian languages or English, even without connectivity after first load. If the match is ambiguous, the card stays hidden.

@@ -23,6 +23,7 @@ function icon(id) {
 
 let t = listWords(getLang()), list = emptyList(), problem = '', editing = -1;
 let historyStack = [], beforeBudget = null;
+let picking = false, awaitingPrices = false;
 function load() {
   let storage;
   try { storage = sessionStorage; }
@@ -81,15 +82,30 @@ function grocery(row, index) {
   box.type = 'checkbox';
   box.checked = row.checked;
   box.addEventListener('change', () => {
+    if (row.price === null) {
+      // Only commit price and checkmark together, never on a cancelled dialog.
+      box.checked = false;
+      openEditor(index, true);
+      return;
+    }
     const items = [...list.items];
     items[index] = { ...items[index], checked: box.checked };
     commit({ ...list, items }, false);
   });
   mark.append(icon('check'));
-  info.append(name, make('small', '', row.qty + ' × ' + money(row.price)));
-  const amount = make('strong', 'subtotal', money(lineAmount(row.qty, row.price)));
-  li.classList.toggle('wide', amount.textContent.length > 7);
-  label.append(box, mark, info, amount);
+  label.append(box, mark, info);
+  if (row.price === null) {
+    box.setAttribute('aria-haspopup', 'dialog');
+    box.setAttribute('aria-controls', 'editor');
+    const details = make('small', 'pending');
+    details.append(t.qty + ' ' + row.qty, make('span', 'price-tag', t.checkPrice));
+    info.append(name, details);
+  } else {
+    info.append(name, make('small', '', row.qty + ' × ' + money(row.price)));
+    const amount = make('strong', 'subtotal', money(lineAmount(row.qty, row.price)));
+    li.classList.toggle('wide', amount.textContent.length > 7);
+    label.append(amount);
+  }
   edit.type = 'button';
   edit.setAttribute('aria-label', t.itemEdit + ' · ' + row.name);
   edit.append(icon('pencil'));
@@ -112,17 +128,29 @@ function clearMessage() {
   $('plain').hidden = true;
   $('plain').value = '';
 }
-function checkoutAmount() {
-  const { total, picked } = totals(list);
+function checkoutAmount({ total, picked } = totals(list)) {
   const only = !$('partial').hidden && $('picked-only').checked;
-  $('bill-cost').textContent = money(only ? picked : total);
+  const blocked = total === null && !only;
+  $('checkout').disabled = blocked;
+  $('checkout-note').hidden = !blocked;
+  $('bill-cost').textContent = blocked ? '' : money(only ? picked : total);
   return only;
+}
+function describeRow(target, row, sums) {
+  const name = make('bdi', '', row.name);
+  const cap = sums.unpriced === 1 && list.budget !== null && $('budget-error').hidden &&
+    list.budget >= sums.subtotal ? list.budget - sums.subtotal : null;
+  const [prefix, suffix] = cap === null ? ['', ''] : t.cap.replace('{amount}', money(cap)).split('{item}');
+  // The cap applies to the entire row, including every pack or fractional unit.
+  target.replaceChildren(prefix, row.qty + ' × ', name, suffix);
 }
 function summarize() {
   clearMessage();
-  const { count, total, picked, remaining, balance } = totals(list);
+  const sums = totals(list);
+  const { count, total, picked, remaining, balance, subtotal, unpriced = 0 } = sums;
   const n = list.items.length, full = n > 0 && count === n;
   const budgetValid = $('budget-error').hidden;
+  const overBudget = budgetValid && list.budget !== null && (total ?? subtotal) > list.budget;
   $('storage-msg').hidden = !problem;
   $('storage-msg').textContent = problem ? t[problem] : '';
   $('undo').hidden = !historyStack.length;
@@ -132,20 +160,32 @@ function summarize() {
   $('progress-label').classList.toggle('complete', full);
   $('bar').max = n || 1;
   $('bar').value = count;
-  $('all').textContent = full ? t.none : t.all;
+  $('all').hidden = n === unpriced;
+  $('all').textContent = count === n - unpriced ? t.none : unpriced ? t.allPriced : t.all;
   $('add').disabled = n >= billLimits.rows;
   $('empty').hidden = n > 0;
   $('sample').hidden = $('example-msg').hidden = !list.sample;
-  $('grand').textContent = money(total);
-  $('grand').classList.toggle('long', money(total).length > 7);
-  $('grand').classList.toggle('extra-long', money(total).length > 10);
-  $('summary').classList.toggle('warn', budgetValid && balance < 0);
+  const label = unpriced ? t.knownTotal : t.total;
+  const amount = unpriced && n === unpriced ? '—' : money(total ?? subtotal);
+  $('full-total').textContent = label;
+  $('grand').textContent = amount;
+  $('grand').classList.toggle('long', amount.length > 7);
+  $('grand').classList.toggle('extra-long', amount.length > 10);
+  $('summary').classList.toggle('warn', overBudget);
   $('summary').classList.toggle('complete', full);
   $('balance').hidden = balance === null || !budgetValid;
   $('balance').textContent = $('balance').hidden ? '' :
     money(Math.abs(balance)) + ' ' + (balance < 0 ? t.over : t.left);
-  $('picked').textContent = money(picked);
-  $('remaining').textContent = money(remaining);
+  const cap = $('cap');
+  cap.replaceChildren();
+  if (unpriced && overBudget) cap.textContent = t.knownTotal + ' · ' + money(subtotal - list.budget) + ' ' + t.over;
+  else if (unpriced === 1 && budgetValid && list.budget !== null) {
+    describeRow(cap, list.items.find(row => row.price === null), sums);
+  }
+  cap.hidden = !cap.textContent;
+  $('picked').textContent = unpriced && !count ? '—' : money(picked);
+  $('remaining-label').textContent = unpriced ? t.pricesToCheck : t.toPick;
+  $('remaining').textContent = unpriced ? String(unpriced) : money(remaining);
   const suggestion = budgetValid && balance < 0 ? oneLess(list) : null;
   $('revert').hidden = true;
   $('adjustment').hidden = !suggestion;
@@ -156,12 +196,16 @@ function summarize() {
       make('br'), t.total + ' · ' + money(suggestion.total));
   }
   $('jump').hidden = !n;
-  $('jump').classList.toggle('over', budgetValid && balance < 0);
-  $('jump').querySelector('span').textContent = money(total);
-  $('jump').setAttribute('aria-label', t.total + ' ' + money(total));
+  $('jump').classList.toggle('over', overBudget);
+  const badge = unpriced ? t.pricesToCheck + ' · ' + unpriced : amount;
+  $('jump').querySelector('span').textContent = badge;
+  $('jump').setAttribute('aria-label', label + ' ' + amount + (unpriced ? ' · ' + badge : ''));
   $('partial').hidden = count === 0 || full;
+  // An incomplete list needs a deliberate choice to send just the basket.
+  if (awaitingPrices !== !!unpriced || (unpriced && !count)) $('picked-only').checked = !unpriced;
+  awaitingPrices = !!unpriced;
   document.querySelector('.checkout').hidden = !n;
-  checkoutAmount();
+  checkoutAmount(sums);
 }
 
 function validateBudget(good) {
@@ -194,10 +238,10 @@ $('budget').addEventListener('keydown', event => {
   if (event.key === 'Enter') $('budget').blur();
 });
 $('all').addEventListener('click', () => {
-  const checked = !list.items.every(item => item.checked);
-  commit({ ...list, items: list.items.map(row => ({ ...row, checked })) });
+  const checked = list.items.some(item => item.price !== null && !item.checked);
+  commit({ ...list, items: list.items.map(row => row.price === null ? row : { ...row, checked }) });
 });
-$('picked-only').addEventListener('change', checkoutAmount);
+$('picked-only').addEventListener('change', () => checkoutAmount());
 $('reduce').addEventListener('click', () => {
   const suggestion = oneLess(list);
   if (!suggestion || !$('budget-error').hidden) return;
@@ -237,6 +281,7 @@ function clearEditError() {
     input.removeAttribute('aria-invalid');
     input.removeAttribute('aria-describedby');
   }
+  $('price').setAttribute('aria-describedby', 'line-amount');
 }
 function showEditError(field, message) {
   $('editor-error').textContent = message;
@@ -246,6 +291,12 @@ function showEditError(field, message) {
   $(field).focus();
 }
 function linePreview() {
+  const blank = !$('price').value.trim();
+  $('line-amount').classList.toggle('hint', blank && !picking);
+  if (blank && !picking) {
+    $('line-amount').textContent = list.items[editing]?.checked ? t.clearPrice : t.priceLater;
+    return;
+  }
   let amount = '—';
   try {
     const qty = parseQuantity($('qty').value), price = parseMoney($('price').value);
@@ -253,44 +304,62 @@ function linePreview() {
   } catch { /* Report a specific error on submit. */ }
   $('line-amount').textContent = t.amount + ' · ' + amount;
 }
-function openEditor(index) {
+function openEditor(index, atShelf = false) {
   editing = index;
+  picking = atShelf;
   const row = list.items[index];
-  $('edit-title').textContent = row ? t.itemEdit : t.add;
-  $('remove').hidden = !row;
+  $('edit-title').textContent = picking ? t.checkPrice : row ? t.itemEdit : t.add;
+  $('remove').hidden = !row || picking;
+  $('shelf-item').hidden = !picking;
+  if (picking) {
+    describeRow($('shelf-item'), row, totals(list));
+    $('editor').setAttribute('aria-describedby', 'shelf-item');
+  } else {
+    $('shelf-item').replaceChildren();
+    $('editor').removeAttribute('aria-describedby');
+  }
+  for (const input of [$('item'), $('qty')]) {
+    input.closest('label').hidden = input.disabled = picking;
+  }
   $('item').value = row?.name ?? '';
-  $('price').value = row ? String(row.price / 100) : '';
+  $('price').value = row && row.price !== null ? String(row.price / 100) : '';
+  $('price').placeholder = picking ? '' : t.optional;
+  $('price').required = picking;
+  $('price').autofocus = picking;
+  $('item').autofocus = !picking;
   $('qty').value = row ? String(row.qty) : '1';
-  $('save').textContent = row ? t.done : t.add;
+  $('save').textContent = picking ? t.saveTick : row ? t.done : t.add;
   clearEditError();
   linePreview();
   $('editor').showModal();
+  $(picking ? 'price' : 'item').focus();
 }
 function applyRows(items, index) {
   commit({ ...list, items });
   $('editor').close();
   const next = $('groceries').children[Math.min(index, items.length - 1)];
-  (next?.querySelector('.edit') || $('add')).focus();
+  (next?.querySelector(picking ? 'input' : '.edit') || $('add')).focus();
 }
 $('add').addEventListener('click', () => openEditor(-1));
 $('cancel').addEventListener('click', () => $('editor').close());
 $('remove').addEventListener('click', () => {
-  if (editing < 0) return;
+  if (editing < 0 || picking) return;
   applyRows(list.items.filter((_, i) => i !== editing), editing);
 });
 $('item-form').addEventListener('input', () => { clearEditError(); linePreview(); });
 $('item-form').addEventListener('submit', event => {
   event.preventDefault();
   clearEditError();
-  const name = $('item').value.trim();
+  const name = picking ? list.items[editing].name : $('item').value.trim();
   if (!name) return showEditError('item', t.itemError);
   try {
-    const qty = parseQuantity($('qty').value), price = parseMoney($('price').value);
+    const qty = picking ? list.items[editing].qty : parseQuantity($('qty').value);
+    const price = parseMoney($('price').value);
     if (qty === null) return showEditError('qty', t.missingQty);
-    if (price === null) return showEditError('price', t.missingPrice);
+    if (picking && price === null) return showEditError('price', t.missingPrice);
     const items = [...list.items], index = editing < 0 ? items.length : editing;
     const previous = items[index];
-    items[index] = { name, qty, price, checked: !!previous?.checked };
+    items[index] = { name, qty, price, checked: price !== null && (picking || !!previous?.checked) };
     if (previous?.name === name && previous.presetKey) items[index].presetKey = previous.presetKey;
     if (previous?.name === name && previous.fromPicker) items[index].fromPicker = true;
     applyRows(items, index);
@@ -306,7 +375,7 @@ $('checkout').addEventListener('click', () => {
   try {
     const cart = forBill(list, checkoutAmount());
     sessionStorage.setItem('tolu.cart.v1', JSON.stringify(cart));
-  } catch { $('action-msg').textContent = t.transferError; return; }
+  } catch (error) { $('action-msg').textContent = error.code === 'unpriced' ? t.needPrices : t.transferError; return; }
   location.assign('/bill/?cart=1&lang=' + getLang());
 });
 $('share').addEventListener('click', async () => {
@@ -334,18 +403,28 @@ function reviewChoice(proposal) {
     $(target).replaceChildren(...items.map(row=>{
       const p = make('p'), saved = localItem(row,getLang());
       p.append(make('bdi','',(row.checked?'✓ ':'')+row.qty+' × '+saved.name),
-        make('strong','',money(lineAmount(row.qty,row.price))));
+        row.price === null ? make('span','price-tag',t.checkPrice) :
+          make('strong','',money(lineAmount(row.qty,row.price))));
       return p;
     }));
   };
   rows('prior-rows',proposal.previous);
   rows('incoming-rows',proposal.incoming);
+  // Replacing an unpriced pack can finish a list that keeping both leaves
+  // incomplete. In that case label each projected amount separately.
+  const individualLabels = [proposal.replace,proposal.both].some(choice =>
+    choice?.items.some(row => row.price === null));
+  dialog.querySelector('.projected').hidden = individualLabels;
   const offer = (id,choice) => {
     const button = $(id);
+    button.querySelector('small')?.remove();
     button.hidden = !choice;
     button.onclick = null;
     if (!choice) return;
-    button.querySelector('strong').textContent = money(totals(choice).total);
+    const { total, subtotal, unpriced } = totals(choice);
+    button.querySelector('strong').textContent = money(total ?? subtotal);
+    if (individualLabels) button.append(make('small','',
+      unpriced ? t.knownTotal + ' · ' + t.pricesToCheck + ' · ' + unpriced : t.total));
     button.onclick = () => {
       commit(choice);
       dialog.close();
