@@ -42,7 +42,7 @@ export function cashierView(audit) {
 
   const index = d.billedLines[0], pack = knownPack(d.name);
   const link = audit.links.find(row => row.index === index);
-  // A price-only suggestion can link unrelated items. For a manually linked
+  // A manual choice can link unrelated items. For a manually linked
   // row also require agreement on the item, size and unit across scripts.
   if (link) {
     const printed = knownPack(link.printed);

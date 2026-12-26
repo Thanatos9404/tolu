@@ -126,6 +126,21 @@ The [isolated ₹62 example](https://tolu.ringback-cloud.workers.dev/bill/?demo=
 
 For the simple two-pack case, the **Hear the check** caption includes the three individual prices. The speech formatter accepts only numeric prices for this message. The item name stays on the phone. The screenshots show the offline captions.
 
+## Similar labels at the till
+
+[Open the ₹516 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) and edit the second item. The sample plan calls for one 2 kg bag of atta.
+
+| Printed label | What to check |
+| --- | --- |
+| आटा २ किलो | Confirm the suggested link to Atta 2 kg. The printed name stays on screen. Undo restores the unlinked row. |
+| दूध २ किलो | The size matches, the product differs. Only a manual choice remains. Even after a manual link, Tolu withholds the simplified cashier card. |
+| Atta 2000 g | The weight converts exactly. Confirm before linking these labels. |
+| Atta 2 × 1000 g | A bundle may represent a different selling unit. Check it before choosing a match. |
+
+A matching price cannot establish that two items are the same. The shortcut checks the product and a single stated size. Across languages, it recognizes the built-in names of atta, milk and soap when the size has only one candidate. General brand names, unfamiliar translations and numbers in a name may need the manual picker.
+
+The [receipt fixtures](../tests/receipt-field.test.mjs) use invented rows. They exercise a signed, separate invoice deduction, multipliers, mixed scripts and the 80-character receipt label limit. If abbreviation would give two long labels the same shortened name, the shopper has to supply names before comparing them to a plan. These checks cover the app’s interpretation of extracted rows. They do not measure the model’s recognition rate on photographs.
+
 ## When to ask someone instead
 
 The [shelf-note evaluation](../tests/shelf-bench/) separates an initial pass, development work and 20 previously unseen requests. The unseen set gave twelve exact answers for twelve complete notes. Seven of eight unclear notes stopped. The last one asked about breakfast for a household of four. A model invented a 2 kg target. Tolu now asks for the missing weight. Recorded mistakes stay in the repo, so the effect of a local change can be checked without credits.
@@ -174,6 +189,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:handoff` | Eleven transfers between different interface languages at 320 px, using a simulated clipboard. Completed items, repeated imports, recipient budgets, local processing and undo. |
 | `npm run test:keep` | Keep a required amount, edit the preference, switch languages, undo and send a priced basket to Bill Check offline. |
 | `npm run test:book` | Cached text samples, 161 layouts across 23 languages, all 11 interfaces, restored edits, right-to-left text and one failing then two successful simulated requests. |
+| `npm run test:labels` | 66 receipt comparisons across 11 interfaces at 320 px offline. Try conflicting products, bundle markings, unit conversion, long labels, reload and undo. |
 | `npm run test:rates` | 55 bill layouts across 11 languages. Check an equal total, offsetting prices, an edited receipt, one paisa of rounding and offline numerical captions. |
 | `npm run test:counts` | 34 layouts. Confirm three soaps at ₹34 or keep the number in the name. Import a Tolu checklist with 0.5 kg and enter a new price. |
 | `npm run test:target` | 99 layouts across 11 languages. Select an unpriced request, review changes, undo, try a 1 kg shortfall, and check a ₹493 receipt. Runs offline after the first visit. |

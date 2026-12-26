@@ -28,14 +28,14 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). With Google Chrome installed, run
 
 | Shopper action | Service and implementation |
 | --- | --- |
-| Say the sizes, prices and budget | [Saaras v4](src/sarvam.js#L182) transcribes a short voice note. The shopper edits the transcript before extraction. |
-| Read out a receipt | [Dictate](src/sarvam.js#L176) keeps line breaks and repeated items for a second look. |
-| Turn words into rows | [Sarvam 105B Conversations](src/sarvam.js#L127) produces constrained JSON. A rupee and paise normalizer preserves “501 रुपये 50 पैसे” as ₹501.50. |
-| Check for a catch | [Sarvam Prism](src/sarvam.js#L160) looks for conditional prices and mixed goods in pack text. For incomplete or conditional offers, Tolu asks a [specific question](public/lib/questions.js) and keeps the original note available for correction. |
-| Photograph the shelf | A separate [Token Factory vision call](src/sarvam.js#L134) reads the pack labels. The shelf only supplies products, sizes and prices. The shopper enters the target and budget. |
-| Inspect a receipt | [Document AI Extract](src/sarvam.js#L193) reads quantities, unit prices, fees and discounts. Source coordinates link results to the photo. |
-| Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js#L224) translate fixed questions. All [four questions](public/lib/counter-questions.js) work offline in the 22 scheduled Indian languages and English. |
-| Hear the result | [Bulbul](src/sarvam.js#L232) reads a [short summary](public/lib/readout.js) of quantities, shortages, costs and bill differences. The exact 7 kg demonstration uses pre-generated audio. Offline, Tolu looks for a matching voice installed on the phone and keeps a readable caption. |
+| Say the sizes, prices and budget | [Saaras v4](src/sarvam.js#L218) transcribes a short voice note. The shopper edits the transcript before extraction. |
+| Read out a receipt | [Dictate](src/sarvam.js#L212) keeps line breaks and repeated items for a second look. |
+| Turn words into rows | [Sarvam 105B Conversations](src/sarvam.js#L163) produces constrained JSON. A rupee and paise normalizer preserves “501 रुपये 50 पैसे” as ₹501.50. |
+| Check for a catch | [Sarvam Prism](src/sarvam.js#L196) looks for conditional prices and mixed goods in pack text. For incomplete or conditional offers, Tolu asks a [specific question](public/lib/questions.js) and keeps the original note available for correction. |
+| Photograph the shelf | A separate [Token Factory vision call](src/sarvam.js#L170) reads the pack labels. The shelf only supplies products, sizes and prices. The shopper enters the target and budget. |
+| Inspect a receipt | [Document AI Extract](src/sarvam.js#L229) reads quantities, unit prices, fees and discounts. Source coordinates link results to the photo. |
+| Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js#L260) translate fixed questions. All [four questions](public/lib/counter-questions.js) work offline in the 22 scheduled Indian languages and English. |
+| Hear the result | [Bulbul](src/sarvam.js#L268) reads a [short summary](public/lib/readout.js) of quantities, shortages, costs and bill differences. The exact 7 kg demonstration uses pre-generated audio. Offline, Tolu looks for a matching voice installed on the phone and keeps a readable caption. |
 | Learn how it works in Hindi | [Content Studio dubbing](integrations/studio/) turns the synthetic English narration into a Hindi soundtrack. The landing page lets you switch audio at the same point in the film. This is a production step, so a viewer never triggers a dubbing job. |
 | Change your budget mid-conversation | A private [Sarvam Voice Agents test](integrations/voice/) called [Pack Picker](src/mcp.js) twice in Hindi. The same 7 kg request had a different answer at ₹390. |
 | Recheck a shelf when stock runs out | [Tolu Pantry Planner in Sarvam Cowork](docs/cowork.md) used the [same tool](src/mcp.js) on each turn of a private Hindi test. Losing one carton changed the affordable quantity from 1 L to 500 ml. |
@@ -119,7 +119,7 @@ The [launch film](https://youtu.be/7ed3ixH_aPA) uses Sarvam’s latest TTS model
 
 - The [optimizer](public/lib/optimizer.js) runs locally. It finds the least expensive combination of whole packs using integer paise and whole grams, millilitres or pieces. It accounts for stock, excess and ties. [Tests](tests/optimizer.test.mjs) compare the results with exhaustive enumeration.
 - The [list](public/lib/list.js) uses the same line rounding as the bill. If the trip is over budget, it looks for the smallest one-unit change that would fit. It skips items already picked, fractional quantities and the last unit of each grocery.
-- The [bill engine](public/lib/audit.js) calculates charges, adjustments and totals separately from differences with the plan. It keeps repeated lines and asks before joining different names. [Receipt tests](tests/bill.test.mjs) cover fractional amounts, rounding and scripts.
+- The [bill engine](public/lib/audit.js) calculates charges, adjustments and totals separately from differences with the plan. It keeps repeated lines and asks before joining different names. [Similar labels](docs/verification.md#similar-labels-at-the-till) show why a shared weight or price is insufficient. [Receipt tests](tests/bill.test.mjs) cover fractional amounts, rounding and scripts.
 - **Limits** are six offers for one interchangeable grocery, up to 100 kg, 100 L or 100,000 pieces, 12 items per shopping note, 24 extracted receipt rows or 100 manually entered rows. Check brand, item, offer conditions and net quantity. A price calculator cannot tell which products are interchangeable.
 
 ## Privacy, hosting and cost controls

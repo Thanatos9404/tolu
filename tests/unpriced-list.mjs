@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL('../public/', import.meta.url));
 const types = {
   '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml',
   '.webmanifest':'application/manifest+json', '.woff2':'font/woff2', '.json':'application/json',
-  '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp'
+  '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.mp3':'audio/mpeg'
 };
 const errors = [];
 const server = createServer(async (req, res) => {

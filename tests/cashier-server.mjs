@@ -9,7 +9,7 @@ const csp = readFileSync(base + '_headers', 'utf8').match(/Content-Security-Poli
 const types = {
   '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml',
-  '.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'
+  '.jpg':'image/jpeg','.webp':'image/webp', '.mp3':'audio/mpeg','.png':'image/png','.woff2':'font/woff2'
 };
 export function serve(port = 0) {
   const server = createServer((req, res) => {

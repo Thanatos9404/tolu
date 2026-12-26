@@ -73,6 +73,7 @@ function keyFor(name) {
   // Only match repeated labels and obvious spacing/unit variants. Never guess
   // that two different flavours or pack sizes are interchangeable.
   return normalDigits(name).toLowerCase().trim().replace(/\s+/gu, ' ')
+    .replace(/(\d)\s*[×x]\s*(?=\d)/gu, '$1x')
     .replace(/(\d)\s+(?=(?:kg|ml|gm|g|l|pcs?)\b)/giu, '$1');
 }
 
@@ -87,29 +88,50 @@ const unitGroups = [
 ];
 const unitIds = new Map(unitGroups.flatMap((words,i) => words.split(' ').map(word => [word.normalize('NFKC'),i])));
 export const standardUnit = label => ['kg','g','L','ml','pcs'][unitIds.get(label.normalize('NFKC').toLowerCase())];
-function unitSignature(label) {
-  const parts = keyFor(label).matchAll(/\d+(?:\.\d+)?\s*([\p{L}\p{M}]+(?:\.[\p{L}\p{M}]+)*)/gu);
-  return [...parts].map(m => unitIds.get(m[1])).filter(id => id !== undefined).join('/');
+// Recognize only the exact built-in labels across languages. Two unfamiliar
+// scripts, a price or a single matching pack size cannot identify a product.
+const groceryNames = new Map([
+  'atta|आटा|আটা|લોટ|ಗೋಧಿ ಹಿಟ್ಟು|ആട്ട|गव्हाचे पीठ|ଅଟା|ਆਟਾ|கோதுமை மாவு|గోధుమ పిండి',
+  'milk|दूध|দুধ|દૂધ|ಹಾಲು|പാൽ|କ୍ଷୀର|ਦੁੱਧ|பால்|పాలు',
+  'soap|साबुन|সাবান|સાબુ|ಸಾಬೂನು|സോപ്പ്|साबण|ସାବୁନ|ਸਾਬਣ|சோப்பு|సబ్బు'
+].flatMap((row,i)=>row.split('|').map(word=>[keyFor(word),i])));
+
+// Limit shortcuts to a named product and a single explicit trailing size.
+// A barcode, a price or the first number of a bundle is too ambiguous.
+function packCue(label) {
+  const m = /^([^\d]+?)\s*(\d+(?:\.\d{1,3})?)\s*([\p{L}\p{M}.]+)$/u.exec(keyFor(label));
+  if (!m || !/\p{L}/u.test(m[1])) return null;
+  const unit = standardUnit(m[3]);
+  if (!unit) return null;
+  const base = unit === 'kg' ? 'g' : unit === 'L' ? 'ml' : unit;
+  const size = Math.round(Number(m[2]) * 1000) * (base === unit ? 1 : 1000);
+  if (!Number.isSafeInteger(size) || size < 1) return null;
+  return { product:m[1], category:groceryNames.get(m[1]), base, size };
 }
 
-/** Show one possible match when there is a clear pack size or price cue.
+/** Show one possible match with an explicit size and a compatible product.
  * Even a unique suggestion is only a question. The shopper must opt in.
  * A match points to the planned label and never overwrites the printed one.
  */
 export function matchChoices(item, expected) {
   const choices = [...new Set(expected.map(row => row.name.trim()).filter(Boolean))];
-  const signature = name => keyFor(name).match(/\d+(?:\.\d+)?/g)?.join('/') ?? '';
-  const digits = signature(item.name);
-  const measure = unitSignature(item.name);
-  const compatible = expected.filter(row => {
-    const planned = signature(row.name);
-    const units = unitSignature(row.name);
-    return (!digits || !planned || digits === planned) && (!measure || !units || measure === units);
-  });
-  const sameSize = compatible.filter(row => digits && digits === signature(row.name));
-  const samePrice = (sameSize.length ? sameSize : compatible).filter(row => row.price === item.price);
-  const names = new Set((samePrice.length ? samePrice : sameSize).map(row => row.name.trim()));
-  return { choices, suggested: names.size === 1 ? [...names][0] : null };
+  const itemCue = packCue(item.name);
+  if (!itemCue) return { choices, suggested:null };
+  const exact = new Set(), compatibleSizes = new Map();
+  for (const row of expected) {
+    const cue = packCue(row.name);
+    if (!cue || cue.base !== itemCue.base || cue.size !== itemCue.size) continue;
+    const name = row.name.trim();
+    compatibleSizes.set(name, cue.category);
+    if (cue.product === itemCue.product) exact.add(name);
+  }
+  let suggested = null;
+  if (exact.size === 1) suggested = [...exact][0];
+  else if (!exact.size && compatibleSizes.size === 1 && itemCue.category != null) {
+    const [[name,category]] = compatibleSizes;
+    if (category === itemCue.category) suggested = name;
+  }
+  return { choices, suggested };
 }
 
 function summarize(lines, field, needsName) {

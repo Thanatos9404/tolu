@@ -1,4 +1,4 @@
-import { normalDigits } from '../public/lib/audit.js';
+import { normalDigits, billLimits } from '../public/lib/audit.js';
 import { reasons } from '../public/lib/review.js';
 import { packText, guardMeasures, guardNote } from './pack-text.js';
 import { listInstructions, listIssue, cleanList } from './note.js';
@@ -75,13 +75,13 @@ const LIST = object({
 });
 const BILL = object({
   items:array(object({
-    name:str('Product with pack size as printed, no shop or person details.'),
-    qty:num('Number charged for this line, one if one pack.'),
-    price:num('Unit price in INR. If only line amount is known, divide by quantity.')
+    name:str('Product with size and bundle count exactly as printed, no shop or person details.'),
+    qty:num('Number of selling units charged. One billed multipack counts as one.'),
+    price:num('Net INR per selling unit after item discounts. Exclude MRP and per-weight comparisons. If only the line amount is known, divide by quantity only if exact to paise, otherwise use -1.')
   })),
   fees:num('Total taxes and fees added separately in rupees, 0 if absent.'),
   discount:num('Total separate deduction as positive rupees, 0 if absent.'),
-  total:num('Printed or spoken grand total actually payable in rupees. -1 if missing.')
+  total:num('Printed or spoken grand total payable in rupees. Ignore cash tendered, change and payment splits. -1 if missing.')
 });
 
 function amount(n, max, scale=1, min=0) {
@@ -91,6 +91,41 @@ function amount(n, max, scale=1, min=0) {
 }
 const nameOf = s => typeof s==='string'?s.replace(/[^\p{L}\p{M}\p{N} .%()&+\-/]/gu,' ').replace(/\s+/g,' ').trim().slice(0,55):'';
 const money = n => amount(n,999_999_999,100);
+
+// An overlong prefix can hide the only distinction between two pack sizes.
+// Keep whole words at both ends. Ambiguous labels must be filled in manually.
+function billNames(items) {
+  const originals = new Map(), ambiguous = new Set();
+  const key = s => normalDigits(s).toLowerCase().replace(/\s+/gu,'').replaceAll('×','x');
+  const labels = items.map(row => {
+    if (typeof row?.name !== 'string') return '';
+    const name = row.name.replace(/[^\p{L}\p{M}\p{N} .%()&+×\-/]/gu,' ').replace(/\s+/g,' ').trim();
+    let label = name;
+    if (name.length > billLimits.name) {
+      const mid = Math.floor((billLimits.name - 3) / 2);
+      const head = name.slice(0,mid).replace(/\S+$/u,'').trimEnd();
+      const tail = name.slice(-mid).replace(/^\S+/u,'').trimStart();
+      if (!head || !tail) return '';
+      label = head + ' … ' + tail;
+    }
+    const id = key(label);
+    const other = originals.get(id);
+    if (other && (other.length > billLimits.name || label !== name) && other !== name) ambiguous.add(id);
+    originals.set(id,name);
+    return label;
+  });
+  return labels.map(s => ambiguous.has(key(s)) ? '' : s);
+}
+
+// The dedicated discount field is a deduction. Never take the absolute value
+// of a negative product price, fee, refund or other unidentified adjustment.
+function adjustment(value,discount=false) {
+  if (value == null) return 0;
+  const n = money(discount && typeof value === 'number' ? Math.abs(value) : value);
+  if (n == null) throw new ServiceError('unreadable');
+  return n;
+}
+
 export function cleanDraft(kind,data) {
   if (kind==='packs') {
     if (!Array.isArray(data?.offers) || data.offers.length<1) throw new ServiceError('empty');
@@ -105,10 +140,11 @@ export function cleanDraft(kind,data) {
   }
   if (!Array.isArray(data?.items) || data.items.length<1) throw new ServiceError('empty');
   if (data.items.length>24) throw new ServiceError('too_many');
-  return {items:data.items.map(o=>{
+  const labels = billNames(data.items);
+  return {items:data.items.map((o,i)=>{
     const qty=amount(o?.qty,1000000,1000,1);
-    return {name:nameOf(o?.name),qty:qty==null?null:qty/1000,price:money(o?.price)};
-  }), total:money(data.total), fees:money(data.fees)??0, discount:money(data.discount)??0};
+    return {name:labels[i],qty:qty==null?null:qty/1000,price:money(o?.price)};
+  }), total:money(data.total), fees:adjustment(data.fees), discount:adjustment(data.discount,true)};
 }
 
 const packInstructions = 'Extract ONE grocery and all its comparable pack offers. Never infer a budget or target from a pack. Match size with price, not price per unit. 1 kg is 1000 g. 1 litre is 1000 ml. Keep count products in pieces. A 2 x 500 g bundle at Rs 80 is ONE 1000 g offer at Rs 80. If product, dimension or conditions differ flag caution. Exclude loyalty, card and coupon prices unless the shopper states they qualify. Do not invent prices. No offers means empty array.';

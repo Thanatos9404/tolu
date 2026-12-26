@@ -222,12 +222,13 @@ try {
   await click('undo');
   assert(await button.isVisible());
   await fill('items.1.name','दूध २ किलो');
-  await p.locator('.match-suggestion').click();
+  assert.equal(await p.locator('.match-suggestion').count(),0);
+  await p.locator('.match-choice select').selectOption('Atta 2 kg');
   await concealed();
   await fill('items.1.name','Atta 2 L');
   await p.locator('.match-choice select').selectOption('Atta 2 kg');
   await concealed();
-  check('11 UI labels, explicit mixed-script match, unlink and undo, wrong-price-only suggestion and wrong-unit manual choice withheld');
+  check('11 UI labels, explicit mixed-script match, unlink and undo, same-size product mismatch and wrong-unit manual choice withheld');
 
   await click('example');
   await fill('items.1.qty','1');
