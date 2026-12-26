@@ -632,3 +632,11 @@ html:not([lang=en]) footer nav { white-space: normal; }
   header .watch { width:44px; border-radius:50%; }
   header .watch span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; white-space:nowrap; }
 }
+
+#notes-link {
+  display:flex; width:fit-content; max-width:100%; min-height:44px; align-items:center;
+  margin-top:9px; color:#0e5a3e; font-size:clamp(15px,1.4vw,17px);
+  font-weight:800; line-height:1.5; text-decoration:underline; text-underline-offset:4px
+}
+#notes-link:hover{color:#0a3829}
+@media(max-width:760px){#notes-link{margin-inline:auto}}

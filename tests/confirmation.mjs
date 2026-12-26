@@ -67,7 +67,8 @@ try{
     await p.goto(base+'/packs/?demo=atta&lang='+lang);
     await p.locator('#assist .tolu-local').waitFor();
     assert.equal(await p.locator('#assist .tolu-local').innerText(),helpWords(lang).err_unavailable);
-    assert.equal(await id('assist').locator('button').count(),0);
+    assert.equal(await id('assist').locator('button:not(.tolu-replay)').count(),0);
+    assert.equal(await id('assist').locator('.tolu-replay').count(),1);
     await id('send').click();
     await id('copy-plan').click();
     const t=words(lang),copy=receiptCheck[lang];

@@ -2,14 +2,13 @@ import { readout, offlineNotice } from './readout.js';
 import { helpWords } from './help-words.js';
 import { reviewOf } from './review.js';
 import { questions } from './questions.js';
-import { getLang, allLanguages } from './language.js';
+import { getLang, allLanguages, langTag } from './language.js';
 import { cropImage, photo, toWav, toBase64 } from './media.js';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
 const labelsByIndex=['photo','speak','paste','accept','readPrices','readBill','review','ask','listen','stop','sample'];
 const words=()=>helpWords(getLang());
 const tr=i=>words()[labelsByIndex[i]];
-const langTag=code=>code==='od'?'or':code;
 const sizeLabel=(n,unit,t)=>{
   const known=['g','ml','pcs'].includes(unit);
   if(!n || !known)return (n??'?')+' '+(known?t[unit]:'?');
@@ -55,7 +54,7 @@ const rs=n=>n==null?'?':'₹'+(n/100).toLocaleString('en-IN',{
   minimumFractionDigits:n%100===0?0:2,maximumFractionDigits:2
 });
 let count=0;
-export function mountAssist(host,{kind,onResult,onManual,notes}) {
+export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
   const packs=kind==='packs', shopping=kind==='list';
   const labelFor=i=>shopping?(i===2?notes.words().paste:notes.words().speak):tr(i);
   const actions=el('div','tolu-actions'),dialog=el('dialog','tolu-dialog');
@@ -99,13 +98,19 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
       }
     }
   }
-  function open(i){
-    if(navigator.onLine===false&&!(shopping&&i===2)){labels();return;}
+  function openBook(code,back){
+    if(!book || !packs)return;
+    book.entry({pane,heading:title,code,dialog,focusStep,show,process,button,el,row,picker,api,preview,t:words(),back});
+  }
+  function open(i,code){
+    const saved=i===3&&book&&packs;
+    if(navigator.onLine===false&&!saved&&!(shopping&&i===2)){labels();return;}
     release();state=new AbortController();pane.inert=false;pane.removeAttribute('aria-busy');
-    title.textContent=labelFor(i);
+    title.textContent=saved?book.title():labelFor(i);
     const t=words();close.setAttribute('aria-label',t.close);
     notice.textContent=t.disclosure+' ';
     const a=el('a','',t.privacy);a.href='/privacy/';a.target='_blank';a.rel='noopener';notice.append(a);
+    if(saved){dialog.showModal();openBook(code);return;}
     if(i===0)picture();else if(i===1)voice();else textEntry();
     dialog.showModal();focusStep();
   }
@@ -114,6 +119,11 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
       const local=el('p','tolu-local',words().err_unavailable);
       local.setAttribute('role','status');
       actions.replaceChildren(local);
+      if(book&&packs){
+        const replay=button(book.title(),()=>open(3,getLang()),'tolu-replay');
+        replay.setAttribute('aria-haspopup','dialog');
+        actions.append(replay);
+      }
       return;
     }
     const menu=shopping?(navigator.onLine===false?[2]:[2,1]):[0,1,2];
@@ -130,12 +140,12 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
   window.addEventListener('online',()=>{
     labels();
     if(dialog.open&&message.textContent===words().err_unavailable)show();
-    if(shopping)pane.querySelectorAll('[data-online]').forEach(n=>n.hidden=false);
+    pane.querySelectorAll('[data-online]').forEach(n=>n.hidden=false);
   });
   window.addEventListener('offline',()=>{
     labels();
-    if(shopping)pane.querySelectorAll('[data-online]').forEach(n=>n.hidden=true);
-    if(dialog.open&&(!shopping||!pane.querySelector('textarea,.note-rows')))show(words().err_unavailable,true);
+    pane.querySelectorAll('[data-online]').forEach(n=>n.hidden=true);
+    if(dialog.open&&!pane.querySelector('.shelf-note,.saved-source')&&(!shopping||!pane.querySelector('textarea,.note-rows')))show(words().err_unavailable,true);
   });
   window.addEventListener('pageshow',e=>{if(e.persisted)labels();});
 
@@ -155,10 +165,16 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
         if(!signal.aborted)preview(result,null,()=>textEntry(area.value,fromSpeech),area.value);
       },t.reading);
     },'tolu-primary');
-    pane.append(label,row(sample,submit));if(!pane.inert)focusStep();
+    pane.append(label,row(sample,submit));
+    if(packs&&book&&!fromSpeech){
+      const other=button(book.title(),()=>openBook(getLang(),()=>textEntry(area.value,fromSpeech)),'shelf-open');
+      pane.append(other);
+    }
+    if(!pane.inert)focusStep();
   }
-  function preview({draft,terms},canvas,back,originalText=''){
-    const t=words();pane.replaceChildren();title.textContent=t.draft;
+  function preview({draft,terms},canvas,back,originalText='',savedCode){
+    const t=words();pane.replaceChildren();title.textContent=savedCode?book.badge():t.draft;
+    if(savedCode)pane.append(el('p','saved-source',book.hint()));
     const reason=packs?reviewOf(draft,terms,!!canvas):null;
     const q=questions[getLang()]||questions.en;
     const prompt=el('p',reason?'tolu-message bad tolu-check':'',reason?q[reason]:tr(6));
@@ -171,8 +187,9 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
     if(originalText){
       const note=el('details','tolu-original'),copy=el('p','',originalText);
       copy.dir='auto';
+      if(savedCode)copy.lang=book.tag(savedCode);
       note.append(el('summary','',t.original),copy);
-      note.open=!!draft.checkSizes||!!reason||!!draft.advisory;
+      note.open=!!savedCode||!!draft.checkSizes||!!reason||!!draft.advisory;
       pane.append(note);
     }
     if(canvas){
@@ -198,7 +215,14 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
     else if(draft.advisory)pane.append(el('p','tolu-message tolu-reminder',draft.advisory==='amount'?t.caution:t.mixed));
     const list=el('div','tolu-preview');
     list.setAttribute('role','region');list.setAttribute('aria-label',t.draft);list.tabIndex=0;
-    if(packs)pane.append(el('p','',[draft.name,draft.need&&draft.unit?sizeLabel(draft.need,draft.unit,t):t.setAmount,draft.budget!=null?t.budget+' '+rs(draft.budget):''].filter(Boolean).join(' · ')));
+    if(packs){
+      const head=el('p','tolu-measures'),name=el('bdi','',draft.name||'');
+      if(savedCode)name.lang=book.tag(savedCode);
+      if(draft.name)head.append(name,' · ');
+      head.append(draft.need&&draft.unit?sizeLabel(draft.need,draft.unit,t):t.setAmount);
+      if(draft.budget!=null)head.append(' · '+t.budget+' '+rs(draft.budget));
+      pane.append(head);
+    }
     const entries=packs?draft.offers:draft.items;
     if(canvas&&draft.boxes?.some(Boolean))pane.append(el('p','',t.highlight));
     const original=canvas?.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
@@ -220,7 +244,7 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
     });
     pane.append(list);
     if(!packs)pane.append(el('p','',t.printed+' '+rs(draft.total)+' · '+t.fees+' '+rs(draft.fees)+' · '+t.discount+' '+rs(draft.discount)));
-    pane.append(row(button(t.back,back),button(tr(3),()=>{dialog.close();onResult(draft,terms);},'tolu-primary')));
+    pane.append(row(button(t.back,back),button(tr(3),()=>{dialog.close();onResult(draft,terms,savedCode);},'tolu-primary')));
     dialog.scrollTop=0;
   }
   function picture(){
@@ -322,6 +346,7 @@ export function mountAssist(host,{kind,onResult,onManual,notes}) {
     }
     pane.replaceChildren(el('p','',(shopping?notes.words().private:packs?t.packHint:t.billHint)+' '+t.replay),label,row(record,pick),file,sample);focusStep();
   }
+  return code=>{if(book&&book.has(code))open(3,code);};
 }
 
 
@@ -360,7 +385,7 @@ function addShopkeeper(host,id) {
       catch(e){if(index===request)out.textContent=friendly(e);}
       finally{if(index===request)btn.disabled=false;}
     }
-    if(index===request&&saved.has(key)){out.lang=langTag(code);out.textContent=saved.get(key);btn.hidden=true;}
+    if(index===request&&saved.has(key)){out.lang=langTag(code,saved.get(key));out.textContent=saved.get(key);btn.hidden=true;}
   }
   label.append(select);q.append(choices,source,label,out,btn,note);
   details.append(summary,q);host.replaceChildren(details);

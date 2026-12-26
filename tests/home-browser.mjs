@@ -129,6 +129,7 @@ for(const code of locales) {
   }));
   assert.equal(probe.lang,tag);assert.equal(probe.local,code);assert.ok(probe.links.every(link=>link.endsWith('lang='+code)));
   assert.ok(probe.links.includes('/list/?note=1&lang='+code));
+  assert.ok(probe.links.includes('/packs/?note='+code+'&lang='+code));
   assert.ok(probe.links.includes('/list/?demo=trip&lang='+code));
   assert.ok(probe.links.includes('/packs/?demo=atta&lang='+code));
   assert.ok(probe.links.includes('/bill/?demo=atta&lang='+code));

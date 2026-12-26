@@ -1,4 +1,4 @@
-const CACHE='tolu-2026.12.26-v19';
+const CACHE='tolu-2026.12.26-v20';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
   '/family/','/family/app.js','/family/family.css','/family/family-words.js','/lib/errand.js',
@@ -7,6 +7,8 @@ const CORE=[
   '/practice/','/practice/shop.css','/practice/shop.js','/lib/practice.js','/assets/milk-carton.svg',
   '/list/shared-note.js','/list/note-words.js','/list/note.js','/list/note.css','/lib/note-list.js',
   '/list/','/list/list.css','/list/app.js','/list/words.js','/lib/list.js','/lib/list-target.js','/lib/trip-words.js',
+  '/packs/shelf-book.js','/lib/shelf-samples.js','/lib/example-words.js',
+  '/assets/scripts/arabic.woff2','/assets/scripts/meetei-mayek.woff2','/assets/scripts/ol-chiki.woff2',
   '/landing.css','/landing.js','/landing-words.js','/packs/packs.css','/packs/counter.css','/packs/counter.js','/packs/app.js','/packs/words.js',
   '/bill/bill.css','/bill/cashier.css','/bill/cashier.js','/bill/confirmation.js','/bill/app.js','/bill/words.js','/privacy/privacy.css','/privacy/clear.js',
   '/lib/language.js','/lib/media.js','/lib/assist.js','/lib/review.js','/lib/questions.js','/lib/readout.js','/lib/help-words.js','/lib/assist.css','/lib/optimizer.js','/lib/audit.js',

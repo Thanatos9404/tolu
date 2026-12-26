@@ -6,6 +6,7 @@ import { mountAssist, bindSpeech, mountQuestion } from '../lib/assist.js';
 import { words } from './words.js';
 import { helpWords } from '../lib/help-words.js';
 import { mountCounter } from './counter.js';
+import { shelfBook } from './shelf-book.js';
 import { preparePick } from '../lib/list.js';
 import { listWords, localItem } from '../list/words.js';
 import { resumeMatch, keepMatch, queueReview, targetFields } from '../lib/list-target.js';
@@ -148,11 +149,11 @@ function labels(){
   }
   $('targetUnit').setAttribute('aria-label',t.unit);$('budget').placeholder=t.optional;
   $('share').textContent=navigator.share?t.share:t.copy;
-  $('mark').textContent=isSample()?t.sample:state.source==='assist'?t.draft:t.edited;
+  $('mark').textContent=state.savedCode?shelfBook.badge():isSample()?t.sample:state.source==='assist'?t.draft:t.edited;
   $('mark').hidden=!isSample()&&state.source!=='assist';
   $('samples').hidden=!isSample()&&!state.fromSample;
   $('example').hidden=!!match||isSample()||!!state.fromSample;
-  $('sample-info').hidden=!isSample();
+  $('sample-info').hidden=!isSample()&&!state.savedCode;
   for(const b of $('samples').children)b.setAttribute('aria-pressed',String(b.dataset.s===state.source));
   $('caution').hidden=state.source!=='assist';
   $('reference').querySelector('summary').textContent=helpWords(getLang()).original;
@@ -174,6 +175,7 @@ function editedSample(renamed=false){
 }
 function changed(renamed=false){
   clearFieldError();
+  if(state.savedCode){delete state.savedCode;labels();}
   if(isSample()||renamed){editedSample(renamed);labels();}
   $('hand-msg').textContent='';selection=null;
   stopSpeech();save();clearTimeout(timer);
@@ -288,7 +290,7 @@ function display(input,result){
     setCounterPlan({
       unit, partial:diff<0, rows:rows.map(({count,size,price})=>({count,size,price})),
       name:['atta','flour'].includes(key)?'flour':['milk','cartons'].includes(key)?'milk':key==='soap'?'soap':null,
-      tag:isSample()?'sample':state.source==='assist'?'draft':null
+      tag:isSample()||state.savedCode?'sample':state.source==='assist'?'draft':null
     });
   }
   $('summary').append(el('span','',t.total+' · '+fmt(plan.quantity,unit)),
@@ -352,8 +354,9 @@ function replace(next,kind='sample'){
   if(kind==='new')$('item').focus();
   if(kind==='assist'){$('caution').scrollIntoView({block:'nearest'});if(!state.need)$('need').focus();}
 }
-function importDraft(d){
+function importDraft(d,_terms,savedCode){
   const unit=d.unit||'g',next=empty();next.source='assist';next.name=d.name||'';
+  if(savedCode)next.savedCode=savedCode;
   next.unit=spec(d.need??(unit==='pcs'?1:1000),unit);
   next.need=convert(d.need,next.unit);next.budget=fromRs(d.budget);
   if(match){
@@ -440,7 +443,7 @@ $('share').onclick=async()=>{
   }catch(e){if(e.name!=='AbortError')$('hand-msg').textContent=text;}
 };
 mountLanguages($('language'),()=>{stopSpeech();draw();});
-mountAssist($('assist'),{kind:'packs',onResult:importDraft,onManual:enterManually});
+const showSample=mountAssist($('assist'),{kind:'packs',book:match?null:shelfBook,onResult:importDraft,onManual:enterManually});
 const stopSpeech=bindSpeech($('speak'),()=>selection);
 const setCounterPlan=mountCounter(()=>{
   stopSpeech();
@@ -449,4 +452,13 @@ const setCounterPlan=mountCounter(()=>{
 window.addEventListener('pageshow',e=>{if(e.persisted&&!document.body.hidden){$('language').value=getLang();draw();}});
 draw();
 $('picker').inert=false;
+// This public link can open a recorded request. No data enters the shelf
+// unless the shopper accepts it, and no model runs without a separate tap.
+const sampleURL=new URL(location.href);
+if(sampleURL.searchParams.has('note')){
+  const code=sampleURL.searchParams.get('note');
+  sampleURL.searchParams.delete('note');
+  history.replaceState(history.state,'',sampleURL);
+  if(!match&&shelfBook.has(code))showSample(code);
+}
 

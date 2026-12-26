@@ -410,7 +410,11 @@ await test('offline',async(p,ctx)=>{
   await p.click('#ask-shopkeeper summary');const sel=p.locator('#ask-shopkeeper label select');
   const codes=await sel.locator('option').evaluateAll(options=>options.map(o=>o.value));
   assert.equal(codes.length,23);
-  for(const code of codes){await sel.selectOption(code);await p.waitForFunction(code=>!!document.querySelector('.tolu-question p[lang="'+(code==='od'?'or':code)+'"]')?.textContent,code);}
+  for(const code of codes){
+    await sel.selectOption(code);
+    const tag=({od:'or',mni:'mni-Mtei',sat:'sat-Olck',ks:'ks-Arab',sd:'sd-Deva'})[code]||code;
+    await p.waitForFunction(lang=>!!document.querySelector('.tolu-question p[lang="'+lang+'"]')?.textContent,tag);
+  }
   await snapshot(p,'offline-shopkeeper',true);
   await p.reload();await checkBill(p,'₹119');
   await go(p,'/privacy/');assert(await p.isVisible('#forget'));await go(p,'/');assert(await p.isVisible('#amount'));

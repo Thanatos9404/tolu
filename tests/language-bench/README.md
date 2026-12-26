@@ -67,6 +67,12 @@ This example shows a single synthetic input to the **scorer**. Amounts are in pa
 
 The last two rows reuse the predicted shelf prices locally. They provide additional arithmetic checks without extra model requests. The report separately counts nonempty item names, caution flags, and any mixed-product or conditional-price warnings. If the optional offer check was unavailable, `termsChecked` is false and the two warning fields are null. A nonempty item name still needs human review.
 
+## See the original submissions and drafts
+
+Open [Pack Picker with the Telugu note](https://tolu.ringback-cloud.workers.dev/packs/?note=te&lang=en). The language menu includes all 23 examples. Choose **Review saved example** to inspect a previous extraction, then check the prices and apply the numbers. **Read this note** requests a fresh draft when online. A changed note cannot use the old answer.
+
+The [sample generator](build-samples.mjs) reads only `cases.json` and `with-review.json`. From the project root, run `node tests/language-bench/build-samples.mjs --check` to compare every displayed field with the source record. Run `npm run test:book` against the local server for the browser test.
+
 ## Where the prompts came from
 
 These are original AI-written synthetic requests based on Tolu’s fictional flour example. They contain no shopper recordings, real receipts or observed transactions. They cover one prompt in each of India’s 22 scheduled languages plus English. The first 11 use the languages of Tolu’s main interface. The next three are Assamese, Urdu and Nepali requests. The remaining nine are short experimental shopping notes in Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri.

@@ -20,6 +20,20 @@ Two private Sarvam applications also used the deployed MCP endpoint. [One Hindi 
 
 The [multilingual text check](../tests/language-bench/) records the pilot error and the effect of the unit normalization change. Both predictions files can be scored locally. The scope is one synthetic flour request per language, with the offers in different orders, using 14 numeral sets in total.
 
+## One shelf question, 23 language choices
+
+On the [language sampler](https://tolu.ringback-cloud.workers.dev/#languages), choose a voice and use the text link below **Open Pack Picker**. The example language is independent of the interface language. **Review saved example** opens the draft recorded for that exact request. **Use these numbers** fills the editable price rows. A previous comparison remains available through Undo.
+
+| [Telugu](https://tolu.ringback-cloud.workers.dev/packs/?note=te&lang=te) | [Urdu](https://tolu.ringback-cloud.workers.dev/packs/?note=ur&lang=hi) | [Manipuri](https://tolu.ringback-cloud.workers.dev/packs/?note=mni&lang=pa) |
+| --- | --- | --- |
+| ![Recorded Telugu response](field/shelf-te.png) | ![Recorded Urdu response](field/shelf-ur.png) | ![Recorded Manipuri response](field/shelf-mni.png) |
+
+These are the 23 [recorded text inputs and drafts](../tests/language-bench/) displayed in the actual Pack Picker. There were 21 advisory messages. All 23 recorded examples led to ₹397 in an offline mobile browser. This tests replay and arithmetic. It adds no fresh model predictions. Editing a note removes the saved choice. Only an explicit **Read this note** sends the edited content for a fresh draft, which can differ.
+
+Run `node tests/language-bench/build-samples.mjs --check` to compare the deployed picker’s source with the frozen responses. The public files include the text, draft and offer checks. Any changes to the examples need a fresh documented run before being labelled as model results.
+
+Three additional font subsets help display these examples on phones without those scripts. They are self-hosted Noto Sans [Meetei Mayek](https://fontsource.org/fonts/noto-sans-meetei-mayek), [Ol Chiki](https://fontsource.org/fonts/noto-sans-ol-chiki) and [Arabic](https://fontsource.org/fonts/noto-sans-arabic) from Fontsource 6.0.0. The [bundled fonts and licenses](../public/assets/scripts/) use SIL OFL 1.1. Other scripts use system fallbacks.
+
 ## A voice note from home
 
 [Play the 30-second film and try three prices](https://tolu.ringback-cloud.workers.dev/family/). The interactive example uses the real list calculator with sample prices. Try this list opens a separate tab. The original family list stays in its own tab.
@@ -121,6 +135,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:note` | Eleven languages, 63 layout checks, local lists, contact warnings, duplicate detection, one-step undo and a ₹160 basket. Speech and extraction responses are mocked. |
 | `npm run test:handoff` | Eleven transfers between different interface languages at 320 px, using a simulated clipboard. Completed items, repeated imports, recipient budgets, local processing and undo. |
 | `npm run test:keep` | Keep a required amount, edit the preference, switch languages, undo and send a priced basket to Bill Check offline. |
+| `npm run test:book` | Cached text samples, 161 layouts across 23 languages, all 11 interfaces, restored edits, right-to-left text and one failing then two successful simulated requests. |
 | `npm run test:rates` | 55 bill layouts across 11 languages. Check an equal total, offsetting prices, an edited receipt, one paisa of rounding and offline numerical captions. |
 | `npm run test:counts` | 34 layouts. Confirm three soaps at ₹34 or keep the number in the name. Import a Tolu checklist with 0.5 kg and enter a new price. |
 | `npm run test:target` | 99 layouts across 11 languages. Select an unpriced request, review changes, undo, try a 1 kg shortfall, and check a ₹493 receipt. Runs offline after the first visit. |

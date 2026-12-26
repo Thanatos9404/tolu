@@ -5,9 +5,15 @@ export const languages = {
 export const allLanguages = {
   ...languages,as:'অসমীয়া · Assamese',brx:'बड़ो · Bodo',doi:'डोगरी · Dogri',
   ks:'کٲشُر · Kashmiri',kok:'कोंकणी · Konkani',mai:'मैथिली · Maithili',
-  mni:'মৈতৈলোন্ · Manipuri',ne:'नेपाली · Nepali',sa:'संस्कृतम् · Sanskrit',
+  mni:'ꯃꯤꯇꯩꯂꯣꯟ · Manipuri',ne:'नेपाली · Nepali',sa:'संस्कृतम् · Sanskrit',
   sat:'ᱥᱟᱱᱛᱟᱲᱤ · Santali',sd:'سنڌي · Sindhi',ur:'اردو · Urdu'
 };
+export function langTag(code,text='') {
+  // The synthetic Sindhi shelf note uses Arabic script. A translated
+  // counter question can use Devanagari, so tag the actual output.
+  if (code==='sd') return /\p{Script=Devanagari}/u.test(text)?'sd-Deva':'sd-Arab';
+  return ({od:'or',mni:'mni-Mtei',sat:'sat-Olck',ks:'ks-Arab'})[code] || code;
+}
 export function getLang() {
   let stored;
   try {stored=localStorage.getItem('tolu.language')} catch {}

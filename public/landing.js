@@ -1,4 +1,5 @@
 import { homeWords } from './landing-words.js';
+import { sampleAction } from './lib/example-words.js';
 
 const pageLanguage = document.querySelector('#page-lang');
 const requested = new URLSearchParams(location.search).get('lang');
@@ -98,6 +99,9 @@ function changeLanguage() {
   // A source change can cancel the pending pause event on some browsers.
   updateAudioButton();
   packLink.href = "/packs/?lang=" + code;
+  const samples = document.querySelector('#notes-link');
+  samples.textContent = sampleAction[pageLanguage.value];
+  samples.href = '/packs/?note=' + code + '&lang=' + pageLanguage.value;
   updateCaption();
 }
 
