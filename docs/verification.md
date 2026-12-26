@@ -22,6 +22,12 @@ The [multilingual text check](../tests/language-bench/) records the pilot error 
 
 ## A voice note from home
 
+[Play the 30-second film and try three prices](https://tolu.ringback-cloud.workers.dev/family/). The interactive example uses the real list calculator with sample prices. Try this list opens a separate tab. The original family list stays in its own tab.
+
+[![One packet of tea and ₹64 to spend](field/family-en.png)](https://tolu.ringback-cloud.workers.dev/family/)
+
+The film combines the Hindi note, English subtitles, original illustrations, music and screens from a live Hindi mobile run. The [Hindi price example](field/family-hi.png) shows the ₹5 gap. It is an edited demonstration. The separate [77-second walkthrough](https://tolu.ringback-cloud.workers.dev/demo/) shows a continuous live shelf and receipt check.
+
 The [7.6 second Hindi sample](../public/assets/voice/shopping-hi.mp3) uses a stock Bulbul voice and an invented errand. In one live test, Saaras transcribed “दूध के 2 पैकेट” and “500 मिलीलीटर वाले”. Sarvam 105B returned three editable rows in order. Both requests succeeded. The pack count was 2, the size was 500 ml, and tea’s 250 g stayed in its name.
 
 | Grocery | Count | Price after accepting |
@@ -78,6 +84,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | Check | What is covered |
 | --- | --- |
 | `npm test` | Whole-pack optimization against exhaustive search, paise arithmetic, discounts, repeated rows, language coverage, list state, stream ranges, request validation, quota reservations and expiry. |
+| `npm run test:family` | 264 layouts in 11 languages. Check film seeking, Hindi captions and the three offline price choices, then confirm an existing list and its budget survive. |
 | `npm run test:home` | All 11 landing-page languages at 37 widths plus the 320 px receipt in each script. Separate audio choice, restored preferences, denied storage and an offline transfer to the ₹493 list. |
 | `npm run test:browser` | Chrome suites covering keyboard, focus after input errors, offline storage, failed assistance, narrow and wide viewports, stress cases and 240 layout states. Live calls are blocked. |
 | `npm run test:practice` | English and Hindi, four shelf scenarios, six widths including 320 pixels, keyboard controls and offline handoff without overwriting an earlier draft. |

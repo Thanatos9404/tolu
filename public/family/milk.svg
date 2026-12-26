@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1080" height="1080">
+  <title>Blue and cream sealed milk pouch</title>
+  <defs>
+    <linearGradient id="milk-film" x1="0" x2="1" y1=".46" y2=".54">
+      <stop stop-color="#90c9d6"/><stop offset=".095" stop-color="#e7f5ed"/>
+      <stop offset=".32" stop-color="#fffdef"/><stop offset=".68" stop-color="#fffae6"/>
+      <stop offset=".90" stop-color="#c9e3df"/><stop offset="1" stop-color="#70abc4"/>
+    </linearGradient>
+    <linearGradient id="milk-top" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#2394cd"/><stop offset=".57" stop-color="#47c3f1"/><stop offset="1" stop-color="#78d7f6"/>
+    </linearGradient>
+    <linearGradient id="milk-blue" x1="0" x2=".88" y1="0" y2="1">
+      <stop stop-color="#2499da"/><stop offset=".4" stop-color="#1787cf"/><stop offset="1" stop-color="#0658a7"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 30Q49 42 42 65C33 104 29 142 38 181Q48 210 39 225Q132 239 217 224Q207 207 216 181C225 144 220 104 213 63Q208 42 216 29Q128 41 40 30Z" fill="url(#milk-film)"/>
+    <path d="M40 30Q49 42 42 65L39 81Q73 62 110 72Q182 91 215 71L213 63Q208 42 216 29Q128 41 40 30Z" fill="url(#milk-top)"/>
+    <path d="M40 30Q49 42 42 65Q84 52 125 60Q170 70 212 49Q211 39 216 29Q128 41 40 30Z" fill="url(#milk-blue)"/>
+    <path d="M35 157Q62 151 83 162Q158 197 218 154Q218 172 216 181Q207 207 217 224Q132 239 39 225Q48 210 38 181Z" fill="#68d1f2"/>
+    <path d="M37 171Q54 164 85 175Q154 203 218 163L216 181Q207 207 217 224Q132 239 39 225Q48 210 38 181L37 171Z" fill="url(#milk-blue)"/>
+    <path d="M39 225Q47 212 42 202L68 213L90 210Q140 219 187 207L210 194Q211 213 217 224Q132 239 39 225Z" fill="#005d9d" opacity=".72"/>
+    <path d="M44 33Q56 50 48 75L48 100Q64 46 80 46Z" fill="#76d8ed" opacity=".53"/>
+    <path d="M182 35Q215 53 210 122Q214 186 183 201L198 202L177 215L210 216L216 176L222 135L212 55L216 32Z" fill="#043a64" opacity=".2"/>
+    <path d="M187 174Q201 152 199 107Q197 76 189 54" fill="none" stroke="#fff" stroke-width="4" opacity=".24"/>
+    <path d="M71 53Q54 76 52 119M52 133L53 141" fill="none" stroke="#fff" stroke-width="9" opacity=".89"/>
+    <path d="M51 169Q52 185 63 190M74 194Q87 198 100 198" fill="none" stroke="#bdedff" stroke-width="5" opacity=".75"/>
+    <path d="M40 30Q49 42 42 65C33 104 29 142 38 181Q48 210 39 225Q132 239 217 224Q207 207 216 181C225 144 220 104 213 63Q208 42 216 29Q128 41 40 30Z" fill="none" stroke="#102f29" stroke-width="7"/>
+    <path d="M45 35L70 47M86 37L95 44M210 32L186 53M178 38L170 46M42 220L65 208M211 220L192 207" fill="none" stroke="#0a426a" stroke-width="4"/>
+    <path d="M39 12Q32 11 33 19L34 29Q35 34 42 34Q121 44 214 33Q222 32 222 26L223 17Q223 10 214 11Q128 19 39 12Z" fill="#6fd0f3" stroke="#102f29" stroke-width="6.4"/>
+    <path d="M48 21L48 27M61 22L61 28M74 23L74 29M87 24L87 30M100 24L100 30M113 25L113 31M126 25L126 31M139 25L139 31M152 25L152 31M165 24L165 30M178 23L178 29M191 22L191 28M204 21L204 27" fill="none" stroke="#208ac1" stroke-width="3.2"/>
+    <path d="M43 218Q34 216 34 225L32 237Q32 242 39 243Q115 249 217 242Q225 241 224 233L222 222Q221 216 214 216Q127 225 43 218Z" fill="#58bfea" stroke="#102f29" stroke-width="6.4"/>
+    <path d="M48 226L48 234M61 227L61 235M74 228L74 236M87 229L87 237M100 229L100 237M113 229L113 237M126 229L126 237M139 229L139 237M152 229L152 237M165 228L165 236M178 228L178 236M191 227L191 235M204 226L204 234" fill="none" stroke="#1379b3" stroke-width="3.2"/>
+    <path d="M88 130C89 116 112 94 123 79Q128 72 134 79C149 97 169 115 168 133Q167 165 129 168C105 169 86 153 88 130Z" fill="url(#milk-blue)" stroke="#fff8e7" stroke-width="11"/>
+    <path d="M88 130C89 116 112 94 123 79Q128 72 134 79C149 97 169 115 168 133Q167 165 129 168C105 169 86 153 88 130Z" fill="url(#milk-blue)" stroke="#053d66" stroke-width="5"/>
+    <path d="M94 130Q99 116 112 105Q134 117 154 108Q169 130 156 144Q136 167 105 151Q93 144 94 130Z" fill="#32b7ec" opacity=".64"/>
+    <path d="M95 129Q101 134 108 133C116 131 110 122 107 119Q103 114 108 112Q114 109 116 117C120 130 129 125 134 113Q137 105 142 109C147 113 141 118 143 123Q145 128 151 124L159 119Q164 137 152 149Q133 168 108 153Q95 145 95 129Z" fill="#fff9e5"/>
+    <path d="M99 139Q114 153 130 151Q144 151 155 143Q150 155 134 158C119 161 103 153 99 139Z" fill="#b4e0e8"/>
+    <circle cx="126" cy="104" r="4.5" fill="#fffdf1"/>
+    <circle cx="153" cy="114" r="2.9" fill="#fffdf1"/>
+    <path d="M78 108L70 98M82 146L71 151M176 109L185 99M175 147L184 152" stroke="#3c9dd1" stroke-width="4.5" fill="none"/>
+  </g>
+</svg>

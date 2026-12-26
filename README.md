@@ -2,7 +2,7 @@
 
 **You have ₹400 and need 7 kg of atta. Which bags go in the basket?**
 
-[Open Tolu](https://tolu.ringback-cloud.workers.dev/) · [36-second film](https://youtu.be/7ed3ixH_aPA) · [हिन्दी में देखें](https://tolu.ringback-cloud.workers.dev/assets/launch-hi.mp4) · [Uncut shop in 77 seconds](https://tolu.ringback-cloud.workers.dev/demo/)
+[Open Tolu](https://tolu.ringback-cloud.workers.dev/) · [36-second film](https://youtu.be/7ed3ixH_aPA) · [हिन्दी में देखें](https://tolu.ringback-cloud.workers.dev/assets/launch-hi.mp4) · [Uncut shop in 77 seconds](https://tolu.ringback-cloud.workers.dev/demo/) · [Play the ₹160 family shop](https://tolu.ringback-cloud.workers.dev/family/)
 
 [![A ₹397 basket and a ₹516 bill. Tolu points to the extra 2 kg pack.](public/assets/share.jpg)](https://tolu.ringback-cloud.workers.dev/)
 
@@ -11,6 +11,7 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 | At the shop | Try it with sample data |
 | --- | --- |
 | Which bags should I buy? | [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta) finds 7 kg for ₹397. |
+| How much can I spend on tea? | [The 30-second family shop](https://tolu.ringback-cloud.workers.dev/family/?lang=hi) turns a Hindi voice message into three groceries. Try changing ₹64 to ₹69. |
 | Can I afford the whole list? | [My list](https://tolu.ringback-cloud.workers.dev/list/?demo=trip) keeps track of flour, milk and soap on a ₹500 budget. |
 | Why is the bill ₹119 higher? | [Bill Check](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) points to a second small bag on the receipt. |
 | What changes if a pack sells out? | [Try the shelf](https://tolu.ringback-cloud.workers.dev/practice/?round=milk) with two small cartons, then just one. |
@@ -30,7 +31,7 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 
 **Another person is doing the shopping?** Share the checklist from My list. They can paste the whole message into their own list, even in a different interface language. Tolu checks the format locally. It leaves completed or repeated items unselected, clears old prices and keeps the recipient’s own budget. Review up to 12 items at once. One Undo reverses the import.
 
-**Shopping before you know all the prices?** [Start a list](https://tolu.ringback-cloud.workers.dev/list/). Enter ₹160, two milk pouches at ₹31 each, soap at ₹34, and tea with its price blank. The known subtotal is ₹96. That leaves [up to ₹64 for tea](docs/field/tea-hi.png). Tick tea to enter its shelf price. A blank means unknown. Enter ₹0 only for a free item.
+**Shopping before you know all the prices?** [Try this list](https://tolu.ringback-cloud.workers.dev/list/?demo=tea) in a fresh tab or enter ₹160, two milk pouches at ₹31 each, soap at ₹34, and tea with its price blank. The known subtotal is ₹96. That leaves [up to ₹64 for tea](docs/field/tea-hi.png). Tick tea to enter its shelf price. A blank means unknown. Enter ₹0 only for a free item.
 
 **Only have the printed total?** Choose **Use my planned items** and type the amount. Tolu compares totals. A matching amount can still hide a missing item and an extra one. Review each line against the receipt and tick the confirmation before checking individual changes. Editing a line clears that confirmation.
 

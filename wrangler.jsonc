@@ -8,7 +8,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/mcp", "/assets/launch.mp4", "/assets/launch-hi.mp4", "/assets/walkthrough.mp4"]
+    "run_worker_first": ["/api/*", "/mcp", "/assets/launch.mp4", "/assets/launch-hi.mp4", "/assets/walkthrough.mp4", "/assets/family.mp4"]
   },
   "durable_objects": {
     "bindings": [{ "name": "QUOTA", "class_name": "Quota" }]

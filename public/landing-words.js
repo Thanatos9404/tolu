@@ -2,6 +2,7 @@
 // the printed shelf examples. The chosen audio sample has its own language.
 export const homeWords = {
   en: {
+    family:'The ₹160 grocery run',
     title:'Compare grocery packs and check your bill', home:'Tolu home', skip:'Skip to main content',
     main:'Main', how:'How it works', myList:'My list', languages:'Languages', privacy:'Privacy',
     pageLang:'Page language', watch:'Watch demo', lead:'Pay less for', focus:'groceries.',
@@ -30,6 +31,7 @@ export const homeWords = {
     filmError:'This video couldn’t play. Check your connection or try the example below.'
   },
   hi: {
+    family:'₹160 का किराना',
     title:'राशन के पैकेटों के दाम मिलाएँ और बिल जाँचें', home:'Tolu का मुख्य पन्ना', skip:'मुख्य भाग पर जाएँ',
     main:'मुख्य मेन्यू', how:'कैसे काम करता है', myList:'मेरी सूची', languages:'भाषाएँ', privacy:'गोपनीयता',
     pageLang:'पन्ने की भाषा', watch:'डेमो देखें', lead:'राशन पर', focus:'पैसे बचाएँ।',
@@ -58,6 +60,7 @@ export const homeWords = {
     filmError:'वीडियो नहीं चल पाया। इंटरनेट जाँचें या नीचे का उदाहरण आज़माएँ।'
   },
   bn: {
+    family:'মুদির দোকানে ₹160-র বাজার',
     title:'মুদির প্যাকেটের দাম তুলনা করুন আর বিল মিলিয়ে নিন', home:'Tolu-র প্রথম পাতা', skip:'মূল অংশে যান',
     main:'মূল মেনু', how:'কীভাবে কাজ করে', myList:'আমার তালিকা', languages:'ভাষা', privacy:'গোপনীয়তা',
     pageLang:'পাতার ভাষা', watch:'ডেমো দেখুন', lead:'বাজারে', focus:'খরচ কমান।',
@@ -86,6 +89,7 @@ export const homeWords = {
     filmError:'ভিডিও চালানো যায়নি। ইন্টারনেট দেখুন বা নিচের উদাহরণটি দেখুন।'
   },
   gu: {
+    family:'કરિયાણાની દુકાને ₹160ની ખરીદી',
     title:'કરિયાણાનાં પેકના ભાવ સરખાવો અને બિલ તપાસો', home:'Tolu · મુખ્ય પાનું', skip:'મુખ્ય ભાગ પર જાઓ',
     main:'મુખ્ય મેનુ', how:'કેવી રીતે કામ કરે છે', myList:'મારી યાદી', languages:'ભાષાઓ', privacy:'ગોપનીયતા',
     pageLang:'પાનાની ભાષા', watch:'ડેમો જુઓ', lead:'કરિયાણામાં', focus:'બચત કરો.',
@@ -114,6 +118,7 @@ export const homeWords = {
     filmError:'વિડિયો ચાલી શક્યો નહીં. ઇન્ટરનેટ તપાસો અથવા નીચેનું ઉદાહરણ અજમાવો.'
   },
   kn: {
+    family:'ಕಿರಾಣಿ ಅಂಗಡಿಯಲ್ಲಿ ₹160ರ ಖರೀದಿ',
     title:'ದಿನಸಿ ಪ್ಯಾಕ್‌ಗಳ ಬೆಲೆ ಹೋಲಿಸಿ ಮತ್ತು ಬಿಲ್ ಪರಿಶೀಲಿಸಿ', home:'Tolu ಮುಖಪುಟ', skip:'ಮುಖ್ಯ ಭಾಗಕ್ಕೆ ಹೋಗಿ',
     main:'ಮುಖ್ಯ ಮೆನು', how:'ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ', myList:'ನನ್ನ ಪಟ್ಟಿ', languages:'ಭಾಷೆಗಳು', privacy:'ಗೌಪ್ಯತೆ',
     pageLang:'ಪುಟದ ಭಾಷೆ', watch:'ಡೆಮೊ', lead:'ದಿನಸಿ ಖರ್ಚು', focus:'ಕಡಿಮೆ ಮಾಡಿ.',
@@ -142,6 +147,7 @@ export const homeWords = {
     filmError:'ವಿಡಿಯೊ ಪ್ಲೇ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕೆಳಗಿನ ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ.'
   },
   ml: {
+    family:'₹160 കൊണ്ട് പലചരക്കുകടയിലേക്ക്',
     title:'പലചരക്ക് പാക്കുകളുടെ വില താരതമ്യം ചെയ്ത് ബിൽ പരിശോധിക്കാം', home:'Tolu മുഖപ്പേജ്', skip:'പ്രധാന ഭാഗത്തേക്ക് പോകുക',
     main:'പ്രധാന മെനു', how:'എങ്ങനെ ഉപയോഗിക്കാം', myList:'എന്റെ പട്ടിക', languages:'ഭാഷകൾ', privacy:'സ്വകാര്യത',
     pageLang:'പേജിന്റെ ഭാഷ', watch:'ഡെമോ', lead:'പലചരക്കിൽ', focus:'ലാഭിക്കാം.',
@@ -170,6 +176,7 @@ export const homeWords = {
     filmError:'വിഡിയോ കാണിക്കാനായില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കൂ അല്ലെങ്കിൽ താഴെയുള്ള ഉദാഹരണം നോക്കൂ.'
   },
   mr: {
+    family:'किराणा दुकानात ₹160 ची खरेदी',
     title:'किराणा पॅकचे दर पाहा आणि बिल तपासा', home:'Tolu चे मुख्य पान', skip:'मुख्य भागावर जा',
     main:'मुख्य मेनू', how:'कसे वापरायचे', myList:'माझी यादी', languages:'भाषा', privacy:'गोपनीयता',
     pageLang:'पानाची भाषा', watch:'डेमो पाहा', lead:'किराण्यावर', focus:'बचत करा.',
@@ -198,6 +205,7 @@ export const homeWords = {
     filmError:'व्हिडिओ दिसत नाही. इंटरनेट तपासा किंवा खालील उदाहरण पाहा.'
   },
   od: {
+    family:'କିରାନା ଦୋକାନରେ ₹160ର କିଣାକିଣି',
     title:'ସଉଦା ପ୍ୟାକ୍‌ର ଦାମ ମିଳାନ୍ତୁ ଓ ବିଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ', home:'Tolu ମୁଖ୍ୟ ପୃଷ୍ଠା', skip:'ମୁଖ୍ୟ ଅଂଶକୁ ଯାଆନ୍ତୁ',
     main:'ମୁଖ୍ୟ ମେନୁ', how:'କିପରି କାମ କରେ', myList:'ମୋ ତାଲିକା', languages:'ଭାଷା', privacy:'ଗୋପନୀୟତା',
     pageLang:'ପୃଷ୍ଠାର ଭାଷା', watch:'ଡେମୋ ଦେଖନ୍ତୁ', lead:'ସଉଦାରେ', focus:'ଟଙ୍କା ବଞ୍ଚାନ୍ତୁ।',
@@ -226,6 +234,7 @@ export const homeWords = {
     filmError:'ଭିଡିଓ ଚାଲିଲା ନାହିଁ। ଇଣ୍ଟରନେଟ୍ ଯାଞ୍ଚ କରନ୍ତୁ ବା ତଳେ ଥିବା ଉଦାହରଣ ଦେଖନ୍ତୁ।'
   },
   pa: {
+    family:'₹160 ਦਾ ਕਰਿਆਨਾ',
     title:'ਰਾਸ਼ਨ ਦੇ ਪੈਕਟਾਂ ਦੇ ਭਾਅ ਮਿਲਾਓ ਤੇ ਬਿੱਲ ਜਾਂਚੋ', home:'Tolu ਦਾ ਮੁੱਖ ਪੰਨਾ', skip:'ਮੁੱਖ ਹਿੱਸੇ ਉੱਤੇ ਜਾਓ',
     main:'ਮੁੱਖ ਮੀਨੂ', how:'ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ', myList:'ਮੇਰੀ ਸੂਚੀ', languages:'ਭਾਸ਼ਾਵਾਂ', privacy:'ਨਿੱਜਤਾ',
     pageLang:'ਪੰਨੇ ਦੀ ਭਾਸ਼ਾ', watch:'ਡੈਮੋ ਦੇਖੋ', lead:'ਰਾਸ਼ਨ ਉੱਤੇ', focus:'ਪੈਸੇ ਬਚਾਓ।',
@@ -254,6 +263,7 @@ export const homeWords = {
     filmError:'ਵੀਡੀਓ ਨਹੀਂ ਚੱਲੀ। ਇੰਟਰਨੈੱਟ ਜਾਂਚੋ ਜਾਂ ਹੇਠਲੀ ਮਿਸਾਲ ਅਜ਼ਮਾਓ।'
   },
   ta: {
+    family:'மளிகைக் கடையில் ₹160',
     title:'மளிகை விலைகளை ஒப்பிட்டு ரசீதைச் சரிபாருங்கள்', home:'Tolu முகப்பு', skip:'முக்கிய பகுதிக்குச் செல்க',
     main:'முக்கிய பட்டி', how:'எப்படி வேலை செய்கிறது', myList:'என் பட்டியல்', languages:'மொழிகள்', privacy:'தனியுரிமை',
     pageLang:'பக்கத்தின் மொழி', watch:'டெமோ', lead:'மளிகையில்', focus:'சேமிக்கலாம்.',
@@ -282,6 +292,7 @@ export const homeWords = {
     filmError:'காணொளியை இயக்க முடியவில்லை. இணையத்தைச் சரிபார்க்கவும் அல்லது கீழுள்ள உதாரணத்தைப் பார்க்கவும்.'
   },
   te: {
+    family:'కిరాణా దుకాణంలో ₹160తో సరుకులు',
     title:'కిరాణా ప్యాకెట్ల ధరలు పోల్చి బిల్లు తనిఖీ చేయండి', home:'Tolu ప్రధాన పేజీ', skip:'ప్రధాన భాగానికి వెళ్లండి',
     main:'ప్రధాన మెనూ', how:'ఎలా పని చేస్తుంది', myList:'నా జాబితా', languages:'భాషలు', privacy:'గోప్యత',
     pageLang:'పేజీ భాష', watch:'డెమో', lead:'కిరాణాపై', focus:'ఆదా చేయండి.',

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1080" height="1080">
+  <title>Emerald tea packet with a steaming cup of chai and tea leaves</title>
+  <defs>
+    <linearGradient id="tea-pack" x1="0" x2="1" y1=".4" y2=".4">
+      <stop stop-color="#07513d"/><stop offset=".17" stop-color="#187d49"/><stop offset=".46" stop-color="#0c7346"/><stop offset=".9" stop-color="#08513e"/><stop offset="1" stop-color="#043b33"/>
+    </linearGradient>
+    <linearGradient id="tea-foil" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#b45428"/><stop offset=".17" stop-color="#f0a25b"/><stop offset=".30" stop-color="#ffd593"/><stop offset=".53" stop-color="#cd6c31"/><stop offset=".78" stop-color="#ffb56e"/><stop offset="1" stop-color="#aa4e2c"/>
+    </linearGradient>
+    <linearGradient id="tea-sky" x1="0" x2=".23" y1="0" y2="1">
+      <stop stop-color="#bd4825"/><stop offset=".52" stop-color="#f18833"/><stop offset=".95" stop-color="#ffbf5d"/>
+    </linearGradient>
+    <linearGradient id="tea-cup" x1="0" x2=".94" y1=".1" y2=".7">
+      <stop stop-color="#fff3d1"/><stop offset=".37" stop-color="#fffdf2"/><stop offset=".81" stop-color="#ffdfa1"/><stop offset="1" stop-color="#d88752"/>
+    </linearGradient>
+    <linearGradient id="tea-leaf" x1=".2" x2=".8" y1="0" y2=".8">
+      <stop stop-color="#c8e93e"/><stop offset=".47" stop-color="#8dc93e"/><stop offset="1" stop-color="#32a64d"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M47 32L53 24L191 25L211 45L217 213L192 235L44 234L37 207L41 48Z" fill="url(#tea-pack)" stroke="#102b20" stroke-width="6.7"/>
+    <path d="M183 35L204 38L218 53L220 211L189 234L181 191Z" fill="#074532" stroke="#102b20" stroke-width="6.4"/>
+    <path d="M187 45L206 62L209 196L190 212Z" fill="#1a6041"/>
+    <path d="M189 50L197 69L202 192L191 205Z" fill="#228353" opacity=".65"/>
+    <path d="M183 41L207 42L218 52L218 75L183 64Z" fill="#ab5529" stroke="#142f20" stroke-width="4"/>
+    <path d="M186 52L212 60" stroke="#fdad5b" stroke-width="4" fill="none"/>
+    <path d="M184 197L218 187L219 211L189 234Z" fill="#9e4927" stroke="#122d20" stroke-width="4"/>
+    <path d="M38 47L46 34L183 28L190 233L44 234L37 216Q39 185 38 135Q34 88 38 47Z" fill="url(#tea-pack)" stroke="#102b20" stroke-width="6.7"/>
+    <path d="M39 49L50 25L184 24L187 69Q119 53 39 73Z" fill="url(#tea-foil)"/>
+    <path d="M40 76Q111 58 186 72M41 193Q124 205 186 191" stroke="#efaa53" stroke-width="3.5" fill="none"/>
+    <path d="M39 198Q112 213 188 196L189 225L41 228Z" fill="url(#tea-foil)"/>
+    <path d="M51 37L76 34L54 52L43 47M167 43L184 55L181 28L140 36" fill="#864225" opacity=".65"/>
+    <path d="M48 48Q44 65 47 92L49 193L53 209Q67 220 64 207Q51 137 62 58L71 42Z" fill="#ffebac" opacity=".17"/>
+    <path d="M181 47L169 83L178 170L165 213L188 222Z" fill="#011d1c" opacity=".25"/>
+    <path d="M38 47L46 34L183 28L190 233L44 234L37 216Q39 185 38 135Q34 88 38 47Z" fill="none" stroke="#102b20" stroke-width="6.7"/>
+    <path d="M51 39L65 48M174 36L159 50M52 215L73 212M179 214L162 209" fill="none" stroke="#75381c" stroke-width="3.6"/>
+    <path d="M47 14Q48 9 53 10L194 13Q200 13 199 18L198 31Q198 36 191 36L50 34Q45 34 46 29Z" fill="url(#tea-foil)" stroke="#102b20" stroke-width="6.4"/>
+    <path d="M61 17L61 26M73 17L73 26M85 18L85 26M97 18L97 26M109 18L109 26M121 18L121 27M133 19L133 27M145 19L145 27M157 19L157 27M169 19L169 28M181 19L181 28" stroke="#73351a" stroke-width="2.8" opacity=".69"/>
+    <path d="M43 218L184 217Q191 217 191 223L192 235Q192 241 186 241L44 242Q38 242 38 236L37 224Q37 218 43 218Z" fill="url(#tea-foil)" stroke="#102b20" stroke-width="6.5"/>
+    <path d="M53 226L53 234M65 226L65 234M77 226L77 234M89 226L89 234M101 226L101 234M113 225L113 233M125 225L125 233M137 225L137 233M149 225L149 233M161 225L161 233M173 225L173 233" stroke="#7f3a20" stroke-width="2.8" opacity=".71"/>
+    <circle cx="111" cy="131" r="62" fill="url(#tea-sky)" stroke="#083a2c" stroke-width="5.2"/>
+    <circle cx="111" cy="131" r="59" fill="none" stroke="#ffca79" stroke-width="3.8"/>
+    <path d="M85 77Q99 69 110 69Q126 67 139 77L131 87L103 92Z" fill="#ad4628" opacity=".35"/>
+    <path d="M53 115Q57 94 74 83M164 107Q169 118 170 129" stroke="#fff3c5" stroke-width="3.5" fill="none"/>
+    <g fill="#ffe9b5">
+      <path d="M94 117C106 108 74 101 91 85Q99 78 99 83C84 100 116 105 94 117Z"/>
+      <path d="M113 114C123 100 93 92 112 73Q119 67 119 71C106 89 138 102 113 114Z"/>
+      <path d="M131 115C145 104 117 94 135 85Q140 82 140 86C131 96 153 104 131 115Z"/>
+      <path d="M75 96Q76 104 83 104Q75 105 74 112Q73 104 66 104Q73 103 75 96ZM148 110Q150 116 155 116Q150 117 148 122Q147 117 142 116Q147 115 148 110Z"/>
+    </g>
+    <path d="M59 163Q108 156 161 162Q168 162 165 168Q160 179 114 181Q67 181 57 170Q54 164 59 163Z" fill="url(#tea-cup)" stroke="#263021" stroke-width="4.8"/>
+    <path d="M139 131Q168 116 165 137Q162 151 140 153" fill="none" stroke="#252d1d" stroke-width="13"/>
+    <path d="M139 131Q168 116 165 137Q162 151 140 153" fill="none" stroke="#fff6d9" stroke-width="6"/>
+    <path d="M65 125Q67 167 101 169L114 169Q140 169 147 124Z" fill="url(#tea-cup)" stroke="#213425" stroke-width="5"/>
+    <path d="M80 138Q86 155 103 159" stroke="#fff" stroke-width="5" fill="none"/>
+    <path d="M137 144Q131 164 110 166Q125 158 128 143Z" fill="#e59f61"/>
+    <ellipse cx="106" cy="125" rx="41" ry="10" fill="#fff8dc" stroke="#2b301e" stroke-width="4.7"/>
+    <ellipse cx="106" cy="126" rx="34.3" ry="6.4" fill="#88421b"/>
+    <path d="M78 128Q109 120 138 127Q127 132 104 132Q86 132 78 128Z" fill="#c76d2e"/>
+    <path d="M81 127Q89 125 102 125" stroke="#ffce7b" stroke-width="3" fill="none"/>
+    <path d="M133 214Q113 184 149 155Q156 181 151 196Z" fill="url(#tea-leaf)" stroke="#153922" stroke-width="5.6"/>
+    <path d="M139 197Q149 150 183 148Q186 186 143 205Z" fill="url(#tea-leaf)" stroke="#143720" stroke-width="5.8"/>
+    <path d="M137 206Q156 173 205 173Q227 174 242 161Q242 205 199 220Q168 232 137 206Z" fill="url(#tea-leaf)" stroke="#112f23" stroke-width="6.3"/>
+    <path d="M143 209C178 196 215 207 238 169Q224 212 196 218Q165 227 143 209Z" fill="#30974c"/>
+    <path d="M129 224Q139 195 139 179M137 210Q147 187 168 167M138 209Q147 203 173 200Q201 197 220 183M167 201L180 187M189 196L202 207M151 187L153 176" stroke="#215a2d" stroke-width="4.3" fill="none"/>
+    <path d="M172 185Q190 177 211 179" stroke="#d6f278" stroke-width="3.5" fill="none"/>
+    <path d="M126 226L139 206" stroke="#183723" stroke-width="6.3" fill="none"/>
+  </g>
+</svg>

@@ -24,7 +24,7 @@ function updateMix(mix) {
 // Preserve demo, note and other route flags when handing a shopper to a tool.
 // The separate voice sampler always follows its own selection.
 const toolLinks = [...document.links].filter(a => a.id !== 'language-link' &&
-  a.origin === location.origin && ['/packs/', '/list/', '/bill/'].includes(a.pathname));
+  a.origin === location.origin && ['/packs/', '/list/', '/bill/', '/family/'].includes(a.pathname));
 
 function renderLanguage(choice) {
   const code = choice || 'en';

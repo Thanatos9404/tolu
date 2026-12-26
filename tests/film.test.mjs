@@ -3,7 +3,8 @@ import { strict as assert } from 'node:assert';
 import { stat, readFile } from 'node:fs/promises';
 import { films, rangeOf, serveFilm, sliceStream } from '../src/film.js';
 
-test('All three videos are routed and sized for seeking', async () => {
+test('All released videos are routed and sized for seeking', async () => {
+  assert.equal(Object.keys(films).length,4);
   const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url)));
   for (const [path, expected] of Object.entries(films)) {
     assert.equal((await stat(new URL('../public' + path, import.meta.url))).size, expected);

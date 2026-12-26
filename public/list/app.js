@@ -4,6 +4,7 @@ import { checkedList, emptyList, forBill, listText, money, oneLess, readList, ta
 import { listWords, localItem } from './words.js';
 import { mountAssist } from '../lib/assist.js';
 import { shoppingNotes } from './note.js';
+import { familyErrand, shelfChoices } from '../lib/errand.js';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
@@ -469,7 +470,11 @@ mountLanguages($('language'), () => { localize(); render(); });
 localize();
 const start = new URL(location.href);
 if (start.searchParams.has('demo')) {
-  if (start.searchParams.get('demo') === 'trip' && !list.items.length && !problem) commit(starter());
+  const demo = start.searchParams.get('demo');
+  if (demo === 'trip' && !list.items.length && !problem) commit(starter());
+  if (Object.hasOwn(shelfChoices,demo) && !list.items.length && list.budget===null && !problem) {
+    commit(familyErrand(getLang(),demo));
+  }
   start.searchParams.delete('demo');
   history.replaceState(history.state, '', start);
 }

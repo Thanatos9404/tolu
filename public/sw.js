@@ -1,6 +1,8 @@
-const CACHE='tolu-2026.12.26-v16';
+const CACHE='tolu-2026.12.26-v17';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
+  '/family/','/family/app.js','/family/family.css','/family/family-words.js','/lib/errand.js',
+  '/family/milk.svg','/family/tea.svg','/family/soap.svg','/family/cover.jpg',
   '/demo/','/demo/demo.css','/demo/app.js','/assets/share.jpg',
   '/practice/','/practice/shop.css','/practice/shop.js','/lib/practice.js','/assets/milk-carton.svg',
   '/list/shared-note.js','/list/note-words.js','/list/note.js','/list/note.css','/lib/note-list.js',

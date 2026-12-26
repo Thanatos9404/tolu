@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1080" height="1080">
+  <title>Pink soap sliding from a flowered wrapper</title>
+  <defs>
+    <linearGradient id="soap-edge" x1=".4" x2=".6" y1=".1" y2=".9">
+      <stop stop-color="#fb6871"/><stop offset=".54" stop-color="#df485d"/><stop offset="1" stop-color="#a03644"/>
+    </linearGradient>
+    <linearGradient id="soap-top" x1=".22" x2=".72" y1="0" y2="1">
+      <stop stop-color="#ffbeb4"/><stop offset=".36" stop-color="#ff9386"/><stop offset=".73" stop-color="#ff7064"/><stop offset="1" stop-color="#e65260"/>
+    </linearGradient>
+    <linearGradient id="soap-foil" x1="0" x2="1" y1=".25" y2=".25">
+      <stop stop-color="#f1a974"/><stop offset=".10" stop-color="#fff3cf"/><stop offset=".43" stop-color="#fffbed"/><stop offset=".88" stop-color="#ffe1b3"/><stop offset="1" stop-color="#e79564"/>
+    </linearGradient>
+    <linearGradient id="soap-bubble" x1=".3" x2=".75" y1="0" y2="1">
+      <stop stop-color="#fbffff"/><stop offset=".3" stop-color="#b9f6ff"/><stop offset=".77" stop-color="#71dce0"/><stop offset="1" stop-color="#c5e9f6"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(30 128 128)">
+      <path d="M55 117Q57 107 65 106L78 108L101 133L165 111L185 103L198 109L204 122L200 143L57 154Z" fill="#a43c3e" stroke="#113027" stroke-width="6"/>
+      <path d="M130 33C177 32 193 43 194 75L193 170Q193 196 159 197L112 198Q75 198 70 165L68 73Q69 41 101 36Z" fill="url(#soap-edge)" stroke="#122f29" stroke-width="7"/>
+      <path d="M101 26Q137 22 157 29Q181 35 180 71L177 157Q176 185 151 188L100 188Q68 186 67 159L66 67Q65 29 101 26Z" fill="url(#soap-top)" stroke="#122f29" stroke-width="6.7"/>
+      <path d="M78 73Q75 39 111 37Q128 35 147 39" stroke="#fff1dc" stroke-width="7" fill="none"/>
+      <path d="M79 85L79 92" stroke="#fff1dc" stroke-width="6.5"/>
+      <path d="M162 50Q173 66 166 109" stroke="#e04e59" stroke-width="6" fill="none" opacity=".72"/>
+      <path d="M100 72C109 58 129 56 140 64Q150 72 146 85Q140 100 117 100C100 101 89 88 100 72Z" fill="#ff9388" stroke="#df5860" stroke-width="4.2"/>
+      <path d="M100 97C114 111 139 102 146 95" stroke="#ffbdac" stroke-width="4.2" fill="none"/>
+      <path d="M109 78Q114 85 125 83Q134 81 138 74" stroke="#ffdfcb" stroke-width="5" fill="none"/>
+      <path d="M67 110L108 118L136 110L149 115L162 109L187 119L188 139L67 171Z" fill="#b5334a" opacity=".47"/>
+      <path d="M53 116L66 111L92 118L108 115L125 121L132 114L144 119L157 111L180 121L186 131L181 208L176 221L70 225L56 216Z" fill="url(#soap-foil)" stroke="#112f28" stroke-width="6.4"/>
+      <path d="M181 122L195 117L201 107Q204 104 206 111L201 204Q199 214 177 221Z" fill="#e49563" stroke="#112f28" stroke-width="6.1"/>
+      <path d="M186 135L195 128L192 192L184 201Z" fill="#bd6245" opacity=".67"/>
+      <path d="M59 165Q84 175 115 161C139 150 162 150 182 163L179 209Q154 201 124 211L61 215Z" fill="#ff735a"/>
+      <path d="M59 184Q87 189 120 173Q159 159 181 178L179 202Q141 194 116 202L60 211Z" fill="#e45047"/>
+      <path d="M58 206Q91 209 125 199Q144 192 180 201L178 219Q149 226 61 219Z" fill="url(#soap-foil)"/>
+      <path d="M54 119L57 215Q57 224 70 224Q124 228 176 221L182 125" fill="none" stroke="#113027" stroke-width="6.4"/>
+      <path d="M60 119L70 132M91 120L100 137M157 114L149 128M176 126L164 141M173 216L149 208M64 219L82 209" fill="none" stroke="#c28758" stroke-width="3.4"/>
+      <path d="M74 143L74 165M75 176L76 187" stroke="#fff9d8" stroke-width="6" opacity=".63"/>
+      <g transform="translate(120 170)">
+        <path d="M-15 12Q-42 14-43-13Q-16-14-15 12Z" fill="#52b963" stroke="#184431" stroke-width="4.4"/>
+        <path d="M18 17Q24-7 47-6Q44 21 18 17Z" fill="#71c964" stroke="#184431" stroke-width="4.4"/>
+        <path d="M-9-14C-10-38 17-40 14-15C37-24 39 5 20 6C35 26 8 35 1 18C-10 39-32 24-20 5C-39 0-29-27-9-14Z" fill="#fff8d7" stroke="#193b2e" stroke-width="4.6"/>
+        <circle cx="1" cy="1" r="10" fill="#ffc435" stroke="#70441e" stroke-width="3.7"/>
+        <path d="M-3-1Q-1-5 2-4" fill="none" stroke="#ffefa9" stroke-width="3.4"/>
+      </g>
+    </g>
+    <g fill="url(#soap-bubble)" stroke="#133a36" stroke-width="5">
+      <circle cx="53" cy="64" r="22"/>
+      <circle cx="76" cy="26" r="10"/>
+      <circle cx="209" cy="162" r="21"/>
+      <circle cx="226" cy="134" r="10"/>
+      <circle cx="219" cy="204" r="9"/>
+    </g>
+    <g stroke="#ffffff" stroke-width="5.4" fill="none">
+      <path d="M40 64Q41 53 51 51M197 161Q199 151 207 150"/>
+      <path d="M72 25L75 22M222 133L225 130M216 202L218 200" stroke-width="3.8"/>
+    </g>
+    <path d="M62 70Q60 74 56 76M219 165Q218 171 212 173" stroke="#f1ffe2" stroke-width="4" fill="none"/>
+    <path d="M34 95L34 105M29 100L39 100M186 194L186 207M180 200L192 200" stroke="#199597" stroke-width="4.5" fill="none"/>
+  </g>
+</svg>
