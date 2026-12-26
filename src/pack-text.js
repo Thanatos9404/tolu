@@ -1,4 +1,5 @@
 import { normalDigits, standardUnit } from '../public/lib/audit.js';
+import { shelfSignal } from './shelf-signals.js';
 
 // Only normalize a literal amount next to a known unit. Keep the shopper's
 // original transcript in the browser for comparison. Never infer a price.
@@ -55,14 +56,44 @@ export function guardMeasures(draft, evidence) {
   };
 }
 
+// A family size or serving count is not a weight or volume. When each
+// explicit measure is already used by a pack, a model's extra target has
+// no independent source. Retain requests like 'half a kilo' or 'one litre'
+// where the unit appears in words as well as next to the pack sizes.
+export function onlyShelfSizes(draft,{text,measures}){
+  if (!draft.need || !['g','ml'].includes(draft.unit) ||
+      draft.offers.length!==measures.length || !measures.length) return false;
+  const names=[...text.matchAll(/[\p{L}\p{M}]+(?:\.[\p{L}\p{M}]+)*/gu)];
+  let count=0;
+  for (const [word] of names){
+    const code=standardUnit(word);
+    if (code&&units[code][0]===draft.unit)count++;
+    else if(draft.unit==='g' && /^kilos?$/i.test(word))count++;
+    else if (!code && word.length>3) {
+      // A declined or compound word can contain a unit without being a
+      // literal label. Keep the shopper's words and avoid a false block.
+      for(let end=3;end<Math.min(word.length,24);end++){
+        const prefix=standardUnit(word.slice(0,end));
+        if(prefix&&units[prefix][0]===draft.unit)return false;
+      }
+    }
+  }
+  if (count!==measures.length)return false;
+  const sizes=draft.offers.map(o=>o.size).sort((a,b)=>a-b);
+  return measures.every(m=>m.unit===draft.unit) &&
+    measures.map(m=>m.n).sort((a,b)=>a-b).every((n,i)=>n===sizes[i]);
+}
+
 // An extraction can look complete even though the original contains a
 // second unit, an unavailable pack or another currency amount. These checks
 // can only ask a question. They never insert numbers into a shopping plan.
 export function guardNote(draft,{text,measures}) {
   const hold=review=>({...draft,caution:true,review});
+  const signal=shelfSignal(text);
+  if (signal)return hold(signal);
   const dimensions=new Set(measures.map(m=>m.unit).filter(unit=>unit!=='pcs'));
   if (dimensions.size>1 || (dimensions.size===1 && draft.unit && !dimensions.has(draft.unit)))
-    return hold('unit');
+    return hold(dimensions.size>1&&draft.unit==='pcs'?'mixed':'unit');
   // Count spelled-out units as well when the transcript itself raises
   // doubt, e.g. 'grams or millilitres?' without a number beside both.
   if (draft.review==='unit'||/(?:\bor\b|की|या|અથવા|किंवा)/iu.test(text)) {
@@ -87,7 +118,7 @@ export function guardNote(draft,{text,measures}) {
   }
   // A missing budget sometimes comes back as a zero. Do not treat the
   // shopper as having no money or silently change a possible zero to infinity.
-  if (draft.budget===0&&!/(?:^|[^\d.])0(?:\.00?)?(?![\d.])|\bzero\b|शून्य|शुन्य|જીરો/iu.test(text))
+  if (draft.budget===0&&!/(?:^|[^\d.])0(?:\.00?)?(?!\d|\.\d)|\bzero\b|शून्य|शुन्य|જીરો/iu.test(text))
     return hold('budget');
   const amounts=new Set(draft.offers.map(o=>o.price));
   if (draft.budget!=null) amounts.add(draft.budget);
@@ -103,6 +134,7 @@ export function guardNote(draft,{text,measures}) {
     if (cap && draft.budget!==value && !correction) return hold('budget');
     if (!amounts.has(value) && !correction) return hold('price');
   }
+  if (onlyShelfSizes(draft,{text,measures}))return hold('amount');
   // Generic product/unit/amount guesses alone were noisy in our first
   // offline evaluation. Keep them as visible, explicit review prompts
   // when the fields are complete. Missing values and Prism still block.

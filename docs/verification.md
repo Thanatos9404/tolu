@@ -20,6 +20,12 @@ Two private Sarvam applications also used the deployed MCP endpoint. [One Hindi 
 
 The [multilingual text check](../tests/language-bench/) records the pilot error and the effect of the unit normalization change. Both predictions files can be scored locally. The scope is one synthetic flour request per language, with the offers in different orders, using 14 numeral sets in total.
 
+## When to ask someone instead
+
+The [shelf-note evaluation](../tests/shelf-bench/) separates an initial pass, development work and 20 previously unseen requests. The unseen set gave twelve exact answers for twelve complete notes. Seven of eight unclear notes stopped. The last one asked about breakfast for a household of four. A model invented a 2 kg target. Tolu now asks for the missing weight. Recorded mistakes stay in the repo, so the effect of a local change can be checked without credits.
+
+Try pasting **Rice for 4 people. 1 kg costs ₹56, 500 g costs ₹30.** in Pack Picker. Enter a minimum of 2 kg or use the manual form. Two large bags cost ₹112. The original note can be visible for reference while typing and is discarded when leaving the page. Live readings can change. A shelf photograph supplies no personal budget or shopping target.
+
 ## Reproduce the decisions
 
 | Starting point | Change | Expected result |
@@ -33,7 +39,7 @@ The [multilingual text check](../tests/language-bench/) records the pilot error 
 
 ## Exercise the release without credits
 
-Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm test`, start `npm run dev` in its own terminal, then run the three browser commands in the repository root.
+Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm test`, start `npm run dev` in its own terminal, then run the browser commands below from the repository root.
 
 | Check | What is covered |
 | --- | --- |
@@ -42,6 +48,9 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:practice` | English and Hindi, four shelf scenarios, six widths including 320 pixels, keyboard controls and offline handoff without overwriting an earlier draft. |
 | `npm run test:counter` | 265 layouts of the shopkeeper card across 11 languages, 6 widths, keyboard navigation, offline use, partial purchases and absence of household budget or unrecognized free text. |
 | `npm run test:readout` | 10 browser checks of partial quantities, changed budgets and bills, interrupted playback, service limits and offline captions in 11 languages. The numeric formatter runs locally. Network speech and audio playback are simulated. |
+| `npm run test:questions` | Ten different clarification screens in each of 11 interface languages, keyboard focus, manual stock entry, undo, corrected note and privacy of the original. |
+| `npm run test:shelf` | 79 recorded drafts run through the mobile UI with current local checks. This includes 58 comparisons, 20 incomplete or unsupported requests and one complete request held for an uncertain budget. No upstream requests. |
+| `npm run test:cashier` | Offline checkout and back navigation, 23 fixed questions, 172 layouts and mixed script confirmations. Tests also check hiding household totals and free text on the private card. |
 | `npm run test:dialogs` | 22 assistance flows, 154 layout states and 44 simulated responses. These check the interface, not provider accuracy. |
 | `npm run test:demo` | Playback and chapters from 320 to 1,360 CSS pixels, English captions, offline transcript and a route back to the calculator. |
 | `python -m unittest discover -s integrations/studio` | Five offline dubbing tests covering configuration, request handling and resumption. |

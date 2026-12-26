@@ -26,6 +26,8 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 
 **Noisy counter?** Choose **Show shopkeeper** in [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?round=tight&lang=hi). Switch the card to the language the shopkeeper reads. The large print shows just the selected packs, quantity, prices, total and a short question. It marks a partial purchase. Your budget, balance and any custom text stay off the card. Closing it returns to the full comparison. Keep your phone in your hand.
 
+**Showing a bill at the counter?** Open [the ₹516 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta), then **Show cashier**. It shows just line 2, the planned and billed counts, and the ₹119 line difference. Choose a polite question in any of 22 scheduled Indian languages or English, even without connectivity after first load. If the match is ambiguous, the card stays hidden.
+
 **Changed your mind?** Add the [₹397 plan](https://tolu.ringback-cloud.workers.dev/packs/?round=atta) to your list. Go back to Pack Picker, lower the budget to ₹390 and add the revised plan. The list shows **Replace · ₹357** and **Keep both · ₹754** before you decide. Undo brings back the previous list. A ticked pack stays put until you untick it.
 
 **Try a change of plan.** [Pick the packs yourself](https://tolu.ringback-cloud.workers.dev/practice/) in Hindi or English. Tap the large bag and see how the lowest rate per kilo can cost more than you have. Try ₹390, then see what changes when the last small carton of milk sells out. These four practice situations work offline once cached.
@@ -53,8 +55,8 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). With Google Chrome installed, run
 | Say the sizes, prices and budget | [Saaras v4](src/sarvam.js) transcribes a short voice note. The shopper edits the transcript before extraction. |
 | Read out a receipt | [Dictate](src/sarvam.js) keeps line breaks and repeated items for a second look. |
 | Turn words into rows | [Sarvam 105B Conversations](src/sarvam.js) produces constrained JSON. A rupee and paise normalizer preserves “501 रुपये 50 पैसे” as ₹501.50. |
-| Check for a catch | [Sarvam Prism](src/sarvam.js) looks for conditional prices and mixed goods in pack text. Inspect the offer before comparing. |
-| Photograph the shelf | A separate [Token Factory vision call](src/sarvam.js) reads the pack labels. Tolu asks for the required amount if it is missing. |
+| Check for a catch | [Sarvam Prism](src/sarvam.js) looks for conditional prices and mixed goods in pack text. For incomplete or conditional offers, Tolu asks a [specific question](public/lib/questions.js) and keeps the original note available for correction. |
+| Photograph the shelf | A separate [Token Factory vision call](src/sarvam.js) reads the pack labels. The shelf only supplies products, sizes and prices. The shopper enters the target and budget. |
 | Inspect a receipt | [Document AI Extract](src/sarvam.js) reads quantities, unit prices, fees and discounts. Source coordinates link results to the photo. |
 | Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js) translate fixed questions. One quantity question is [available offline](public/assets/cashier.json) in all 22 scheduled Indian languages plus English. |
 | Hear the result | [Bulbul](src/speech.js) reads a [short summary](public/lib/readout.js) of quantities, shortages, costs and bill differences. The exact 7 kg demonstration uses pre-generated audio. Offline, a text caption remains available to screen readers. |
@@ -65,6 +67,8 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). With Google Chrome installed, run
 The core interfaces and answer audio cover **Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and English**. The speech input selector and shopkeeper questions offer all 22 scheduled languages and English. Recognition and translation quality can vary. This is not a claim of native-speaker validation in every language. The [language tests](tests/languages.test.mjs) check script, menu, labels, captions and audio coverage.
 
 **What went wrong in Telugu?** In a [23-language text check](tests/language-bench/), one 2 kg bag came back as 1 kg. After standardizing units, all 23 specific examples produced the right quantities, offers and ₹397 plan. We kept both sets of results. The review screen lets you compare against the original note, and a size inconsistent with a fully specified list of weights needs to be filled in by hand.
+
+**What if the shopper never said how much?** In [20 unseen synthetic notes](tests/shelf-bench/), the revised reader preserved all 12 complete requests and held 7 of 8 unclear ones. The miss was breakfast for four people. The reader assumed 2 kg. Tolu now asks for the amount when every recognized measure is already accounted for by a pack. [Replay all 79 recorded responses](docs/verification.md) locally, including the original failure and its correction.
 
 The [read-only MCP tool](src/mcp.js) runs the same [pack calculation](public/lib/optimizer.js) as the browser. Both private agents use it. Their linked transcripts show synthetic tests. No phone number, assistant account or API key is required to [try the same decisions](https://tolu.ringback-cloud.workers.dev/practice/) yourself.
 
