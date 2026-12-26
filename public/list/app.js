@@ -1,4 +1,5 @@
 import { billLimits, lineAmount, parseMoney, parseQuantity } from '../lib/audit.js';
+import { weighReview } from '../lib/weigh-review.js';
 import { getLang, mountLanguages } from '../lib/language.js';
 import { checkedList, emptyList, forBill, listText, money, oneLess, readList, takePending, totals, writeList } from '../lib/list.js';
 import { listWords, localItem } from './words.js';
@@ -109,12 +110,13 @@ function grocery(row, index) {
     details.append(t.qty + ' ' + row.qty, make('span', 'price-tag', t.checkPrice));
     info.append(name, details);
   } else {
-    info.append(name, make('small', '', row.qty + ' × ' + money(row.price)));
+    const measure = row.weigh?.kind==='loose' ? ' kg' : '';
+    info.append(name, make('small', '', row.qty + measure + ' × ' + money(row.price)));
     const amount = make('strong', 'subtotal', money(lineAmount(row.qty, row.price)));
     li.classList.toggle('wide', amount.textContent.length > 7);
     label.append(amount);
   }
-  if (row.keepQty) info.append(make('small', 'kept-qty', t.qtyKept));
+  if (row.keepQty) info.append(make('small', 'kept-qty', row.weigh ? t.keepQty : t.qtyKept));
   edit.type = 'button';
   edit.setAttribute('aria-label', t.itemEdit + ' · ' + row.name);
   edit.append(icon('pencil'));
@@ -357,10 +359,14 @@ function openEditor(index, atShelf = false) {
   $('price').autofocus = picking;
   $('item').autofocus = !picking;
   $('qty').value = row ? String(row.qty) : '1';
+  // A price or quantity change in a weighed plan requires a fresh comparison.
+  for(const id of ['item','qty','price']) $(id).readOnly=!!row?.weigh;
+  $('keep-qty').disabled=!!row?.weigh;
   $('keep-qty').checked = row?.keepQty === true;
   $('save').textContent = picking ? t.saveTick : row ? t.done : t.add;
   clearEditError();
   linePreview();
+  if(row?.weigh)$('line-amount').textContent+=' · '+weighReview[getLang()].fixed;
   $('editor').showModal();
   $(picking ? 'price' : 'item').focus();
 }
@@ -380,6 +386,7 @@ $('item-form').addEventListener('input', () => { clearEditError(); linePreview()
 $('item-form').addEventListener('submit', event => {
   event.preventDefault();
   clearEditError();
+  if(list.items[editing]?.weigh){$('editor').close();return;}
   const name = picking ? list.items[editing].name : $('item').value.trim();
   if (!name) return showEditError('item', t.itemError);
   try {

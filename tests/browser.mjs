@@ -373,7 +373,7 @@ await test('denied-storage',async p=>{
 await test('digits',async p=>{
   const zeroes=[0x966,0x9e6,0xae6,0xa66,0xce6,0xd66,0xb66,0xbe6,0xc66,0x660,0x6f0,0xabf0,0x1c50];
   await go(p,'/packs/?demo=atta');const number=(n,z)=>String(n).replace(/\d/g,d=>String.fromCodePoint(z+Number(d)));
-  for(const z of zeroes){await p.fill('#need',number(7,z));await p.fill('#budget',number(400,z));await offer(p,0,'price').fill(number('119.50',z));await offer(p,1,'price').fill(number(278,z));await checkPack(p,'₹397.5');}
+  for(const z of zeroes){await p.fill('#need',number(7,z));await p.fill('#budget',number(400,z));await offer(p,0,'price').fill(number('119.50',z));await offer(p,1,'price').fill(number(278,z));await checkPack(p,'₹397.50');}
   await go(p,'/bill/');await field(p,0,'name').fill('आटा');
   for(const z of zeroes){await field(p,0,'qty').fill(number('2',z));await field(p,0,'price').fill(number('119.50',z));await p.fill('#total',number(239,z));await checkBill(p,'₹239');}
 });
@@ -383,9 +383,9 @@ await test('edge-packs',async p=>{
   await offer(p,0,'size').fill('1');await offer(p,0,'price').fill('0.01');await checkPack(p,'₹1,000');
   await p.fill('#need','100001');await p.click('#picker button[type=submit]');assert(await p.isVisible('#error'));
   await p.fill('#need','5');await offer(p,0,'price').fill('0.001');await p.click('#picker button[type=submit]');assert(await p.isVisible('#error'));
-  await offer(p,0,'price').fill('0.50');await checkPack(p,'₹2.5');
+  await offer(p,0,'price').fill('0.50');await checkPack(p,'₹2.50');
   await p.check('#limits');await offer(p,0,'limit').fill('0.5');await p.click('#picker button[type=submit]');assert(await p.isVisible('#error'));
-  await offer(p,0,'limit').fill('5');await checkPack(p,'₹2.5');
+  await offer(p,0,'limit').fill('5');await checkPack(p,'₹2.50');
   await p.fill('#budget','2.49');await checkPack(p,'₹2');assert.match(await txt(p,'#under'),/₹0.01/);
 });
 await test('handoff-variants',async p=>{

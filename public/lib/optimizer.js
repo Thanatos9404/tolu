@@ -45,6 +45,12 @@ function gcd(a, b) {
  * With no usable packs this is the empty basket. No plan is silently rounded.
  */
 export function solve(input) {
+  return packIndex(input).result;
+}
+
+// Query the existing pack table for different residual demands. Every query
+// is bounded by the original target, so a second DP is never needed.
+export function packIndex(input) {
   const { need, offers, budget = null } = input ?? {};
   validate(need, budget, offers);
 
@@ -170,16 +176,26 @@ export function solve(input) {
   });
   const withinBudget = best !== null && (budget === null || best.cost <= budget);
   const shortfall = !best ? null : withinBudget ? 0 : best.cost - budget;
-  let affordable = null;
-  if (budget !== null && !withinBudget) {
-    // The cheapest cost for at least d units never falls as d increases.
-    let lo = 0, hi = target;
+  function atLeast(amount, rank = 0) {
+    integer(amount, 0, need, 'Residual demand must be between zero and the original target.');
+    integer(rank, 0, 1, 'Only the first two results are retained.');
+    return plan(2 * Math.ceil(amount / step) + rank);
+  }
+  // Return the best full basket if possible. Otherwise return the most
+  // quantity that can be bought. A null cap means stock alone is binding.
+  function upToTarget(cap) {
+    if (cap != null) integer(cap, 0, limits.paise, 'Invalid budget.');
+    let lo = 0, hi = target + 1;
     while (lo + 1 < hi) {
-      const mid = Math.floor((lo + hi) / 2);
-      if (costs[2 * mid] <= budget) lo = mid;
+      const mid = Math.floor((lo + hi) / 2), cost = costs[2 * mid];
+      if (cost < Infinity && (cap == null || cost <= cap)) lo = mid;
       else hi = mid;
     }
-    affordable = plan(2 * lo);
+    return plan(2 * lo);
   }
-  return { best, runnerUp, singles, affordable, withinBudget, shortfall };
+  const affordable = budget !== null && !withinBudget ? upToTarget(budget) : null;
+  return {
+    result: { best, runnerUp, singles, affordable, withinBudget, shortfall },
+    atLeast, upToTarget
+  };
 }

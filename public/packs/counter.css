@@ -176,3 +176,12 @@ body:has(#counter-card[open]) > :not(#counter-card,.symbols) { visibility: hidde
   #counter-card[open] { position: static; height: auto; overflow: visible; padding: 0; background: white }
   .counter-slip { box-shadow: none }
 }
+
+/* Leave room for the per-kilo rate and the full question on small phones. */
+@media (max-width: 360px) and (max-height: 650px) {
+  #counter-card.weight-order .counter-top { gap: 6px }
+  #counter-card.weight-order .counter-top img { max-width: 56px }
+  #counter-card.weight-order .counter-tags span { padding: 3px 4px; margin-bottom: 4px; font-size: 13px }
+  #counter-card.weight-order #counter-name { font-size: 20px }
+  #counter-card.weight-order #counter-request { padding-inline: .6em; line-height: 1.38 }
+}

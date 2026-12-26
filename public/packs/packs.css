@@ -40,7 +40,9 @@
 .pack-buttons input{width:17px;height:17px;accent-color:#09744b;margin:0}
 .go-find,.to-bill,.plan-buttons button{border-radius:14px;justify-content:center;min-height:48px;padding:10px 16px;text-align:center;font-weight:800;font-size:15px;line-height:1.35}
 .go-find{margin-top:8px;color:white;background:#09744b;width:100%;box-shadow:0 3px 0 #065236}
-.go-find:hover,.to-bill:hover,.plan-buttons button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .go-find:hover,.to-bill:hover,.plan-buttons button:hover{filter:brightness(1.05)}
+}
 #plan-panel{overflow:hidden;background:#093e2e;border-radius:25px;box-shadow:0 8px 25px #0c442511;border:1px solid #124635}
 #plan-panel.warn{background:#513321;border-color:#513321}
 #plan-panel:focus{outline-offset:5px;outline-color:#148451}

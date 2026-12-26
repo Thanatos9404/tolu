@@ -49,6 +49,8 @@ Run `node integrations/verify.mjs` from this checkout with Node 22.13 or later. 
 | [Sarvam Voice Agents](integrations/voice/) · 7 kg atta | [₹400 budget](integrations/voice/Tolu-voice-400.jpg) buys 2 kg + 5 kg for ₹397. | [₹390 budget](integrations/voice/Tolu-voice-390.jpg) leaves a ₹7 gap. ₹357 buys 6 kg, still 1 kg short. |
 | [Sarvam Cowork](docs/cowork.md) · 1 L milk, ₹69 | [Two small cartons](integrations/cowork/Tolu-cowork-first.jpg) cost ₹68. | [Only one left](integrations/cowork/Tolu-cowork-shortfall.jpg). A litre now costs ₹80. ₹34 buys 500 ml, still 500 ml short. |
 
+**Do the Hindi replies match the calculator?** [Check four saved responses](integrations/replies.md) or run `node integrations/check-replies.mjs`. The offline test checks 38 numbers in selected phrases, including repeated quantities and the amounts still needed. It uses transcripts of the screenshots. It does not assess the sound of the speech.
+
 For a live calculator check, add `--public`. It makes six requests to [Tolu’s read-only endpoint](src/worker.js) and stops on any failure. Both modes replay sample numbers only. The screenshots document separate private runs. Voice Agents used a simulator. Cowork used the web app. The optional Managed Agents API attempt returned HTTP 403.
 
 [![A ₹397 basket and a ₹516 bill. Tolu points to the extra 2 kg pack.](public/assets/share.jpg)](https://tolu.ringback-cloud.workers.dev/)
@@ -72,6 +74,8 @@ For a live calculator check, add `--public`. It makes six requests to [Tolu’s 
 
 <details>
 <summary>Shopping with a list, a budget or a message from home</summary>
+
+**Sold loose too?** [Try the rice shelf](https://tolu.ringback-cloud.workers.dev/packs/?demo=rice). With ₹71, a 1 kg pack and 250 g loose cover dinner for ₹70.50. The shop must confirm its rate and weighing step. Tick the option to combine the two only if both suit you. [See how the comparison works](docs/buy-by-weight.md) and what changes at ₹70.
 
 **Buying more than one thing?** Choose **Add to my list** after a comparison, or open [the ₹493 trip](https://tolu.ringback-cloud.workers.dev/list/?demo=trip). Lower the budget to ₹480. Taking one fewer ₹31 carton would bring the list to ₹462, leaving ₹18. Choose **Reduce to 1** or **Keep 2**. You can undo either choice. The **Keep this quantity** checkbox in the item editor rules out suggestions to buy fewer. Tick items off and check just the ones in your bag. Share the shopping checklist without sending the family budget.
 
@@ -122,7 +126,7 @@ The [launch film](https://youtu.be/7ed3ixH_aPA) uses Sarvam’s latest TTS model
 - The [optimizer](public/lib/optimizer.js) runs locally. It finds the least expensive combination of whole packs using integer paise and whole grams, millilitres or pieces. It accounts for stock, excess and ties. [Tests](tests/optimizer.test.mjs) compare the results with exhaustive enumeration.
 - The [list](public/lib/list.js) uses the same line rounding as the bill. If the trip is over budget, it looks for the smallest one-unit change that would fit. It skips items already picked, fractional quantities and the last unit of each grocery.
 - The [bill engine](public/lib/audit.js) calculates charges, adjustments and totals separately from differences with the plan. It keeps repeated lines and asks before joining different names. [Similar labels](docs/verification.md#similar-labels-at-the-till) show why a shared weight or price is insufficient. [Receipt tests](tests/bill.test.mjs) cover fractional amounts, rounding and scripts.
-- **Limits** are six offers for one interchangeable grocery, up to 100 kg, 100 L or 100,000 pieces, 12 items per shopping note, 24 extracted receipt rows or 100 manually entered rows. Check brand, item, offer conditions and net quantity. A price calculator cannot tell which products are interchangeable.
+- **Limits** are six offers for one interchangeable grocery (up to five sealed sizes plus one loose option when weighing), up to 100 kg, 100 L or 100,000 pieces, 12 items per shopping note, 24 extracted receipt rows or 100 manually entered rows. Check brand, item, offer conditions and net quantity. A price calculator cannot tell which products are interchangeable.
 
 ## Privacy, hosting and cost controls
 

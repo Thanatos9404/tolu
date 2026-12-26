@@ -1,3 +1,4 @@
+import {checkedWeight,packSource,sameWeightSource} from './weigh-row.js';
 // A trip stays in this tab. Keep prices in integer paise and round each
 // extended line once, just as Bill Check does.
 import { audit, billLimits, BillError, lineAmount, thousandths } from './audit.js';
@@ -24,9 +25,14 @@ function rowsOf(items, fromPick = false) {
     const row = { name: name.trim(), qty, price, checked: fromPick ? false : item.checked };
     // A preference about budget suggestions belongs only to this list row.
     if (item.example === true) row.example = true;
+    if (item.weigh != null) {
+      row.weigh = checkedWeight(row,item.weigh);
+      row.keepQty = true;
+      return row;
+    }
     if (!fromPick && item.keepQty === true) row.keepQty = true;
     // Preset labels can change scripts. A shopper renaming one creates a normal custom row.
-    if (typeof item.presetKey === 'string' && /^(atta|milk|soap|cartons|flour)\/(g|ml|pcs)\/[1-9]\d{0,5}$/.test(item.presetKey)) {
+    if (typeof item.presetKey === 'string' && /^(atta|milk|soap|cartons|flour|rice)\/(g|ml|pcs)\/[1-9]\d{0,5}$/.test(item.presetKey)) {
       row.presetKey = item.presetKey;
     } else if (item.fromPicker === true && /\s\d+(?:\.\d{1,3})? (?:kg|g|ml|L|pcs)$/.test(row.name)) {
       row.fromPicker = true;
@@ -57,6 +63,15 @@ export function writeList(storage, list) {
   else storage.setItem(listKey, JSON.stringify(valid));
 }
 
+// Ordinary pack saves deduplicate individual rows. Doing that to a weighed
+// order could silently retain a loose line or just one of its packed sizes.
+export function guardWeighed(list,pick){
+  const protectedRows=list.items.filter(row=>row.weigh);
+  if(pick.some(row=>row.weigh||protectedRows.some(old=>sameWeightSource(old.weigh,packSource(row))))) {
+    throw new BillError('weighed','items');
+  }
+}
+
 // An accidental second tap must not double the bill. Count occurrences so
 // that two identical packs in the *same* comparison are still both included.
 export function savePick(storage, items) {
@@ -64,6 +79,7 @@ export function savePick(storage, items) {
     const pick = rowsOf(items, true);
     if (!pick.length) return false;
     const list = readList(storage);
+    guardWeighed(list,pick);
     const key = row => JSON.stringify([row.presetKey ? 'preset' : 'name', row.presetKey || row.name, row.qty, row.price]);
     const existing = new Map();
     for (const row of list.items) {
@@ -81,7 +97,7 @@ export function savePick(storage, items) {
       writeList(storage, list);
     }
     return true;
-  } catch { return false; }
+  } catch(error) { if(error?.code==='weighed')throw error; return false; }
 }
 
 // An entire revised comparison is different from another tap on the same
@@ -110,6 +126,7 @@ function possible(list,items) {
 export function revision(current, offered) {
   const list = checkedList(current), incoming = rowsOf(offered,true);
   if (!incoming.length) throw new BillError('rows','items');
+  guardWeighed(list,incoming);
   const key = family(incoming[0]);
   if (!key || incoming.some(row=>family(row)!==key)) return null;
   const previous = list.items.filter(row=>family(row)===key);
@@ -136,7 +153,7 @@ export function preparePick(storage, items) {
     // Leave the saved list unchanged until the shopper chooses on My list.
     storage.setItem(pendingKey,JSON.stringify(pick));
     return 'review';
-  } catch { return 'failed'; }
+  } catch(error) { if(error?.code==='weighed')throw error; return 'failed'; }
 }
 export function takePending(storage, current) {
   const raw=storage.getItem(pendingKey);
@@ -169,8 +186,8 @@ export function oneLess(list) {
   const { balance, total } = totals(list);
   if (balance === null || balance >= 0) return null;
   let choice = null;
-  list.items.forEach(({ qty, price, checked, keepQty }, index) => {
-    if (checked || keepQty === true || !Number.isInteger(qty) || qty < 2 || price < -balance) return;
+  list.items.forEach(({ qty, price, checked, keepQty, weigh }, index) => {
+    if (checked || weigh || keepQty === true || !Number.isInteger(qty) || qty < 2 || price < -balance) return;
     if (!choice || price < choice.price) choice = { index, qty: qty - 1, price, total: total - price };
   });
   return choice;
@@ -197,10 +214,11 @@ export function money(paise) {
 // cash and all storage metadata from the plain-text shopping checklist.
 export function listText(list, words) {
   const valid = checkedList(list);
-  const lines = valid.items.map(({ name, qty, price, checked }) => {
+  const lines = valid.items.map(({ name, qty, price, checked, weigh }) => {
     const label = (checked ? '☑ ' : '☐ ') + name.replace(/[\n\r\t]+/g, ' ') + ' · ';
     if (price === null) return label + words.qty + ' ' + qty + ' · ' + words.checkPrice;
-    return label + qty + ' × ' + money(price) + (qty === 1 ? '' : ' = ' + money(lineAmount(qty, price)));
+    const unit = weigh?.kind === 'loose' ? ' kg' : '';
+    return label + qty + unit + ' × ' + money(price) + (qty === 1 ? '' : ' = ' + money(lineAmount(qty, price)));
   });
   const { total, subtotal, unpriced } = totals(valid);
   if (unpriced) {

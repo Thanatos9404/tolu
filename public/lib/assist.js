@@ -1,6 +1,6 @@
 import { builtInNote, fixedQuestion, questionChoices, showQuestion } from './counter-questions.js';
 import { deviceVoice, recordingLabel } from './check-example.js';
-import { readout, offlineNotice } from './readout.js';
+import { readout, offlineNotice, packSpeechRequest } from './readout.js';
 import { helpWords } from './help-words.js';
 import { amountWords } from '../bill/amount-words.js';
 import { replayWords } from '../bill/replay-words.js';
@@ -535,7 +535,8 @@ export function bindSpeech(button,getData) {
   button.addEventListener('click',async()=>{
     if(active){stop();return;}
     if(!getData())return;
-    snapshot=current();const payload=JSON.parse(snapshot),token=new AbortController();
+    snapshot=current();const token=new AbortController();
+    let payload=JSON.parse(snapshot);
     active=token;old=[...button.childNodes];button.textContent=tr(9);button.setAttribute('aria-busy','true');
     status.classList.remove('bad');status.textContent=words().preparing;
     // Voice enumeration can complete asynchronously during a tap.
@@ -543,7 +544,8 @@ export function bindSpeech(button,getData) {
     let caption;
     try {
       let src;
-      if(payload.kind==='packs'&&payload.unit==='g'&&payload.need===7000&&payload.total===39700&&payload.budget===40000&&
+      if(payload.kind==='packs')payload=packSpeechRequest(payload);
+      if(payload.kind==='packs'&&payload.loose===undefined&&payload.unit==='g'&&payload.need===7000&&payload.total===39700&&payload.budget===40000&&
         payload.rows.length===2&&payload.rows.every(r=>r.count===1)&&payload.rows.map(r=>r.size).sort((a,b)=>a-b).join(',')==='2000,5000'){
         src='/assets/voice/'+payload.lang+'.mp3';
         caption=(await (await fetch('/assets/voice/atta.json')).json())[payload.lang];

@@ -1,0 +1,52 @@
+[
+  {
+    "round": "atta",
+    "source": "Voice Agents",
+    "image": "voice/Tolu-voice-400.jpg",
+    "fragments": [
+      "एक दो किलो वाला pack और एक पाँच किलो वाला pack",
+      "कुल सात किलो",
+      "cost तीन सौ सत्तानवे रुपये",
+      "तीन रुपये बच जाएंगे"
+    ]
+  },
+  {
+    "round": "tight",
+    "source": "Voice Agents",
+    "image": "voice/Tolu-voice-390.jpg",
+    "fragments": [
+      "सात किलो आटे के लिए आपको तीन सौ सत्तानवे रुपये चाहिए",
+      "budget से सात रुपये ज़्यादा",
+      "तीन सौ नब्बे रुपये के अंदर",
+      "तीन दो किलो वाले pack",
+      "कुल छह किलो",
+      "cost तीन सौ सत्तावन रुपये",
+      "एक किलो कम"
+    ]
+  },
+  {
+    "round": "milk",
+    "source": "Cowork",
+    "image": "cowork/Tolu-cowork-first.jpg",
+    "fragments": [
+      "2 × 500 ml @ ₹34 प्रत्येक = ₹68 में 1 L",
+      "₹69 के अंदर",
+      "₹1 बचेंगे",
+      "₹80 वाला 1 L"
+    ]
+  },
+  {
+    "round": "last",
+    "source": "Cowork",
+    "image": "cowork/Tolu-cowork-shortfall.jpg",
+    "fragments": [
+      "₹69 में आपको केवल 500 ml मिल सकता है",
+      "कमी: 500 ml",
+      "1 L पाने के लिए सबसे सस्ता विकल्प 1 L का पैक है जिसकी कीमत ₹80 है",
+      "बजट से ₹11 अधिक",
+      "1 × 500 ml @ ₹34",
+      "आइटम कुल: 500 ml (आंशिक) के लिए ₹34",
+      "बचा हुआ पैसा: ₹35"
+    ]
+  }
+]

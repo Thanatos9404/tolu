@@ -1,3 +1,5 @@
+import { weightRow } from '../lib/weigh-row.js';
+import { looseWords } from '../lib/loose-words.js';
 import { words as billWords } from '../bill/words.js';
 import { words as packWords } from '../packs/words.js';
 
@@ -253,9 +255,14 @@ const change = {
 // Only translate a preset identity created by Tolu. Never translate or
 // rewrite a name the shopper typed, including a renamed sample.
 export function localItem(row, code) {
+  if (row.weigh?.preset) {
+    const names=looseWords[code]||looseWords.en;
+    const local=weightRow({...row.weigh,source:row.weigh.preset==='rice'?names.rice:packWords(code).flour,label:names.weighed});
+    return {...row,name:local.name,weigh:local.weigh};
+  }
   if (!row.presetKey) return row;
   const t = packWords(code), [kind,unit,size] = row.presetKey.split('/');
-  const name = ['atta','flour'].includes(kind) ? t.flour : kind==='soap' ? t.soap : t.milk;
+  const name = ['atta','flour'].includes(kind) ? t.flour : kind==='soap' ? t.soap : kind==='rice' ? (looseWords[code]||looseWords.en).rice : t.milk;
   const whole = unit!=='pcs' && Number(size)>=1000;
   const measure = whole ? (unit==='g'?'kg':'L') : unit;
   const label = Number(size)/(whole?1000:1) + ' ' + t[measure];

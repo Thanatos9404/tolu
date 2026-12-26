@@ -1,6 +1,6 @@
 // A shopper picks one specific unpriced row. Only this tab knows its name,
 // quantity or budget. The URL is the same for every household.
-import { checkedList, pendingKey, readList, totals } from './list.js';
+import { checkedList, guardWeighed, pendingKey, readList, totals } from './list.js';
 import { normalDigits, parseQuantity, standardUnit } from './audit.js';
 import { limits } from './optimizer.js';
 
@@ -82,6 +82,7 @@ function project(list,items) {
 function proposal(list,match,pick) {
   const { row,at } = current(list,match);
   if (!Array.isArray(pick) || !pick.length || pick.some(r=>r?.price == null)) throw Error('invalid');
+  guardWeighed(list,pick);
   const incoming = checkedList({ budget:null,sample:false,items:pick.map(r=>({
     name:r.name, qty:r.qty, price:r.price, checked:false, fromPicker:true
   })) }).items;

@@ -1,0 +1,51 @@
+/* Loose goods are optional. Keep the familiar price form compact. */
+#weigh-section{border-top:1px dashed var(--line);margin-top:3px;min-width:0}
+.weigh-toggle,.weigh-mix,.review-choice{display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;line-height:1.42;font-weight:730;cursor:pointer;color:var(--green-dark);overflow-wrap:anywhere}
+.weigh-toggle svg{height:20px;width:20px;flex-shrink:0}
+.weigh-toggle input,.weigh-mix input,.review-choice input{flex-shrink:0;margin:0;accent-color:var(--green);width:19px;height:19px}
+#weigh-fields{border-radius:16px;background:#eef6e9;padding:12px 14px 6px;margin:3px 0 14px}
+#weigh-fields p,.weigh-grid small,#weigh-verify,#weigh-terms{font-size:13px;line-height:1.5;font-weight:560;color:#425c4e;overflow-wrap:anywhere}
+.weigh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:11px;row-gap:8px;margin:9px 0}
+.weigh-grid label{display:grid;gap:5px;min-width:0;align-content:end;font-size:13px;line-height:1.35;font-weight:750;color:#36523f;overflow-wrap:anywhere}
+.weigh-grid small{grid-column:1/-1}
+#weigh-sample {font-size:13px;max-width:100%;text-align:left;overflow-wrap:anywhere}
+#weigh-summary{display:grid;gap:11px;margin:0 0 16px}
+.weight-compare,.weight-lines{display:grid;gap:8px}
+.weight-option,.weight-item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;line-height:1.4}
+.weight-option{padding:10px 14px;background:#f6f7eb;border-radius:12px}
+.weight-option small,.weight-item small{display:block;font-size:13px;font-weight:550;color:#46594e}
+.weight-option .quote,.weight-item span{min-width:0;flex:1 1 130px;font-weight:720;overflow-wrap:anywhere}
+.weight-option .sum,.weight-item b{text-align:right;white-space:nowrap;font-weight:800}
+.weight-option .quote strong{display:block}
+.weight-option.winner{background:#e0f5da;outline:1px solid #aed9a6}
+.weigh-mix{padding:9px 12px;background:#fff;border:1px solid #c3d5bd;border-radius:12px}
+.weigh-mix:has(:checked){border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+#weigh-verify{margin:0}
+#weight-dialog{width:min(94vw,448px);max-height:90dvh;max-height:min(90dvh,830px);margin:auto;border:0;padding:0;overflow:auto;border-radius:23px;box-shadow:0 18px 80px #122e223b;color:var(--ink);background:#fffef9}
+#weight-dialog::backdrop{background:#10281dc4}
+.weight-pad{display:grid;gap:14px;padding:clamp(17px,4vw,26px);overflow-wrap:anywhere}
+.weight-pad h2{font-size:22px;line-height:1.27;letter-spacing:-.02em;font-weight:820}
+.weight-pad .badge{margin:0;justify-self:start}
+#weight-detail{min-width:0;display:grid;gap:11px}
+#weight-detail h3{font-size:13px;color:#42634d;font-weight:740}
+.weight-item{border-bottom:1px dashed var(--line);padding-bottom:8px}
+.weight-item b{font-size:15px}
+.weight-total{font-size:16px;font-weight:780;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.weight-total strong{font-size:20px}
+.weight-warn,.review-choice,#weight-error{color:#73370d;background:#fff1cd;border-radius:11px;padding:10px 12px;font-size:14px;line-height:1.45;font-weight:650}
+.weight-actions{display:grid;gap:4px}
+.weight-actions button{justify-self:stretch;justify-content:center;min-height:46px;font-size:15px;font-weight:760}
+#weight-accept{border-radius:13px;padding:9px 15px;color:white;background:#09744b}
+#weight-accept:disabled{opacity:.5;cursor:default}
+@media(max-width:460px){
+  .sample-row button[data-s]{padding-inline:12px;min-height:40px}
+  #weigh-fields{padding:10px}
+  .weigh-grid{gap:9px}
+  .weigh-grid label{font-size:12px}
+  .weight-option{padding:9px 10px;gap:7px}
+  .weigh-mix,.review-choice{align-items:flex-start;font-size:14px}
+}
+@media(max-width:360px){
+  #weigh-summary .weight-option .quote{flex-basis:112px}
+  #weight-dialog .weight-item span{flex-basis:110px}
+}

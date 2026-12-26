@@ -476,13 +476,20 @@ function matchControl(index) {
   }
   return container;
 }
+// A weighted line can contain a whole number of kilos. Its quantity is
+// still a weight, so suppress packet-count speech and cashier shortcuts.
+function byWeight(diff) {
+  return !!diff && (/\/kg\s*$/iu.test(diff.name) ||
+    diff.plannedLines?.some(i=>/\/kg\s*$/iu.test(state.expected[i]?.name)));
+}
 function itemChange(diff) {
+  const unit=byWeight(diff)?' kg':'';
   const button = node('button', null, 'change');
   button.type = 'button';
   const top = node('span', null, 'change-text');
   let explanation;
   if (diff.billedRates) {
-    const showRates=rows=>rows.map(r=>r.qty+' × '+money(r.price)).join(' + ');
+    const showRates=rows=>rows.map(r=>r.qty+unit+' × '+money(r.price)).join(' + ');
     explanation = t.planned + ' ' + showRates(diff.plannedRates) + ' · ' +
       t.billed + ' ' + showRates(diff.billedRates);
   } else if (diff.kind === 'rounding') {
@@ -492,9 +499,9 @@ function itemChange(diff) {
   } else if (diff.kind === 'price') {
     explanation = t.price + ' · ' + money(diff.plannedAmount) + ' → ' + money(diff.amount);
   } else if (diff.kind === 'unplanned' || diff.kind === 'missing') {
-    explanation = t[diff.kind] + ' · ' + t.qty + ' ' + (diff.quantity || diff.plannedQty);
+    explanation = t[diff.kind] + ' · ' + t.qty + ' ' + (diff.quantity || diff.plannedQty) + unit;
   } else {
-    explanation = t.planned + ' ' + diff.plannedQty + ' · ' + t.billed + ' ' + diff.quantity;
+    explanation = t.planned + ' ' + diff.plannedQty + unit + ' · ' + t.billed + ' ' + diff.quantity + unit;
     const prices = (lines, rows) => [...new Set(lines.map(index => parseMoney(rows[index].price)))].sort((a,b) => a-b);
     const before = prices(diff.plannedLines, state.expected), after = prices(diff.billedLines, state.items);
     const span = values => values.length === 1 ? money(values[0]) : money(values[0]) + '–' + money(values.at(-1));
@@ -610,6 +617,7 @@ function speechNumbers(value) {
   // A single matched row can be identified without sending the item name.
   // Avoid attributing changes to a row when several lines are grouped.
   const change = !value.hasLineAmounts && Math.abs(value.roundOff)<=100 && differences.length === 1 ? differences[0] : null;
+  if(byWeight(change))return detail;
   if (total === calculated && expected != null &&
       (change?.kind === 'extra' || change?.kind === 'fewer') &&
       change.billedLines.length === 1 && change.plannedLines.length === 1 &&
@@ -674,7 +682,7 @@ function refresh() {
     $('welcome-text').textContent = fromCart ? t.readyText : t.welcomeText;
   }
   publishSpeech(display && !pending ? last : null);
-  setCashier(display && !pending && Math.abs(last.roundOff)<=100 ? cashierView(last) : null, lang, state.source === 'sample' || state.exampleCart === true);
+  setCashier(display && !pending && Math.abs(last.roundOff)<=100 && !last?.differences.some(byWeight) ? cashierView(last) : null, lang, state.source === 'sample' || state.exampleCart === true);
   if (readyToCheck) persist();
 }
 function onEdit() {

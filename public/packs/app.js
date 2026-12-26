@@ -1,3 +1,7 @@
+import { solveLoose } from '../lib/loose.js';
+import { looseWords } from '../lib/loose-words.js';
+import { weighReview } from '../lib/weigh-review.js';
+import { weighing,scale,validScale,showScale,bindScale,readScale,showComparison,describeLoose,reviewOrder } from './weigh.js';
 import { solve } from '../lib/optimizer.js';
 import { example } from '../lib/practice.js';
 import { parseMoney, parseQuantity } from '../lib/audit.js';
@@ -15,7 +19,7 @@ import { tripWords } from '../lib/trip-words.js';
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
-const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const money=n=>'₹'+(n/100).toLocaleString('en-IN',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2});
 const factors={kg:1000,g:1,L:1000,ml:1,pcs:1};
 const base=u=>u==='kg'?'g':u==='L'?'ml':u;
 const family=u=>Object.keys(factors).filter(k=>base(k)===base(u));
@@ -24,6 +28,7 @@ const fromRs=n=>n==null?'':String(n/100);
 const convert=(value,unit)=>value==null?'':String(value/factors[unit]);
 const spec=(n,u)=>n>=1000&&u!=='pcs'?(u==='ml'?'L':'kg'):u;
 const samples={
+  rice:['Rice','1.25','kg','71',[['1','kg','55'],['500','g','30']]],
   atta:['Atta','7','kg','400',[['2','kg','119'],['5','kg','278'],['10','kg','501.50']]],
   milk:['Milk','1.2','L','80',[['200','ml','14'],['500','ml','31'],['1','L','65']]],
   cartons:['Milk','1','L','80',[['200','ml','15'],['500','ml','34'],['1','L','80']]],
@@ -32,7 +37,7 @@ const samples={
 };
 function preset(key){
   const [name,need,unit,budget,offers]=samples[key];
-  return {name,need,unit,budget,offers:offers.map(([size,unit,price])=>({size,unit,price,limit:''})),source:key,sampleName:key,limited:false};
+  return {name,need,unit,budget,...(key==='rice'?{weigh:scale('62','50')}:{}),offers:offers.map(([size,unit,price])=>({size,unit,price,limit:''})),source:key,sampleName:key,limited:false};
 }
 function empty(){
   return {name:'',need:'',unit:'kg',budget:'',offers:[blankRow('kg'),blankRow('kg')],source:'manual',limited:false};
@@ -55,7 +60,7 @@ function load(){
       if(!match)throw Error('expired');
     }
     const v=match ? match.draft : JSON.parse(sessionStorage.getItem(storage));
-    if(v&&typeof v.name==='string'&&Object.hasOwn(factors,v.unit)&&Array.isArray(v.offers)&&v.offers.length&&v.offers.length<=6&&
+    if(v&&validScale(v)&&typeof v.name==='string'&&Object.hasOwn(factors,v.unit)&&Array.isArray(v.offers)&&v.offers.length&&v.offers.length<=6&&
       v.offers.every(o=>o&&family(v.unit).includes(o.unit)&&['size','price','limit'].every(k=>typeof o[k]==='string')))return v;
   }catch{
     if(query.get('from')==='list'){
@@ -135,18 +140,19 @@ function renderOffers(){
     units.onchange=()=>{remember();o.unit=units.value;changed();};
     const remove=el('button','discard','×');
     remove.type='button';remove.setAttribute('aria-label',t.remove+' '+(i+1));remove.disabled=state.offers.length===1;
-    remove.onclick=()=>{remember();state.offers.splice(i,1);editedSample();save();draw();
+    remove.onclick=()=>{remember();state.offers.splice(i,1);if(state.weigh)state.weigh.mix=false;editedSample();save();draw();
       $('offers').children[Math.min(i,state.offers.length-1)].querySelector('input').focus();};
     twin.append(field(o,'size',i),units);
     row.append(number,twin,field(o,'price',i),field(o,'limit',i),remove);
     return row;
   }));
-  $('addpack').hidden=state.offers.length>=6;
+  $('addpack').hidden=state.offers.length>=(weighing(state)?5:6);
   $('packs').classList.toggle('limited',state.limited);$('stock-hint').hidden=!state.limited;
 }
 function labels(){
-  t=words(getLang());
+  t=words(getLang());t.rice=looseWords[getLang()].rice;
   for(const n of document.querySelectorAll('[data-i]'))n.textContent=t[n.dataset.i];
+  showScale(state,t,!!match);
   $('language').setAttribute('aria-label',t.language);$('item').placeholder=t.placeholder;
   const locale=getLang(),trip=listWords(locale);
   $('list-link').textContent=trip.nav;$('list-link').href='/list/?lang='+locale;
@@ -192,10 +198,14 @@ function editedSample(renamed=false){
   if(state.fromSample)delete state.shelfChecked;
   if(renamed)delete state.sampleName;
 }
-function changed(renamed=false){
+function changed(renamed=false,keepMix=false){
   clearFieldError();
+  if(!keepMix&&state.weigh){
+    state.weigh.mix=false;
+    $('weigh-mix').checked=false;
+  }
   if(examplePrices()||state.fromSample||renamed){editedSample(renamed);labels();}
-  $('hand-msg').textContent='';selection=null;
+  $('hand-msg').textContent='';selection=null;lastBefore=null;setCounterPlan(null);
   stopSpeech();save();clearTimeout(timer);
   timer=setTimeout(()=>update(false),95);
 }
@@ -245,8 +255,19 @@ function parsed(){
     }
     offers.push({size,price,limit});
   }
+  if(weighing(state))return {need,budget,offers,unit:'g',...readScale(state,offers)};
   if(!offers.length)throw Object.assign(Error('noPrice'),{field:$('offers').querySelector('[data-key="size"]')});
   return {need,budget,offers,unit:base(state.unit)};
+}
+function weightQuote(input=parsed()){
+  const key=isSample()?state.source:state.sampleName;
+  return {...input,name:itemLabel().trim(),looseLabel:looseWords[getLang()].weighed,example:examplePrices(),
+    ...(['rice','atta','flour'].includes(key)?{preset:key}:{})};
+}
+function handoff(mode){
+  const current=weightQuote();
+  if(JSON.stringify(current)!==JSON.stringify(lastBefore.quote)){update(true);return;}
+  reviewOrder({mode,quote:weightQuote,fmt,money,t,match,save});
 }
 function explanation(input,result){
   const {offers,unit}=input,{best,singles,runnerUp}=result;
@@ -273,7 +294,7 @@ function display(input,result){
   // If there's no budget and stock falls short, all remaining packs together
   // are the largest possible partial basket. Show the actual shortfall.
   let stockOnly=null;
-  if(!best&&budget==null&&offers.every(o=>o.limit!=null)&&offers.some(o=>o.limit>0)){
+  if(!input.loose&&!best&&budget==null&&offers.every(o=>o.limit!=null)&&offers.some(o=>o.limit>0)){
     stockOnly={counts:offers.map(o=>o.limit),quantity:offers.reduce((n,o)=>n+o.size*o.limit,0),
       cost:offers.reduce((n,o)=>n+o.price*o.limit,0)};
   }
@@ -281,31 +302,40 @@ function display(input,result){
   const plan=fallback?affordable:best||stockOnly;
   const panel=$('plan-panel');
   $('empty-plan').hidden=true;panel.hidden=false;panel.classList.toggle('warn',!withinBudget);
-  const emptyShelf=offers.every(o=>o.limit===0);
-  $('plan-title').textContent=withinBudget?t.choose:!best?t.noStock:fallback?t.less:t.cheapest;
+  const emptyShelf=offers.every(o=>o.limit===0)&&(!input.loose||input.loose.stock===0);
+  const w=looseWords[getLang()];
+  $('weigh-summary').hidden=!input.loose;
+  if(input.loose)showComparison(input,result,t,fmt,money);
+  $('plan-title').textContent=withinBudget?(input.loose?w.best:t.choose):!best?t.noStock:fallback?t.less:t.cheapest;
   const pay=$('pay');pay.textContent=plan?money(plan.cost):'—';pay.classList.toggle('long',pay.textContent.length>8);
   $('left').textContent=!plan?(emptyShelf?t.sold:t.cannot):budget==null?fmt(plan.quantity,unit):money(Math.abs(budget-plan.cost))+' '+(plan.cost>budget?t.over:t.left);
   $('take').replaceChildren();$('summary').replaceChildren();$('take').hidden=!plan;$('summary').hidden=!plan;
   $('under').hidden=withinBudget||!best&&!fallback;
   $('under').textContent=withinBudget?'':[
-    fallback?t.lessHint:best?t.cannot:t.noStock,
-    best?t.atLeast+' '+fmt(need,unit)+' · '+money(best.cost)+' ('+money(result.shortfall)+' '+t.over+').':''
+    fallback?(budget==null?t.noStock:t.lessHint):best?t.cannot:t.noStock,
+    best?t.atLeast+' '+fmt(need,unit)+' · '+money(best.cost)+(input.loose?' · '+w.more.replace('{amount}',money(result.shortfall)):' ('+money(result.shortfall)+' '+t.over+').'):''
   ].filter(Boolean).join(' ');
   const sendable=!!(plan&&(withinBudget||fallback||stockOnly));
   $('keep').hidden=$('send').hidden=$('share').hidden=!sendable;$('speak').hidden=!plan||plan.cost>999999999;
   $('hand-msg').textContent='';
-  $('ask-shopkeeper').hidden=!plan;
-  if(!plan){$('why').hidden=true;return;}
+  $('ask-shopkeeper').hidden=!plan||!!plan.loose;
+  if(!plan){$('why').hidden=!input.loose;return;}
   const rows=plan.counts.map((count,i)=>({count,...offers[i]})).filter(o=>o.count).sort((a,b)=>b.size-a.size);
   for(const o of rows){
     const line=el('div','plan-line-item'),label=el('span');
     label.append(el('b','',o.count+' ×'),document.createTextNode(fmt(o.size,unit)+(itemLabel().trim()?' '+itemLabel().trim():'')));
     line.append(label,el('strong','',money(o.count*o.price)));$('take').append(line);
   }
+  if(plan.loose){
+    const line=el('div','plan-line-item'),label=el('span');
+    label.append(el('bdi','',describeLoose(plan,input.loose,fmt,money)+(itemLabel().trim()?' · '+itemLabel().trim():'')));
+    line.append(label,el('strong','',money(plan.looseCost)));$('take').append(line);
+  }
   const diff=plan.quantity-need;
   if(sendable) {
     const key=isSample()?state.source:state.sampleName;
     setCounterPlan({
+      ...(plan.loose?{loose:{grams:plan.loose,rate:input.loose.rate}}:{}),
       unit, partial:diff<0, rows:rows.map(({count,size,price})=>({count,size,price})),
       name:['atta','flour'].includes(key)?'flour':['milk','cartons'].includes(key)?'milk':key==='soap'?'soap':null,
       tag:examplePrices()?'sample':state.source==='assist'?'draft':null
@@ -313,24 +343,25 @@ function display(input,result){
   }
   $('summary').append(el('span','',t.total+' · '+fmt(plan.quantity,unit)),
     el('span','',!diff?t.exact:fmt(Math.abs(diff),unit)+' '+(diff>0?t.extra:t.short)));
-  selection={kind:'packs',unit,need,rows:rows.map(({count,size})=>({count,size})),budget,total:plan.cost};
+  selection={kind:'packs',unit,need,...(plan.loose?{loose:plan.loose}:{}),rows:rows.map(({count,size})=>({count,size})),budget,total:plan.cost};
   if(diff<0 && budget!=null && best && best.cost>budget && best.cost<=999999999){
     selection.fullTotal=best.cost;
   }
   const presetKey=isSample()?state.source:state.sampleName;
   const presetRow=Object.hasOwn(samples,presetKey);
-  lastBefore={cost:plan.cost,items:rows.map(o=>({
+  lastBefore={cost:plan.cost,...(input.loose?{quote:weightQuote(input),plan}:{}),items:rows.map(o=>({
     name:(itemLabel().trim()||'Pack')+' '+fmt(o.size,unit,presetRow),qty:o.count,price:o.price,
     ...(examplePrices()?{example:true}:{}),
     ...(presetRow?{presetKey:presetKey+'/'+unit+'/'+o.size}:{fromPicker:true})
   }))};
-  explanation(input,result);mountQuestion($('ask-shopkeeper'),'price');
+  if(!input.loose)explanation(input,result);
+  if(!plan.loose)mountQuestion($('ask-shopkeeper'),'price');
 }
 function update(explicit){
   clearTimeout(timer);selection=null;lastBefore=null;setCounterPlan(null);
   clearFieldError();
   try {
-    const input=parsed();const result=solve(input);display(input,result);
+    const input=parsed();const result=input.loose?solveLoose(input):solve(input);display(input,result);
     if(explicit){
       $('plan-panel').focus({preventScroll:true});
       if(matchMedia('(max-width:820px)').matches)$('plan-panel').scrollIntoView({block:'start'});
@@ -339,7 +370,7 @@ function update(explicit){
     $('empty-plan').hidden=false;$('plan-panel').hidden=$('why').hidden=true;
     if(explicit){
       const label=e.field?.getAttribute('aria-label')||({need:t.target,budget:t.budget})[e.field?.id];
-      const message=['range','noPrice'].includes(e.message)?t[e.message]:t.alert;
+      const message=e.scaleError?looseWords[getLang()][e.message]:['range','noPrice'].includes(e.message)?t[e.message]:t.alert;
       $('error').textContent=label ? label+' · '+message : message;
       $('error').hidden=false;
       if(e.field){
@@ -358,6 +389,7 @@ function forgetNote(){
 function enterManually({reason,originalText}){
   const next=match?linkedShelf():empty();
   next.limited=reason==='stock';
+  if(reason==='loose'&&base(next.unit)==='g')next.weigh=scale();
   replace(next,'new');
   if(originalText){
     const details=$('reference');
@@ -366,7 +398,7 @@ function enterManually({reason,originalText}){
     details.scrollIntoView({block:'nearest'});
   }
 }
-window.addEventListener('pagehide',forgetNote);
+window.addEventListener('pagehide',()=>{forgetNote();if($('weight-dialog').open)$('weight-dialog').close();});
 function replace(next,kind='sample'){
   forgetNote();
   checkpoint();remember();stopSpeech();state=next;save();draw();
@@ -398,22 +430,27 @@ function importDraft(d,_terms,savedCode){
 $('picker').addEventListener('focusin',e=>{if(e.target.matches('input[type=text],input:not([type])'))capture();});
 $('picker').addEventListener('focusout',checkpoint);
 for(const [id,key] of [['item','name'],['need','need'],['budget','budget']]){
-  $(id).oninput=()=>{state[key]=$(id).value;changed(key==='name');};
+  $(id).oninput=()=>{state[key]=$(id).value;changed(key==='name',key!=='name');};
 }
 $('targetUnit').onchange=()=>{
   remember();const prior=state.unit;state.unit=$('targetUnit').value;
   if(base(prior)!==base(state.unit)){
+    delete state.weigh;
     for(const o of state.offers){o.unit=state.unit;o.size='';}
     renderOffers();
   }
-  changed();
+  changed();showScale(state,t,!!match);
 };
 $('limits').onchange=()=>{remember();state.limited=$('limits').checked;renderOffers();changed();};
 $('addpack').onclick=()=>{
-  if(state.offers.length>=6)return;
+  if(state.offers.length>=(weighing(state)?5:6))return;
   remember();state.offers.push(blankRow(state.unit));renderOffers();changed();
   $('offers').lastElementChild.querySelector('input').focus();
 };
+bindScale({
+  current:()=>state,remember,changed,render:()=>showScale(state,t,!!match),
+  mix:()=>{stopSpeech();save();update(false);},rehearse:()=>{if(!match)replace(preset('rice'));}
+});
 $('clear').onclick=()=>replace(empty(),'new');
 $('example').onclick=()=>replace(preset('atta'));
 for(const b of $('samples').children)b.onclick=()=>replace(preset(b.dataset.s));
@@ -428,6 +465,7 @@ $('picker').onsubmit=e=>{e.preventDefault();stopSpeech();save();update(true);};
 $('keep').onclick=()=>{
   if(editedExample()||!lastBefore||!selection)return;
   if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
+  if(lastBefore.quote){handoff('list');return;}
   if(match){
     try{
       if(!queueReview(sessionStorage,match,lastBefore.items)){
@@ -438,6 +476,7 @@ $('keep').onclick=()=>{
       location.assign('/list/?lang='+getLang()+'&review=item');
     }catch(error){
       $('hand-msg').textContent=error.message==='expired'?tripWords[getLang()].expired:
+        error.code==='weighed'?weighReview[getLang()].conflict:
         error.code==='name'?listWords(getLang()).itemError:t.noStorage;
     }
     return;
@@ -449,12 +488,15 @@ $('keep').onclick=()=>{
       location.assign('/list/?lang='+getLang()+(action==='review'?'&review=1':''));
       return;
     }
-  }catch { /* Site storage blocked. */ }
+  }catch(error){
+    if(error.code==='weighed'){$('hand-msg').textContent=weighReview[getLang()].conflict;return;}
+  }
   $('hand-msg').textContent=t.noStorage;
 };
 $('send').onclick=()=>{
   if(editedExample()||!lastBefore||!selection)return;
   if(lastBefore.cost>999999999){$('hand-msg').textContent=t.tooBig;return;}
+  if(lastBefore.quote){handoff('bill');return;}
   try{sessionStorage.setItem('tolu.cart.v1',JSON.stringify(lastBefore.items));}
   catch{$('hand-msg').textContent=t.noStorage;return;}
   location.assign('/bill/?cart=1&lang='+getLang());
@@ -463,10 +505,12 @@ $('share').onclick=async()=>{
   if(!lastBefore||!selection)return;
   if(editedExample())return;
   const {unit,need,rows}=selection;
-  const amount=rows.reduce((sum,row)=>sum+row.count*row.size,0);
+  const amount=rows.reduce((sum,row)=>sum+row.count*row.size,selection.loose||0);
+  const weighed=selection.loose?[(itemLabel().trim()?itemLabel().trim()+' · ':'')+
+    describeLoose(lastBefore.plan,lastBefore.quote.loose,fmt,money)+' · '+money(lastBefore.plan.looseCost)]:[];
   const text=['Tolu · '+money(lastBefore.cost)+(examplePrices()?' · '+t.sample:''),
     ...(amount<need?[fmt(need-amount,unit)+' '+t.short]:[]),
-    ...lastBefore.items.map(o=>o.qty+' × '+o.name+' @ '+money(o.price))].join('\n');
+    ...lastBefore.items.map(o=>o.qty+' × '+o.name+' @ '+money(o.price)),...weighed].join('\n');
   try{
     if(navigator.share)await navigator.share({title:'Tolu',text});
     else {await navigator.clipboard.writeText(text);$('hand-msg').textContent=t.copied;}
@@ -491,4 +535,3 @@ if(sampleURL.searchParams.has('note')){
   history.replaceState(history.state,'',sampleURL);
   if(!match&&shelfBook.has(code))showSample(code);
 }
-

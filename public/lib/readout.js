@@ -3,6 +3,7 @@
 // product name, pasted text, a receipt image, a phone number or a custom prompt.
 const words = {
   en: {
+    loose: '$1 loose',
     split: 'Check the two prices. You planned $1 each. The bill shows $2 and $3',
     units: ['gram|grams', 'millilitre|millilitres', 'piece|pieces', 'kilo|kilos', 'litre|litres', 'rupee|rupees'],
     one: '1 pack of $1', many: '$2 packs of $1', quantity: '$1 in all',
@@ -15,6 +16,7 @@ const words = {
     offline: 'Connect to hear this aloud. You can still read the result here.'
   },
   hi: {
+    loose: 'खुला सामान $1',
     split: 'दोनों दाम जाँचें। आपने हर एक के लिए $1 सोचे थे। बिल में $2 और $3 लिखे हैं',
     units: ['ग्राम', 'मिलीलीटर', 'नग', 'किलो', 'लीटर', 'रुपया|रुपये'],
     one: '$1 का 1 पैकेट', many: '$1 के $2 पैकेट', quantity: 'कुल मात्रा $1',
@@ -27,6 +29,7 @@ const words = {
     offline: 'सुनने के लिए इंटरनेट से जुड़ें। नतीजा यहाँ पढ़ सकते हैं।'
   },
   bn: {
+    loose: 'খোলা $1',
     split: 'দুটো দাম দেখুন। প্রতিটির জন্য ধরেছিলেন $1। বিলে আছে $2 আর $3',
     units: ['গ্রাম', 'মিলিলিটার', 'টি', 'কিলো', 'লিটার', 'টাকা'],
     one: '$1 এর 1টি প্যাকেট', many: '$1 করে $2টি প্যাকেট', quantity: 'মোট পরিমাণ $1',
@@ -39,6 +42,7 @@ const words = {
     offline: 'শুনতে ইন্টারনেটে সংযোগ করুন। ফলাফল এখানে পড়তে পারবেন।'
   },
   gu: {
+    loose: 'છૂટું $1',
     split: 'બંને ભાવ તપાસો. તમે એકનો ભાવ $1 ગણ્યો હતો. બિલમાં $2 અને $3 છે',
     units: ['ગ્રામ', 'મિલિલિટર', 'નંગ', 'કિલો', 'લિટર', 'રૂપિયો|રૂપિયા'],
     one: '$1નું 1 પેકેટ', many: '$1નાં $2 પેકેટ', quantity: 'કુલ જથ્થો $1',
@@ -51,6 +55,7 @@ const words = {
     offline: 'સાંભળવા માટે ઇન્ટરનેટથી જોડાઓ. પરિણામ અહીં વાંચી શકો છો.'
   },
   kn: {
+    loose: 'ಬಿಡಿಯಾಗಿ $1',
     split: 'ಎರಡೂ ಬೆಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ಒಂದಕ್ಕೆ $1 ಎಂದುಕೊಂಡಿದ್ದಿರಿ. ಬಿಲ್‌ನಲ್ಲಿ $2 ಮತ್ತು $3 ಇವೆ',
     units: ['ಗ್ರಾಂ', 'ಮಿಲಿಲೀಟರ್', 'ತುಂಡು', 'ಕಿಲೋ', 'ಲೀಟರ್', 'ರೂಪಾಯಿ'],
     one: '$1 ಇರುವ 1 ಪ್ಯಾಕೆಟ್', many: 'ತಲಾ $1 ಇರುವ $2 ಪ್ಯಾಕೆಟ್‌ಗಳು', quantity: 'ಒಟ್ಟು ಪ್ರಮಾಣ $1',
@@ -63,6 +68,7 @@ const words = {
     offline: 'ಕೇಳಲು ಇಂಟರ್ನೆಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ. ಫಲಿತಾಂಶವನ್ನು ಇಲ್ಲಿ ಓದಬಹುದು.'
   },
   ml: {
+    loose: 'തൂക്കി വാങ്ങുന്നത് $1',
     split: 'രണ്ട് വിലയും പരിശോധിക്കുക. ഒന്നിന് $1 എന്നാണ് കരുതിയത്. ബില്ലിൽ $2 എന്നും $3 എന്നും ഉണ്ട്',
     units: ['ഗ്രാം', 'മില്ലിലിറ്റർ', 'എണ്ണം', 'കിലോ', 'ലിറ്റർ', 'രൂപ'],
     one: '$1 ഉള്ള 1 പാക്കറ്റ്', many: '$1 വീതമുള്ള $2 പാക്കറ്റ്', quantity: 'ആകെ അളവ് $1',
@@ -75,6 +81,7 @@ const words = {
     offline: 'കേൾക്കാൻ ഇന്റർനെറ്റിൽ ബന്ധിപ്പിക്കുക. ഫലം ഇവിടെ വായിക്കാം.'
   },
   mr: {
+    loose: 'सुटं $1',
     split: 'दोन्ही दर तपासा. तुम्ही प्रत्येकी $1 धरले होते. बिलात $2 आणि $3 आहेत',
     units: ['ग्रॅम', 'मिलिलिटर', 'नग', 'किलो', 'लिटर', 'रुपया|रुपये'],
     one: '$1 चे 1 पाकीट', many: 'प्रत्येकी $1 ची $2 पाकिटे', quantity: 'एकूण प्रमाण $1',
@@ -87,6 +94,7 @@ const words = {
     offline: 'ऐकण्यासाठी इंटरनेटशी जोडा. निकाल इथे वाचू शकता.'
   },
   od: {
+    loose: 'ଖୋଲାରେ $1',
     split: 'ଦୁଇଟି ଦର ଦେଖନ୍ତୁ। ଗୋଟାକୁ $1 ଧରିଥିଲେ। ବିଲରେ $2 ଓ $3 ଅଛି',
     units: ['ଗ୍ରାମ', 'ମିଲିଲିଟର', 'ଟି', 'କିଲୋ', 'ଲିଟର', 'ଟଙ୍କା'],
     one: '$1 ର 1 ପ୍ୟାକେଟ୍', many: '$1 ଲେଖାଏଁ $2 ପ୍ୟାକେଟ୍', quantity: 'ମୋଟ ପରିମାଣ $1',
@@ -99,6 +107,7 @@ const words = {
     offline: 'ଶୁଣିବା ପାଇଁ ଇଣ୍ଟରନେଟ୍ ସହ ଯୋଡ଼ନ୍ତୁ। ଫଳାଫଳ ଏଠାରେ ପଢ଼ି ପାରିବେ।'
   },
   pa: {
+    loose: 'ਖੁੱਲ੍ਹਾ $1',
     split: 'ਦੋਵੇਂ ਭਾਅ ਵੇਖੋ। ਤੁਸੀਂ ਹਰ ਇੱਕ ਲਈ $1 ਸੋਚੇ ਸਨ। ਬਿੱਲ ਵਿੱਚ $2 ਤੇ $3 ਹਨ',
     units: ['ਗ੍ਰਾਮ', 'ਮਿਲੀਲੀਟਰ', 'ਨਗ', 'ਕਿਲੋ', 'ਲਿਟਰ', 'ਰੁਪਿਆ|ਰੁਪਏ'],
     one: '$1 ਦਾ 1 ਪੈਕੇਟ', many: '$1 ਦੇ $2 ਪੈਕੇਟ', quantity: 'ਕੁੱਲ ਮਾਤਰਾ $1',
@@ -111,6 +120,7 @@ const words = {
     offline: 'ਸੁਣਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। ਤੁਸੀਂ ਨਤੀਜਾ ਇੱਥੇ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।'
   },
   ta: {
+    loose: 'எடை போட்டு $1',
     split: 'இரண்டு விலைகளையும் பாருங்கள். ஒன்று $1 எனக் கணக்கிட்டீர்கள். பில்லில் $2 என்றும் $3 என்றும் உள்ளது',
     units: ['கிராம்', 'மில்லிலிட்டர்', 'எண்ணிக்கை', 'கிலோ', 'லிட்டர்', 'ரூபாய்'],
     one: '$1 கொண்ட 1 பாக்கெட்', many: 'தலா $1 கொண்ட $2 பாக்கெட்டுகள்', quantity: 'மொத்த அளவு $1',
@@ -123,6 +133,7 @@ const words = {
     offline: 'கேட்க இணையத்தில் இணையுங்கள். முடிவை இங்கே படிக்கலாம்.'
   },
   te: {
+    loose: 'విడిగా తూచింది $1',
     split: 'రెండు ధరలూ చూడండి. ఒక్కొక్కటి $1 అనుకున్నారు. బిల్లులో $2, $3 ఉన్నాయి',
     units: ['గ్రాము|గ్రాములు', 'మిల్లీలీటర్|మిల్లీలీటర్లు', 'ముక్క|ముక్కలు', 'కిలో|కిలోలు', 'లీటర్|లీటర్లు', 'రూపాయి|రూపాయలు'],
     one: '$1 ఉన్న 1 ప్యాకెట్', many: 'ఒక్కొక్కటి $1 చొప్పున $2 ప్యాకెట్లు', quantity: 'మొత్తం పరిమాణం $1',
@@ -207,14 +218,19 @@ function bill(d, {say, money}) {
 
 function packs(d, {say, money, unit, baseUnit, end}) {
   const u = ['g', 'ml', 'pcs'].indexOf(d.unit);
-  requireValue(u !== -1 && Array.isArray(d.rows) && d.rows.length >= 1 && d.rows.length <= 6);
+  // Loose is one weighed amount in grams, never a pack count or a weighing step.
+  const loose = Object.hasOwn(d, 'loose') ? number(d.loose, 1, 100000) : 0;
+  if (loose) requireValue(u === 0 && d.need !== undefined);
+  requireValue(u !== -1 && Array.isArray(d.rows));
+  const lines = d.rows.length + (loose ? 1 : 0);
+  requireValue(lines >= 1 && lines <= 6);
   const measure = n => u !== 2 && n >= 1000 && n % 1000 === 0 ? unit(n / 1000, u + 3) : unit(n, u);
   const total = number(d.total);
   const budget = d.budget == null ? null : number(d.budget);
   // Clients from an older service worker did not send a target.
   const need = d.need === undefined ? null : number(d.need, 1, 100000);
-  let quantity = 0;
-  const rows = d.rows.map(r => {
+  let quantity = loose;
+  const rows = Array.from(d.rows, r => {
     const size = number(r?.size, 1, 100000), count = number(r?.count, 1, 100000);
     quantity += size * count;
     return say(count === 1 ? 'one' : 'many', measure(size), count);
@@ -232,20 +248,38 @@ function packs(d, {say, money, unit, baseUnit, end}) {
     requireValue(diff < 0 && budget != null && total <= budget && full > budget);
     summary.push(say('gap', money(full), money(full - budget)));
   }
+  const weighed = loose ? [say('loose', measure(loose))] : [];
+  // With no packs, the weighed line already gives the complete quantity.
+  if (!rows.length) return [...weighed, ...summary].join(' ');
   const amount = say('quantity', measure(quantity));
-  const regular = [...rows, amount, ...summary].join(' ');
+  const regular = [...rows, ...weighed, amount, ...summary].join(' ');
   if (regular.length <= maximum) return regular;
   // Very long, six-offer baskets use a numerical notation. Retain every
   // count and size, the common base unit, both shortfalls and all prices.
   const compact = d.rows.map(r => r.count + ' × ' + r.size).join(' + ') + ' ' + baseUnit(u) + end;
-  const shorter = [compact, amount, ...summary].join(' ');
-  return shorter.length <= maximum ? shorter : [compact, ...summary].join(' ');
+  const shorter = [compact, ...weighed, amount, ...summary].join(' ');
+  return shorter.length <= maximum ? shorter : [compact, ...weighed, ...summary].join(' ');
 }
 
 export function readout(d) {
   const language = locale(d?.lang);
-  requireValue(d.kind === 'bill' || d.kind === 'packs');
+  requireValue(d.kind === 'packs' || (d.kind === 'bill' && !Object.hasOwn(d, 'loose')));
   const value = d.kind === 'bill' ? bill(d, language) : packs(d, language);
   requireValue(value.length > 0 && value.length <= maximum);
   return value;
+}
+
+// Project the validated fields before a pack request leaves the browser.
+// Names, notes, price labels and other UI state stay on the device.
+export function packSpeechRequest(d) {
+  requireValue(d?.kind === 'packs');
+  readout(d);
+  const {kind, lang, unit, need, budget, total, fullTotal} = d;
+  const rows = d.rows.map(({size, count}) => ({size, count}));
+  const request = {kind, lang, unit, rows, total};
+  if (need !== undefined) request.need = need;
+  if (budget !== undefined) request.budget = budget;
+  if (fullTotal !== undefined) request.fullTotal = fullTotal;
+  if (Object.hasOwn(d, 'loose')) request.loose = d.loose;
+  return request;
 }

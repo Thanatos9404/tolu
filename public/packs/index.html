@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/bill/bill.css">
   <link rel="stylesheet" href="/packs/packs.css">
   <link rel="stylesheet" href="/packs/counter.css">
+  <link rel="stylesheet" href="/packs/weight.css">
   <script type="module" src="/packs/app.js"></script>
 </head>
 <body>
@@ -66,6 +67,7 @@
           <button type="button" data-s="atta" data-i="flour">Atta</button>
           <button type="button" data-s="milk" data-i="milk">Milk</button>
           <button type="button" data-s="soap" data-i="soap">Soap</button>
+          <button type="button" data-s="rice" data-w="rice">Rice</button>
         </div>
         <p id="caution" hidden class="notice" data-i="review"></p>
         <div class="goal">
@@ -82,6 +84,24 @@
           <label><input type="checkbox" id="limits"><span data-i="limit">Stock limits</span></label>
         </div>
         <p id="stock-hint" class="small" hidden data-i="blank"></p>
+        <section id="weigh-section" hidden>
+          <label class="weigh-toggle">
+            <input id="weigh" type="checkbox" aria-controls="weigh-fields">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h18l-3 5H6zM12 14v3M8 17h8l3 5H5zM7 7c0-5 10-5 10 0"/></svg>
+            <span data-w="toggle"></span>
+          </label>
+          <div id="weigh-fields" hidden>
+            <p data-w="setup"></p>
+            <div class="weigh-grid">
+              <label><span data-w="rate"></span><input id="weigh-rate" type="text" inputmode="decimal" maxlength="15" autocomplete="off" placeholder="62"></label>
+              <label><span data-w="step"></span><input id="weigh-step" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="50" aria-describedby="weigh-hint"></label>
+              <small id="weigh-hint" data-w="stepHint"></small>
+              <label><span data-w="minimum"></span><input id="weigh-minimum" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+              <label><span data-w="stock"></span><input id="weigh-stock" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+            </div>
+            <button id="weigh-sample" type="button" class="link" data-w="sample"></button>
+          </div>
+        </section>
         <p role="alert" class="form-error" id="error" hidden></p>
         <button class="go-find" type="submit"><span data-i="compare">Compare packs</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
@@ -95,6 +115,11 @@
             <div id="summary"></div>
           </div>
           <div class="plan-bottom">
+            <div id="weigh-summary" hidden>
+              <div class="weight-compare" id="weigh-choices"></div>
+              <label class="weigh-mix"><input id="weigh-mix" type="checkbox"><span data-w="mix"></span></label>
+              <p id="weigh-verify" data-w="verify"></p>
+            </div>
             <p id="under" hidden></p>
             <div id="shelf-review" hidden>
               <p id="shelf-warning"></p>
@@ -123,6 +148,21 @@
     </div>
     <div class="p-footer"><span data-i="private"></span> <a href="/privacy/" data-i="privacy">Privacy</a></div>
   </main>
+  <dialog id="weight-dialog" aria-labelledby="weight-title" aria-describedby="weigh-terms">
+    <div class="weight-pad">
+      <span id="weight-example" class="badge" hidden></span>
+      <h2 id="weight-title"></h2>
+      <div id="weight-detail"></div>
+      <p id="weigh-terms" data-w="verify"></p>
+      <label class="review-choice" id="weight-short" hidden><input type="checkbox"><span></span></label>
+      <label class="review-choice" id="weight-similar" hidden><input type="checkbox"><span></span></label>
+      <p id="weight-error" role="alert" hidden></p>
+      <div class="weight-actions">
+        <button id="weight-accept" type="button"></button>
+        <button id="weight-cancel" type="button" class="link" autofocus></button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="counter-card" aria-labelledby="counter-name">
     <div class="counter-wrap">
       <div class="counter-tools">
