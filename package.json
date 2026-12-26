@@ -18,6 +18,7 @@
     "test:keep": "node tests/keep-quantity.mjs",
     "test:handoff": "node tests/list-handoff.mjs",
     "test:note": "node tests/note-browser.mjs",
+    "test:rates": "node tests/bill-rates.mjs",
     "test:counts": "node tests/count-browser.mjs",
     "test:target": "node tests/list-target-browser.mjs",
     "test:unpriced": "node tests/unpriced-list.mjs",

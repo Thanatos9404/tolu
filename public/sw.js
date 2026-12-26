@@ -1,4 +1,4 @@
-const CACHE='tolu-2026.12.26-v18';
+const CACHE='tolu-2026.12.26-v19';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
   '/family/','/family/app.js','/family/family.css','/family/family-words.js','/lib/errand.js',

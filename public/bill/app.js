@@ -59,6 +59,16 @@ const sample = () => ({
   total: '516'
 });
 
+function milkSample(){
+  const w=listWords(lang), name=w.milk+' 500 '+w.ml;
+  return {
+    ...clean(), source:'sample', checked:true, example:'milk',
+    items:[{name,qty:'1',price:'25'}, {name,qty:'1',price:'37'}],
+    expected:[{name,qty:'2',price:'31'}],
+    total:'62'
+  };
+}
+
 let lang = getLang(), t = words(lang);
 let state = clean(), undo = [], last = null, previousSpeech = '';
 let notice = '', hasStorage = true, readyToCheck = false;
@@ -76,7 +86,7 @@ function safeState(value) {
 }
 function restore() {
   const navigation = performance.getEntriesByType('navigation')[0]?.type;
-  const explicit = url.searchParams.get('demo') === 'atta' || url.searchParams.get('cart') === '1';
+  const explicit = ['atta','milk'].includes(url.searchParams.get('demo')) || url.searchParams.get('cart') === '1';
   try {
     const saved = JSON.parse(sessionStorage.getItem(savedKey));
     if (safeState(saved)) {
@@ -96,7 +106,8 @@ function restore() {
       undo.push(saved);
     }
   } catch { /* The manual form also works without storage. */ }
-  if (url.searchParams.get('demo') === 'atta') state = sample();
+  if (url.searchParams.get('demo') === 'milk') state = milkSample();
+  else if (url.searchParams.get('demo') === 'atta') state = sample();
   else if (url.searchParams.get('cart') === '1') {
     try {
       const cart = JSON.parse(sessionStorage.getItem(cartKey));
@@ -305,7 +316,13 @@ function itemChange(diff) {
   button.type = 'button';
   const top = node('span', null, 'change-text');
   let explanation;
-  if (diff.kind === 'price') {
+  if (diff.billedRates) {
+    const showRates=rows=>rows.map(r=>r.qty+' × '+money(r.price)).join(' + ');
+    explanation = t.planned + ' ' + showRates(diff.plannedRates) + ' · ' +
+      t.billed + ' ' + showRates(diff.billedRates);
+  } else if (diff.kind === 'rounding') {
+    explanation = t.rounding + ' · ' + money(diff.plannedAmount) + ' → ' + money(diff.amount);
+  } else if (diff.kind === 'price') {
     explanation = t.price + ' · ' + money(diff.plannedAmount) + ' → ' + money(diff.amount);
   } else if (diff.kind === 'unplanned' || diff.kind === 'missing') {
     explanation = t[diff.kind] + ' · ' + t.qty + ' ' + (diff.quantity || diff.plannedQty);
@@ -318,13 +335,14 @@ function itemChange(diff) {
       explanation += ' · ' + t.price + ' ' + span(before) + ' → ' + span(after);
     }
   }
-  top.append(node('span', diff.name), node('span', money(diff.delta, true), diff.delta > 0 ? 'positive' : ''));
+  top.append(node('bdi', diff.name));
+  if (diff.kind !== 'rates') top.append(node('span', money(diff.delta, true), diff.delta > 0 ? 'positive' : ''));
   const meta = node('span', explanation, 'change-meta');
   meta.append(icon('arrow'));
   button.append(top, meta);
   button.addEventListener('click', () => {
     if (!diff.billedLines.length) locate('expected', diff.plannedLines[0], 'name');
-    else locate('items', diff.billedLines[0], diff.kind === 'price' ? 'price' : diff.kind === 'unplanned' ? 'name' : 'qty');
+    else locate('items', diff.billedLines[0], ['price','rates','rounding'].includes(diff.kind) ? 'price' : diff.kind === 'unplanned' ? 'name' : 'qty');
   });
   if (diff.kind !== 'unplanned') return button;
   const group = node('div', null, 'unmatched');
@@ -389,7 +407,10 @@ function present(result) {
   } else if (planDelta) {
     amount = Math.abs(planDelta);
     meaning = planDelta > 0 ? 'more' : 'less';
-  } else if (expected !== null) meaning = differences.length ? 'same' : 'equal';
+  } else if (expected !== null) {
+    const priceOnly=differences.length && differences.every(d=>d.kind==='rates'||d.kind==='price');
+    meaning=priceOnly?'samePricesTotal':differences.length?'same':'equal';
+  }
   $('figure').textContent = money(amount);
   $('figure').classList.toggle('long', money(amount).length > 6);
   $('meaning').textContent = t[meaning];
@@ -420,6 +441,12 @@ function speechNumbers(value) {
     detail.quantityChange = {
       line: change.billedLines[0] + 1, planned: change.plannedQty, billed: change.quantity
     };
+  }
+  if (total === calculated && expected != null && change?.kind === 'rates' &&
+      change.plannedRates.length === 1 && change.plannedRates[0].qty === 2 &&
+      change.billedRates.length === 2 && change.billedRates.every(r=>r.qty === 1)) {
+    const [low, high] = change.billedRates;
+    detail.splitPrices = {planned:change.plannedRates[0].price,low:low.price,high:high.price};
   }
   return detail;
 }
@@ -553,7 +580,7 @@ $('receipt-form').addEventListener('submit', event => {
 });
 $('example').addEventListener('click', () => {
   if (hasChanges()) remember();
-  state = sample();
+  state = state.source === 'sample' && state.example === 'milk' ? milkSample() : sample();
   showNotice('');
   redraw();
   goToAnswer();

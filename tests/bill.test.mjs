@@ -67,6 +67,54 @@ test('quantity, unit price, unplanned and missing products can offset one anothe
   assert.equal(r.differences[0].delta, 1000);
 });
 
+test('equal spend and equal quantities can hide two different selling prices', () => {
+  const expected=[pack('Milk 500 ml',2,3100)];
+  const items=[pack('Milk 500ml',1,2500),pack('Milk 500 ml',1,3700)];
+  const r=audit({items,expected,total:6200});
+  assert.equal(r.mathDelta,0);
+  assert.equal(r.itemDelta,0);
+  assert.equal(r.planDelta,0);
+  assert.equal(r.differences.length,1);
+  const d=r.differences[0];
+  assert.equal(d.kind,'rates');
+  assert.equal(d.delta,0);
+  assert.deepEqual(d.billedRates,[{qty:1,price:2500},{qty:1,price:3700}]);
+  assert.deepEqual(d.plannedRates,[{qty:2,price:3100}]);
+  assert.deepEqual(d.billedLines,[0,1]);
+  assert.deepEqual(r.repeats[0].lines,[0,1]);
+  assert.deepEqual(audit({items,expected:items.slice().reverse()}).differences,[]);
+  assert.equal(audit({items,expected:[pack('Milk 500 ml',2,3000)]}).differences[0].kind,'price');
+});
+
+test('same distinct prices can be distributed across different numbers of packets',()=>{
+  const lot=qty=>qty.map((n,i)=>pack('Tea',n,1000+100*i));
+  const a=lot([1,3,1]), b=lot([2,1,2]);
+  const r=audit({items:a,expected:b});
+  assert.equal(r.itemDelta,0);
+  assert.equal(r.differences[0].kind,'rates');
+  assert.equal(r.differences[0].billedRates[1].qty,3);
+});
+
+test('line rounding does not become a claim that the unit price changed',()=>{
+  const items=[pack('Onions',0.5,101),pack('Onions',0.5,101)];
+  const expected=[pack('Onions',1,101)];
+  const r=audit({items,expected,total:102});
+  assert.equal(r.itemDelta,1);
+  assert.equal(r.mathDelta,0);
+  assert.equal(r.differences[0].kind,'rounding');
+  assert.equal(audit({items:[pack('Salt',0.001,201)],expected:[pack('Salt',0.001,199)]}).differences[0].kind,'rates');
+  assert.deepEqual(audit({items,expected:[]}).differences,[]);
+});
+
+test('confirmed translated names use the same unit-price check',()=>{
+  const expected=[pack('Milk',2,3100)];
+  const items=[{...pack('दूध',1,2900),match:'Milk'},{...pack('दूध',1,3300),match:'Milk'}];
+  const r=audit({items,expected,total:6200});
+  assert.equal(r.differences[0].kind,'rates');
+  assert.equal(r.links.length,2);
+  assert.deepEqual(r.differences[0].billedRates,[{qty:1,price:2900},{qty:1,price:3300}]);
+});
+
 test('combine repeated labels without concealing repeated rows', () => {
   const r = audit({
     items: [pack('ATTA २ kg', 1, 11900), pack('Atta   2kg ', 1, 11900)],

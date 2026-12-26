@@ -17,6 +17,18 @@ const bill = {
   kind: 'bill', lang: 'en', total: 51600, calculated: 51600, expected: 39700,
   quantityChange: {line: 2, planned: 1, billed: 2}
 };
+test('two offsetting prices are audible in all eleven languages, without the product name',()=>{
+  const sample={kind:'bill',lang:'en',total:49300,expected:49300,calculated:49300,splitPrices:{planned:3100,low:2500,high:3700}};
+  assert.match(readout(sample),/31 rupees each.*25 rupees and 37 rupees/);
+  sameValues(sample);
+  sameValues({...sample,total:999999999,expected:999999999,calculated:999999999,splitPrices:{planned:44444444,low:11111111,high:77777777}});
+  for (const splitPrices of [{planned:1,low:1,high:1},{planned:31,low:25,high:39},{planned:'private',low:20,high:42},{planned:40000,low:35000,high:45000}]) {
+    assert.throws(()=>sentence({...sample,splitPrices}),ServiceError);
+  }
+  assert.throws(()=>readout({...sample,calculated:55555}),RangeError);
+  assert.throws(()=>readout({...sample,quantityChange:bill.quantityChange}),RangeError);
+});
+
 const numbers = text => text.match(/\d+(?:\.\d+)?/g)?.sort() ?? [];
 function sameValues(data) {
   const english = readout(data);

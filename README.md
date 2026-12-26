@@ -41,6 +41,8 @@ For a count, write `3 × साबुन`. If you paste `3 साबुन`, Tol
 
 **Showing a bill at the counter?** Open [the ₹516 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta), then **Show cashier**. It shows just line 2, the planned and billed counts, and the ₹119 line difference. Choose a polite question in any of 22 scheduled Indian languages or English, even without connectivity after first load. If the match is ambiguous, the card stays hidden.
 
+**Even a matching total can hide a change.** [Check this ₹62 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=milk). Two milk pouches were planned at ₹31 each. One rings up at ₹25 and the other at ₹37. The total is still ₹62. Tolu shows both prices for review. There is no extra charge in this example.
+
 **Changed your mind?** Add the [₹397 plan](https://tolu.ringback-cloud.workers.dev/packs/?round=atta) to your list. Go back to Pack Picker, lower the budget to ₹390 and add the revised plan. The list shows **Replace · ₹357** and **Keep both · ₹754** before you decide. Undo brings back the previous list. A ticked pack stays put until you untick it.
 
 **Try a change of plan.** [Pick the packs yourself](https://tolu.ringback-cloud.workers.dev/practice/) in Hindi or English. Tap the large bag and see how the lowest rate per kilo can cost more than you have. Try ₹390, then see what changes when the last small carton of milk sells out. These four practice situations work offline once cached.

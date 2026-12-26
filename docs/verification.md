@@ -62,6 +62,18 @@ A mobile test uncovered a double-counting risk. A shopper with an unpriced “At
 
 The choice is tied to one row in this tab. Prices, budget and grocery names stay out of the link. Choosing a pack only prepares the comparison. The household list stays unchanged until the shopper approves a choice. Replacing a row preserves its quantity preference. A changed request blocks an outdated replacement.
 
+## When the total stays the same
+
+A test started with a ₹493 household list. The two milk pouches were expected at ₹31 each. A receipt priced one at ₹25 and one at ₹37. The first version grouped the quantities and costs correctly but reported a match, with only a reminder to check repeated rows.
+
+The [isolated ₹62 example](https://tolu.ringback-cloud.workers.dev/bill/?demo=milk) now compares how many were sold at each price. Reordering two rows or splitting two identical pouches across lines does not count as a change. If identical unit prices produce a different subtotal solely from rounding each line, the result explains rounding. No automatic refund or overcharge claim follows from a difference.
+
+| [English](field/prices-en.png) | [Hindi](field/prices-hi.png) |
+| --- | --- |
+| ![Two expected at ₹31, billed at ₹25 and ₹37](field/prices-en.png) | ![The same comparison in Hindi with an offline text readout](field/prices-hi.png) |
+
+For the simple two-pack case, the **Hear the check** caption includes the three individual prices. The speech formatter accepts only numeric prices for this message. The item name stays on the phone. The screenshots show the offline captions.
+
 ## When to ask someone instead
 
 The [shelf-note evaluation](../tests/shelf-bench/) separates an initial pass, development work and 20 previously unseen requests. The unseen set gave twelve exact answers for twelve complete notes. Seven of eight unclear notes stopped. The last one asked about breakfast for a household of four. A model invented a 2 kg target. Tolu now asks for the missing weight. Recorded mistakes stay in the repo, so the effect of a local change can be checked without credits.
@@ -109,6 +121,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:note` | Eleven languages, 63 layout checks, local lists, contact warnings, duplicate detection, one-step undo and a ₹160 basket. Speech and extraction responses are mocked. |
 | `npm run test:handoff` | Eleven transfers between different interface languages at 320 px, using a simulated clipboard. Completed items, repeated imports, recipient budgets, local processing and undo. |
 | `npm run test:keep` | Keep a required amount, edit the preference, switch languages, undo and send a priced basket to Bill Check offline. |
+| `npm run test:rates` | 55 bill layouts across 11 languages. Check an equal total, offsetting prices, an edited receipt, one paisa of rounding and offline numerical captions. |
 | `npm run test:counts` | 34 layouts. Confirm three soaps at ₹34 or keep the number in the name. Import a Tolu checklist with 0.5 kg and enter a new price. |
 | `npm run test:target` | 99 layouts across 11 languages. Select an unpriced request, review changes, undo, try a 1 kg shortfall, and check a ₹493 receipt. Runs offline after the first visit. |
 | `npm run test:unpriced` | Incomplete list, shelf prices, privacy of shared text, picked items, revisions, reload, weighted quantities and 11 interface languages. Starts its own local server. |

@@ -1,4 +1,6 @@
 const en = {
+  "samePricesTotal": "Same total, different prices",
+  "rounding": "Rounding on separate lines",
   skip: 'Skip to bill', packs: 'Pack Picker', bill: 'Bill Check', language: 'Language',
   title: 'Check your bill.', tagline: 'Add up your receipt and spot changes from your list.',
   undo: 'Undo', clear: 'Start over', try: 'Try a sample bill', reset: 'Reset sample', sample: 'Sample',
@@ -34,6 +36,8 @@ const en = {
 };
 
 const hi = {
+  "samePricesTotal": "कुल रकम वही है, दाम अलग हैं",
+  "rounding": "हर पंक्ति की रकम अलग से पूर्णांकित हुई",
   skip: 'बिल पर जाएँ', packs: 'पैक चुनें', bill: 'बिल जाँचें', language: 'भाषा',
   title: 'अपना बिल जाँचें।', tagline: 'रकम जोड़ें और देखें कि आपकी सूची से क्या अलग है।',
   undo: 'वापस लें', clear: 'फिर से शुरू करें', try: 'उदाहरण देखें', reset: 'फिर से उदाहरण देखें', sample: 'उदाहरण',
@@ -69,6 +73,8 @@ const hi = {
 };
 
 const bn = {
+  "samePricesTotal": "মোট একই, দাম আলাদা",
+  "rounding": "প্রতি লাইনে আলাদা করে দাম গোল করা হয়েছে",
   "skip": "বিলে যান",
   "packs": "প্যাক বাছুন",
   "bill": "বিল মিলিয়ে নিন",
@@ -150,6 +156,8 @@ const bn = {
 };
 
 const gu = {
+  "samePricesTotal": "કુલ સરખું, ભાવ અલગ",
+  "rounding": "દરેક લાઇનની રકમ અલગથી ગોળ કરી છે",
   "skip": "બિલ પર જાઓ",
   "packs": "પેક પસંદ કરો",
   "bill": "બિલ તપાસો",
@@ -231,6 +239,8 @@ const gu = {
 };
 
 const kn = {
+  "samePricesTotal": "ಒಟ್ಟು ಒಂದೇ, ಬೆಲೆಗಳು ಬೇರೆ",
+  "rounding": "ಪ್ರತಿ ಸಾಲಿನ ಮೊತ್ತವನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಪೂರ್ಣಗೊಳಿಸಲಾಗಿದೆ",
   "skip": "ಬಿಲ್‌ಗೆ ಹೋಗಿ",
   "packs": "ಪ್ಯಾಕ್ ಆಯ್ಕೆ",
   "bill": "ಬಿಲ್ ಪರಿಶೀಲನೆ",
@@ -312,6 +322,8 @@ const kn = {
 };
 
 const ml = {
+  "samePricesTotal": "മൊത്തം തുക ഒരേ, വിലകൾ വ്യത്യസ്തം",
+  "rounding": "ഓരോ വരിയിലെയും തുക വെവ്വേറെ റൗണ്ട് ചെയ്തു",
   "skip": "ബില്ലിലേക്ക് പോകുക",
   "packs": "പാക്ക് തിരഞ്ഞെടുക്കുക",
   "bill": "ബിൽ പരിശോധിക്കുക",
@@ -393,6 +405,8 @@ const ml = {
 };
 
 const mr = {
+  "samePricesTotal": "एकूण रक्कम तीच, दर वेगळे",
+  "rounding": "प्रत्येक ओळीची रक्कम वेगळी पूर्णांकित केली",
   "skip": "बिलावर जा",
   "packs": "पॅक निवडा",
   "bill": "बिल तपासा",
@@ -474,6 +488,8 @@ const mr = {
 };
 
 const od = {
+  "samePricesTotal": "ମୋଟ ସମାନ, ଦର ଅଲଗା",
+  "rounding": "ପ୍ରତି ଧାଡ଼ିର ରାଶି ଅଲଗା ରାଉଣ୍ଡ ହୋଇଛି",
   "skip": "ବିଲ୍‌କୁ ଯାଆନ୍ତୁ",
   "packs": "ପ୍ୟାକ୍ ବାଛନ୍ତୁ",
   "bill": "ବିଲ୍ ଯାଞ୍ଚ",
@@ -555,6 +571,8 @@ const od = {
 };
 
 const pa = {
+  "samePricesTotal": "ਕੁੱਲ ਰਕਮ ਉਹੀ, ਭਾਅ ਵੱਖਰੇ",
+  "rounding": "ਹਰ ਲਾਈਨ ਦੀ ਰਕਮ ਵੱਖਰੀ ਰਾਊਂਡ ਕੀਤੀ",
   "skip": "ਬਿੱਲ ’ਤੇ ਜਾਓ",
   "packs": "ਪੈਕ ਚੁਣੋ",
   "bill": "ਬਿੱਲ ਜਾਂਚੋ",
@@ -636,6 +654,8 @@ const pa = {
 };
 
 const ta = {
+  "samePricesTotal": "மொத்தம் ஒன்றே, விலைகள் வேறு",
+  "rounding": "ஒவ்வொரு வரியிலும் தொகை தனியே வட்டமிடப்பட்டது",
   "skip": "ரசீதுக்குச் செல்லவும்",
   "packs": "பொதி தேர்வு",
   "bill": "ரசீது சரிபார்ப்பு",
@@ -717,6 +737,8 @@ const ta = {
 };
 
 const te = {
+  "samePricesTotal": "మొత్తం ఒకటే, ధరలు వేరు",
+  "rounding": "ప్రతి వరుసలోని మొత్తాన్ని విడిగా రౌండ్ చేశారు",
   "skip": "బిల్లుకు వెళ్లండి",
   "packs": "ప్యాక్ ఎంపిక",
   "bill": "బిల్లు తనిఖీ",
@@ -801,4 +823,3 @@ export const dictionaries = { en, hi, bn, gu, kn, ml, mr, od, pa, ta, te };
 export function words(lang) {
   return { ...en, ...dictionaries[lang] };
 }
-

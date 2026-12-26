@@ -126,8 +126,10 @@ function summarize(lines, field, needsName) {
     const name = row.name.trim();
     if (!name) continue;
     const key = keyFor(name);
-    const group = groups.get(key) ?? { name, units: 0, cost: 0, lines: [] };
-    group.units += Math.round(row.qty * 1000);
+    const group = groups.get(key) ?? { name, units: 0, cost: 0, lines: [], rates: new Map() };
+    const units = Math.round(row.qty * 1000);
+    group.units += units;
+    group.rates.set(row.price, (group.rates.get(row.price) || 0) + units);
     group.cost += amount;
     group.lines.push(i);
     groups.set(key, group);
@@ -175,14 +177,29 @@ export function audit({ items, total = null, fees = 0, discount = 0, expected = 
     const quantity = (billed?.units ?? 0) / 1000;
     const plannedQty = (planned?.units ?? 0) / 1000;
     const amount = billed?.cost ?? 0, plannedAmount = planned?.cost ?? 0;
-    if (quantity === plannedQty && amount === plannedAmount) continue;
-    const kind = !planned ? 'unplanned' : !billed ? 'missing' :
+    let kind = !planned ? 'unplanned' : !billed ? 'missing' :
       quantity > plannedQty ? 'extra' : quantity < plannedQty ? 'fewer' : 'price';
-    differences.push({
+    if (kind === 'price') {
+      // Two at ₹31 and one each at ₹25 and ₹37 both add up to ₹62.
+      // Compare quantity per selling price, independent of receipt order.
+      const sameRates = billed.rates.size === planned.rates.size &&
+        [...billed.rates].every(([price,units]) => planned.rates.get(price) === units);
+      if (sameRates && amount === plannedAmount) continue;
+      if (sameRates) kind = 'rounding';
+      else if (amount === plannedAmount) kind = 'rates';
+    }
+    const diff = {
       name: billed?.name ?? planned.name, kind, quantity, plannedQty,
       amount, plannedAmount, delta: amount - plannedAmount,
       billedLines: billed?.lines ?? [], plannedLines: planned?.lines ?? []
-    });
+    };
+    if (kind === 'rates' || (kind === 'price' && (billed.rates.size>1 || planned.rates.size>1))) {
+      const buckets = group => [...group.rates].sort(([a],[b])=>a-b)
+        .map(([price,units])=>({qty:units/1000,price}));
+      diff.plannedRates = buckets(planned);
+      diff.billedRates = buckets(billed);
+    }
+    differences.push(diff);
   }
   return {
     subtotal: bill.sum, fees, discount, calculated, total,
