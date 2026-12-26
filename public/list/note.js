@@ -3,6 +3,7 @@ import { billLimits } from '../lib/audit.js';
 import { sharedNote, sharedEntry, reviewChecklist } from './shared-note.js';
 import { maxNote, checkNote, checkedEntry, checkBatch, noteKey } from '../lib/note-list.js';
 import { noteWords } from './note-words.js';
+import { clipWords, savedVoice } from './saved-clip.js';
 import { listWords } from './words.js';
 
 const words=()=>noteWords[getLang()]||noteWords.en;
@@ -80,9 +81,11 @@ export function shoppingNotes(current) {
     // Revalidate structured results before placing them in editable inputs.
     const validate=mode==='shared'?sharedEntry:checkedEntry;
     const rows=checkBatch(items,maxNote.rows,validate);
+    const example=mode==='example',copy=clipWords[getLang()];
     const original=el('details','tolu-original'),text=el('p','',source);
     text.dir='auto';text.style.whiteSpace='pre-wrap';
-    original.append(el('summary','',t.note),text);
+    if(example)text.lang='hi';
+    original.append(el('summary','',example?copy.transcript:t.note),text);
     const list=el('div','note-rows'), controls=[];
     const existing=new Set(current().items.map(x=>noteKey(x.name)));
     const more=button(t.more,()=>{create({name:'',qty:1});controls.at(-1).name.focus();});
@@ -112,7 +115,7 @@ export function shoppingNotes(current) {
           return c.validate(c.name.value,c.qty.value);
         });
         const result=checkBatch(lines,billLimits.rows-current().items.length,validate);
-        dialog.close();onResult(result);
+        dialog.close();onResult(example?result.map(row=>({...row,example:true})):result);
       } catch(e) {
         if(e.message==='errRows')add.focus();
         else {
@@ -194,8 +197,17 @@ export function shoppingNotes(current) {
     }
     title.textContent=t.review;
     rows.forEach((x,i)=>create({...x,completed:items[i].completed===true,choice:mode==='local'&&items[i].choice},validate));
-    pane.replaceChildren(el('p','',t.prices),original,list,more,row(edit,add));
+    pane.replaceChildren(el('p','',t.prices),original,list,more,example?add:row(edit,add));
     if(!pane.inert)focusStep();
   }
-  return {entry,words,error};
+  function example(ui) {
+    const {title,pane,button,el}=ui;
+    const copy=clipWords[getLang()];
+    title.textContent=copy.saved;
+    const transcript=el('p','saved-transcript',savedVoice.transcript);
+    transcript.lang='hi';
+    pane.replaceChildren(el('p','',copy.info),el('strong','',copy.transcript),transcript,
+      button(copy.rows,()=>review(ui,savedVoice.transcript,savedVoice.items,'example'),'tolu-primary'));
+  }
+  return {entry,words,error,example,clip:()=>clipWords[getLang()]};
 }

@@ -1,5 +1,5 @@
 import { builtInNote, fixedQuestion, questionChoices, showQuestion } from './counter-questions.js';
-import { deviceVoice } from './check-example.js';
+import { deviceVoice, recordingLabel } from './check-example.js';
 import { readout, offlineNotice } from './readout.js';
 import { helpWords } from './help-words.js';
 import { reviewOf } from './review.js';
@@ -43,6 +43,7 @@ function picker(value,isAuto=false){
 }
 function friendly(err) {
   const t=words();
+  if(err?.message==='clipSize')return t.clipSize;
   return t['err_'+err?.message]||t['err_'+err?.name]||t.err_unavailable;
 }
 async function api(name,body,signal){
@@ -66,8 +67,16 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
   const pane=el('div','tolu-pane'),message=el('p','tolu-message'),notice=el('p','tolu-disclosure');
   message.setAttribute('role','status');message.setAttribute('aria-atomic','true');
   notice.id=title.id+'-privacy';dialog.setAttribute('aria-describedby',notice.id);
-  dialog.append(header,pane,message,notice);document.body.append(dialog);host.replaceChildren(actions);
-  let state,recorder,stream,timer,clipUrl;
+  const replay=el('div','tolu-clip');
+  replay.hidden=true;
+  dialog.append(header,replay,pane,message,notice);document.body.append(dialog);host.replaceChildren(actions);
+  let state,recorder,stream,timer,cutoff,clipUrl;
+  function discardClip(){
+    const audio=replay.querySelector('audio');
+    if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
+    if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl=null;}
+    replay.hidden=true;replay.replaceChildren();replay.classList.remove('saved-example');
+  }
   function show(msg='',error=false){message.textContent=msg;message.classList.toggle('bad',error);}
   // Replacing a focused control would otherwise strand keyboard focus on the
   // page body. Announce the new step and keep the close button one Tab away.
@@ -77,9 +86,9 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
     title.focus({preventScroll:true});
   }
   function release(){
-    clearInterval(timer);if(recorder?.state==='recording'){recorder.onstop=null;recorder.stop()}
+    clearInterval(timer);clearTimeout(cutoff);if(recorder?.state==='recording'){recorder.onstop=null;recorder.stop()}
     stream?.getTracks().forEach(t=>t.stop());stream=null;
-    if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl=null;}
+    discardClip();
     title.removeAttribute('aria-describedby');
     state?.abort();state=null;pane.replaceChildren();show();
   }
@@ -89,6 +98,7 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
     const token=state;
     if(!token||pane.inert)return;
     const previous=pane.firstElementChild,focus=document.activeElement;
+    replay.querySelector('audio')?.pause();
     pane.inert=true;show(loading);pane.setAttribute('aria-busy','true');
     try{await task(token.signal);if(token===state)show();}
     catch(e){if(token===state)show(shopping?notes.error(e)||friendly(e):friendly(e),true);}
@@ -104,14 +114,50 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
     if(!book || !packs)return;
     book.entry({pane,heading:title,code,dialog,focusStep,show,process,button,el,row,picker,api,preview,t:words(),back});
   }
+  function audioPlayer(blob,label){
+    discardClip();
+    const player=el('audio');
+    player.controls=true;player.preload='metadata';
+    player.controlsList?.add('nodownload','noremoteplayback');
+    player.disableRemotePlayback=true;
+    player.setAttribute('aria-label',label);
+    player.src=clipUrl=URL.createObjectURL(blob);
+    replay.append(el('span','',label),player);replay.hidden=false;
+    return player;
+  }
+  async function savedClip(){
+    const token=state,copy=notes.clip();
+    // The bundled note is a public, pre-recorded example. It never enters
+    // the live transcription path, even with a network connection.
+    notes.example({pane,title,dialog,focusStep,show,button,el,row,onResult});
+    replay.hidden=false;replay.replaceChildren(el('span','',copy.saved));
+    replay.classList.add('saved-example');
+    const unavailable=()=>{
+      if(token!==state)return;
+      discardClip();
+      replay.replaceChildren(el('span','',copy.saved),el('p','',copy.noClip));
+      replay.classList.add('saved-example');replay.hidden=false;
+    };
+    try{
+      const response=await fetch('/assets/voice/shopping-hi.mp3',{signal:token.signal});
+      if(!response.ok)throw new Error('audio');
+      const blob=await response.blob();
+      if(token!==state||!dialog.open)return;
+      const audio=audioPlayer(blob,copy.saved);
+      replay.classList.add('saved-example');
+      audio.addEventListener('error',unavailable,{once:true});
+    }catch{unavailable();}
+  }
   function open(i,code){
     const saved=i===3&&book&&packs;
-    if(navigator.onLine===false&&!saved&&!(shopping&&i===2)){labels();return;}
+    const savedNote=i===4&&shopping;
+    if(navigator.onLine===false&&!saved&&!savedNote&&!(shopping&&i===2)){labels();return;}
     release();state=new AbortController();pane.inert=false;pane.removeAttribute('aria-busy');
     title.textContent=saved?book.title():labelFor(i);
     const t=words();close.setAttribute('aria-label',t.close);
-    notice.textContent=t.disclosure+' ';
+    notice.textContent=savedNote?'':t.disclosure+' ';
     const a=el('a','',t.privacy);a.href='/privacy/';a.target='_blank';a.rel='noopener';notice.append(a);
+    if(savedNote){dialog.showModal();savedClip();focusStep();return;}
     if(saved){dialog.showModal();openBook(code);return;}
     if(i===0)picture();else if(i===1)voice();else textEntry();
     dialog.showModal();focusStep();
@@ -133,6 +179,11 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
       const b=button(labelFor(i),()=>open(i));
       b.prepend(icon(i));b.setAttribute('aria-haspopup','dialog');return b;
     }));
+    if(shopping){
+      const saved=button(notes.clip().tryClip,()=>open(4),'tolu-saved-clip');
+      saved.setAttribute('aria-haspopup','dialog');
+      actions.append(saved);
+    }
   }
   labels();document.addEventListener('tolu:language',labels);
   window.addEventListener('pagehide',()=>{
@@ -147,7 +198,7 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
   window.addEventListener('offline',()=>{
     labels();
     pane.querySelectorAll('[data-online]').forEach(n=>n.hidden=true);
-    if(dialog.open&&!pane.querySelector('.shelf-note,.saved-source')&&(!shopping||!pane.querySelector('textarea,.note-rows')))show(words().err_unavailable,true);
+    if(dialog.open&&!replay.classList.contains('saved-example')&&!pane.querySelector('.shelf-note,.saved-source,.tolu-preview')&&(!shopping||!pane.querySelector('textarea,.note-rows')))show(words().err_unavailable,true);
   });
   window.addEventListener('pageshow',e=>{if(e.persisted)labels();});
 
@@ -167,7 +218,7 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
         if(!signal.aborted)preview(result,null,()=>textEntry(area.value,fromSpeech),area.value);
       },t.reading);
     },'tolu-primary');
-    pane.append(label,row(sample,submit));
+    pane.append(label,fromSpeech?submit:row(sample,submit));
     if(packs&&book&&!fromSpeech){
       const other=button(book.title(),()=>openBook(getLang(),()=>textEntry(area.value,fromSpeech)),'shelf-open');
       pane.append(other);
@@ -295,33 +346,34 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
   }
   function voice(){
     const t=words();show();
-    if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl=null;}
+    discardClip();
     const which=picker('auto',true),label=el('label','',t.speechLang);label.append(which);
     const file=el('input');file.type='file';file.accept='audio/*';
     const record=button(t.record,start,'tolu-primary'),pick=button(t.audio,()=>file.click());
     const sample=button(packs||shopping?t.noteDemo:t.billDemo,()=>process(async signal=>{
       const r=await fetch('/assets/voice/'+(shopping?'shopping-hi':packs?'offer-hi':'receipt-en')+'.mp3',{signal});
       const blob=await r.blob();if(signal.aborted)return;
-      which.value=packs||shopping?'hi':'en';review(blob);
+      which.value=packs||shopping?'hi':'en';await review(blob,signal);
     }),'tolu-sample');
-    file.onchange=()=>{if(file.files[0])review(file.files[0]);};
-    function review(blob){
-      if(!state)return;
-      if(blob.size>5000000){show(t.clipSize,true);return;}
-      show();
-      if(clipUrl)URL.revokeObjectURL(clipUrl);
-      const player=el('audio');player.controls=true;player.src=clipUrl=URL.createObjectURL(blob);
+    file.onchange=()=>{
+      const blob=file.files[0];file.value='';
+      if(blob)process(signal=>review(blob,signal));
+    };
+    async function review(blob,signal){
+      if(signal.aborted)return;
+      if(blob.size>5000000)throw new Error('clipSize');
+      // Review and send the same mono WAV. An unsupported clip cannot be sent.
+      const audio=await toWav(blob);
+      if(signal.aborted||!dialog.open)return;
+      audioPlayer(new Blob([audio],{type:'audio/wav'}),recordingLabel[getLang()]);
       const send=button(t.transcribe,()=>process(async signal=>{
-        player.pause();
-        const audio=await toWav(blob);
-        if(signal.aborted)return;
         const result=await api('listen',{kind,data:toBase64(audio),lang:which.value},signal);
         if(!signal.aborted)textEntry(result.transcript,true);
       },t.listening),'tolu-primary');
-      pane.replaceChildren(player,label,row(button(t.again,()=>{player.pause();voice();}),send));if(!pane.inert)focusStep();
+      pane.replaceChildren(label,row(button(t.again,voice),send));
     }
     async function start(){
-      if(recorder?.state==='recording'){recorder.stop();return;}
+      if(recorder?.state==='recording'){record.disabled=true;recorder.stop();return;}
       const token=state;
       record.disabled=true;
       try{
@@ -329,17 +381,27 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
         const incoming=await navigator.mediaDevices.getUserMedia({audio:true});
         if(state!==token){incoming.getTracks().forEach(t=>t.stop());return;}
         stream=incoming;
-        recorder=new MediaRecorder(stream);const chunks=[];
-        recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
-        recorder.onstop=()=>{
-          clearInterval(timer);incoming.getTracks().forEach(t=>t.stop());
-          if(state===token)review(new Blob(chunks,{type:recorder.mimeType}));
+        recorder=new MediaRecorder(stream);const chunks=[],active=recorder;
+        active.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
+        active.onstop=()=>{
+          incoming.getTracks().forEach(t=>t.stop());
+          if(state!==token||recorder!==active||!dialog.open)return;
+          clearInterval(timer);clearTimeout(cutoff);
+          recorder=null;stream=null;record.disabled=false;
+          pick.hidden=sample.hidden=false;
+          record.textContent=t.record;record.classList.remove('tolu-recording');
+          process(signal=>review(new Blob(chunks,{type:active.mimeType}),signal));
         };
         recorder.start();pick.hidden=sample.hidden=true;show();
         let left=20;
         const tick=()=>{record.textContent=t.stop+' · '+t.seconds.replace('{n}',left);};
         record.classList.add('tolu-recording');tick();
-        timer=setInterval(()=>{left--;tick();if(!left&&recorder.state==='recording')recorder.stop();},1000);
+        timer=setInterval(()=>{left=Math.max(1,left-1);tick();},1000);
+        // Allow room for the encoder's last frame. Delayed timers still pass
+        // through the same duration check, so no final word is silently lost.
+        cutoff=setTimeout(()=>{
+          if(token===state&&active.state==='recording'){record.disabled=true;active.stop();}
+        },19750);
       }catch(e){if(state===token){stream?.getTracks().forEach(t=>t.stop());show(friendly(e),true);}}
       finally{
         record.disabled=false;

@@ -70,7 +70,7 @@ Three additional font subsets help display these examples on phones without thos
 
 The film combines the Hindi note, English subtitles, original illustrations, music and screens from a live Hindi mobile run. The [Hindi price example](field/family-hi.png) shows the ₹5 gap. It is an edited demonstration. The separate [77-second walkthrough](https://tolu.ringback-cloud.workers.dev/demo/) shows a continuous live shelf and receipt check.
 
-The [7.6 second Hindi sample](../public/assets/voice/shopping-hi.mp3) uses a stock Bulbul voice and an invented errand. In one live test, Saaras transcribed “दूध के 2 पैकेट” and “500 मिलीलीटर वाले”. Sarvam 105B returned three editable rows in order. Both requests succeeded. The pack count was 2, the size was 500 ml, and tea’s 250 g stayed in its name.
+The [7.6 second Hindi sample](../public/assets/voice/shopping-hi.mp3) uses a stock Bulbul voice and an invented errand. In the saved live run, Saaras transcribed “दूध के दो पैकेट” and “500 मिलीलीटर वाले”. Sarvam 105B returned three editable rows in order. Both requests succeeded. The pack count was 2, the size was 500 ml, and tea’s 250 g stayed in its name.
 
 | Grocery | Count | Price after accepting |
 | --- | --- | --- |
@@ -78,7 +78,17 @@ The [7.6 second Hindi sample](../public/assets/voice/shopping-hi.mp3) uses a sto
 | साबुन | 1 | Unknown |
 | चाय पत्ती 250 ग्राम | 1 | Unknown |
 
-In [My list](https://tolu.ringback-cloud.workers.dev/list/), choose **Speak list** to try it. A transcript is editable before structured extraction. A plain checklist also works [without uploading the note](https://tolu.ringback-cloud.workers.dev/list/?note=1). A Tolu checklist goes through local format checks. Old prices and the sender’s budget never populate the recipient’s basket.
+[Play the saved Hindi voice note](https://tolu.ringback-cloud.workers.dev/list/?note=voice) after the first visit. The audio, [transcript and rows](../public/list/saved-clip.js) are a public example. Check the three items, change the milk quantity and skip the tea. If you add those rows, **Undo** restores the previous list and budget. The transcript and rows remain available if the audio fails to load.
+
+[![Hindi voice note and saved transcript](field/saved-voice-hi.png)](https://tolu.ringback-cloud.workers.dev/list/?note=voice&lang=hi)
+
+For your own note, choose **Speak list** in [My list](https://tolu.ringback-cloud.workers.dev/list/). A transcript is editable before structured extraction. A plain checklist also works [without uploading the note](https://tolu.ringback-cloud.workers.dev/list/?note=1). A Tolu checklist goes through local format checks. Old prices and the sender’s budget never populate the recipient’s basket.
+
+### Could the last word get lost?
+
+A synthetic 20.5-second note with sound only in the last half-second exposed a mismatch. Previously, the player could play all 20.5 seconds even though conversion ended at 20. The [converter](../public/lib/media.js) and [server](../src/worker.js) now enforce 1 to 20 seconds. The preview plays the same mono WAV that the shopper can send. The recording stays available during transcript corrections, item review and back navigation. Closing the dialog releases the audio URL.
+
+In the [voice browser test](../tests/voice-preview.mjs), the actual uploaded bytes matched the preview for all three tools. The test uses real muted playback, synthetic clips and simulated server responses. The [capture test](../tests/voice-capture.mjs) also used Chrome’s real MediaRecorder and a local oscillator. A manual stop at about 2 seconds produced a 1.98 second clip. The automatic stop produced 19.74 seconds. Cancelling before and after access stopped the input tracks. No real microphone or customer audio was used. See [boundary and stereo checks](../tests/audio.test.mjs). The separate [offline example test](../tests/saved-clip.mjs) checks 66 layouts, edited counts, skip, undo, missing audio and the previous budget across 11 interfaces.
 
 ## A ₹160 errand
 

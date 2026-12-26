@@ -177,7 +177,7 @@ export async function transcribe(key,kind,bytes,lang='auto') {
     if(lang!=='auto') form.set('language_code',(lang==='od'?'or':lang)+'-IN');
     form.set('style',JSON.stringify({preset:'clean',rules:'Keep product names, quantities, prices and totals verbatim. Put one item per line. Preserve repeats.'}));
     const d = await sarvam(key,'/v2/dictate',form,25000);
-    return (d.text||d.transcript||'').trim().slice(0,950);
+    return completeTranscript(d.text||d.transcript);
   }
   form.set('model','saaras:v4');
   form.set('language_code',lang==='auto'?'unknown':lang+'-IN');
@@ -187,7 +187,7 @@ export async function transcribe(key,kind,bytes,lang='auto') {
     const issue=listIssue(d.transcript);
     if(issue)throw new ServiceError(issue);
   }
-  return (d.transcript||'').trim().slice(0,950);
+  return completeTranscript(d.transcript);
 }
 
 export async function readBill(key,bytes) {
@@ -234,4 +234,10 @@ export async function synthesize(key,text,lang) {
   const result=await sarvam(key,'/text-to-speech',{model:'bulbul:v4-flash',language_code:lang+'-IN',text,output_audio_codec:'mp3',enable_preprocessing:true});
   if (!result.audios?.[0]) throw new ServiceError('unavailable',503);
   return result.audios[0];
+}
+
+function completeTranscript(value) {
+  const text=typeof value==='string'?value.trim():'';
+  if(text.length>950)throw new ServiceError('too_many',422);
+  return text;
 }

@@ -45,6 +45,11 @@ export const checkExample = {
   ],
 };
 
+export const recordingLabel = {
+  en:'Voice note',hi:'आवाज़ का संदेश',bn:'ভয়েস নোট',gu:'વૉઇસ નોટ',kn:'ಧ್ವನಿ ಸಂದೇಶ',ml:'ശബ്ദസന്ദേശം',
+  mr:'आवाजातील संदेश',od:'ସ୍ୱର ବାର୍ତ୍ତା',pa:'ਆਵਾਜ਼ ਸੁਨੇਹਾ',ta:'குரல் குறிப்பு',te:'వాయిస్ నోట్'
+};
+
 export const deviceVoice = {
   en: 'Reading with your device voice.',
   hi: 'आपके डिवाइस की आवाज़ में पढ़ा जा रहा है।',

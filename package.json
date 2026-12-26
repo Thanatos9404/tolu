@@ -30,6 +30,9 @@
     "test:cashier": "node tests/cashier.mjs",
     "test:phrases": "node tests/counter-browser.mjs",
     "test:counter": "node tests/counter.mjs",
+    "test:saved-clip": "node tests/saved-clip.mjs",
+    "test:capture": "node tests/voice-capture.mjs",
+    "test:voice": "node tests/voice-preview.mjs",
     "test:readout": "node tests/readout-browser.mjs",
     "test": "node --test tests/*.test.mjs tests/language-bench/bench.test.mjs",
     "deploy": "wrangler deploy"

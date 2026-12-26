@@ -543,6 +543,12 @@ mountAssist($('shopping-note'), {
   }
 });
 document.querySelector('.workspace').inert = false;
+if (start.searchParams.get('note') === 'voice') {
+  start.searchParams.delete('note');
+  history.replaceState(history.state, '', start);
+  // This is one fixed Hindi example. A link cannot record or transmit audio.
+  if (!problem && !start.searchParams.has('review')) $('shopping-note').querySelector('.tolu-saved-clip')?.click();
+}
 if (start.searchParams.get('note') === '1') {
   start.searchParams.delete('note');
   history.replaceState(history.state, '', start);

@@ -36,3 +36,16 @@
   .tolu-dialog .note-item { padding-inline: 10px }
   .tolu-dialog .tolu-row > * { flex-shrink: 1 }
 }
+
+#shopping-note .tolu-saved-clip {
+  flex:1 0 100%; background:transparent; border:0; text-decoration:underline;
+  text-underline-offset:4px; color:#075938; font-size:14px; padding:6px; margin-top:-5px;
+}
+.tolu-dialog .saved-transcript {
+  font-size:18px; line-height:1.65; margin:0; padding:12px 14px; background:#fff1c8;
+  color:#43320d; font-weight:650; border-radius:14px
+}
+.tolu-clip.saved-example{background:#e6f2e5; color:#115337}
+
+.tolu-dialog:has(.saved-transcript) .saved-example > span { display:none }
+.tolu-dialog:has(.saved-transcript) .saved-example { padding:6px 9px }

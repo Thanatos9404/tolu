@@ -23,8 +23,8 @@ async function payload(r,limit) {
 }
 
 export function wav(b) {
-  // Accept one canonical mono, 16 kHz, 16-bit PCM stream, at most 20 s.
-  if(b.length<6400+44||b.length>640000+44)fail('audio');
+  // Accept one canonical mono, 16 kHz, 16-bit PCM stream of 1 to 20 seconds.
+  if(b.length<32000+44||b.length>640000+44)fail('audio');
   const v=new DataView(b.buffer,b.byteOffset,b.byteLength);
   const u=i=>v.getUint32(i,true),s=i=>v.getUint16(i,true);
   if(u(0)!==0x46464952||u(4)!==b.length-8||u(8)!==0x45564157||u(12)!==0x20746d66||

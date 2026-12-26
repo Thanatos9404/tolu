@@ -4,7 +4,7 @@ You have **₹400** and need **7 kg of atta**. The lowest price per kilo is on a
 
 At checkout the bill says **₹516**. The addition is right. Line 2 says you bought two small bags. Did you take both?
 
-[Watch one shop in 77 seconds](https://tolu.ringback-cloud.workers.dev/demo/) · [Try the ₹397 basket](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta) · [Check the ₹516 bill](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) · [Use your own prices](https://tolu.ringback-cloud.workers.dev/packs/?new=1)
+[Watch one shop in 77 seconds](https://tolu.ringback-cloud.workers.dev/demo/) · [Hear a list from home](https://tolu.ringback-cloud.workers.dev/list/?note=voice) · [Try the ₹397 basket](https://tolu.ringback-cloud.workers.dev/packs/?demo=atta) · [Check the ₹516 bill](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) · [Use your own prices](https://tolu.ringback-cloud.workers.dev/packs/?new=1)
 
 Sarvam reads your voice note or receipt photo. You check what it heard. Your phone works out the pack mix and compares the bill line by line. The cashier sees the counts and a question. Your budget stays off the card.
 
@@ -77,7 +77,7 @@ For a live calculator check, add `--public`. It makes six requests to [Tolu’s 
 
 **Noisy counter?** Choose **Show shopkeeper** in [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?round=tight&lang=hi). Switch the card to the language the shopkeeper reads. The large print shows just the selected packs, quantity, prices, total and a short question. The question supports 23 languages. For 12 of them, the numbers keep the shopper’s interface labels. It marks a partial purchase. Your budget, balance and any custom text stay off the card. Closing it returns to the full comparison. Keep your phone in your hand.
 
-**Got a list from home?** [Paste the list](https://tolu.ringback-cloud.workers.dev/list/?note=1) with one item per line and choose **Split lines on this device**. Or go to **Speak list → Try a Hindi voice note → Transcribe**. Check the words, then choose **Read with Sarvam**. Confirm the quantities before adding anything. The [voice sample](public/assets/voice/shopping-hi.mp3) asks for two 500 ml milk pouches, one soap and 250 g of tea. The size stays with the name. Add prices at the shop.
+**Got a list from home?** [Try a saved Hindi voice note](https://tolu.ringback-cloud.workers.dev/list/?note=voice) without a fresh upload. Replay it while editing the item counts. Or [paste the list](https://tolu.ringback-cloud.workers.dev/list/?note=1) with one item per line and choose **Split lines on this device**. Or go to **Speak list → Try a Hindi voice note → Transcribe**. Check the words, then choose **Read with Sarvam**. Confirm the quantities before adding anything. The [voice sample](public/assets/voice/shopping-hi.mp3) asks for two 500 ml milk pouches, one soap and 250 g of tea. The size stays with the name. Add prices at the shop.
 
 **Deciding between packs for an item already on your list?** Leave its price blank, tap **Compare packs** and choose it. For `Atta 7 kg`, Tolu starts with 7 kg and shows your available budget if every other price is known. Check the quantity and unit, enter the shelf prices, then choose **Review changes**. [Replace](docs/field/pick-review.png) swaps the request for the chosen packs. **Keep both** leaves it on the list. You can undo either choice.
 

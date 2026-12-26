@@ -88,3 +88,10 @@
 .tolu-question .tolu-saved {font-size:14px; line-height:1.5; color:#495d50}
 .tolu-question p[dir=rtl], #counter-request[dir=rtl] {line-height:1.8;text-align:start}
 #counter-language {text-overflow:ellipsis}
+
+.tolu-clip:not([hidden]){
+  display:flex; flex-direction:column; gap:4px; padding:8px 10px; margin-bottom:12px;
+  background:#e8f3df; border-radius:16px; color:#143e2c; font-weight:750; font-size:14px;
+}
+.tolu-clip span{padding-inline:7px}
+.tolu-clip audio{display:block; min-width:0; width:100%; max-width:100%}

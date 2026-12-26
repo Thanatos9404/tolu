@@ -7,8 +7,9 @@ export function toBase64(bytes) {
 }
 
 export function pcmWav(samples,sampleRate) {
-  const count=Math.min(320000,Math.floor(samples.length*16000/sampleRate));
-  if(count<3200)throw new Error('audio');
+  if(!Number.isSafeInteger(sampleRate)||sampleRate<1000||!samples||samples.length<sampleRate)throw new Error('audio');
+  if(samples.length>sampleRate*20)throw new Error('length');
+  const count=Math.floor(samples.length*16000/sampleRate);
   const bytes=new Uint8Array(44+2*count);
   const view=new DataView(bytes.buffer);
   const label=(i,t)=>bytes.set(new TextEncoder().encode(t),i);
@@ -25,12 +26,25 @@ export function pcmWav(samples,sampleRate) {
 }
 
 export async function toWav(blob) {
-  const ctx=new AudioContext();
-  try {
+  if(!blob?.size||blob.size>5000000)throw new Error('audio');
+  let ctx;
+  try{
+    // Decode directly at the service rate where supported. No sound is played.
+    try{ctx=new OfflineAudioContext(1,1,16000);}
+    catch{ctx=new AudioContext();}
     const buffer=await ctx.decodeAudioData(await blob.arrayBuffer());
-    if(buffer.duration>21)throw new Error('length');
-    return pcmWav(buffer.getChannelData(0),buffer.sampleRate);
-  }finally{await ctx.close();}
+    if(buffer.duration>20)throw new Error('length');
+    if(buffer.duration<1||!buffer.numberOfChannels)throw new Error('audio');
+    if(buffer.numberOfChannels===1)return pcmWav(buffer.getChannelData(0),buffer.sampleRate);
+    // A voice note can have speech in the right channel only.
+    const mixed=new Float32Array(buffer.length);
+    for(let c=0;c<buffer.numberOfChannels;c++){
+      const channel=buffer.getChannelData(c);
+      for(let i=0;i<mixed.length;i++)mixed[i]+=channel[i]/buffer.numberOfChannels;
+    }
+    return pcmWav(mixed,buffer.sampleRate);
+  }catch(e){throw new Error(e.message==='length'?'length':'audio');}
+  finally{if(ctx?.close)await ctx.close().catch(()=>{});}
 }
 
 export async function photo(file) {

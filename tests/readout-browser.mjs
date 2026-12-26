@@ -88,12 +88,12 @@ try{
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:12000});
  const offlineURLs=await page.evaluate(async()=>{const c=await caches.open((await caches.keys()).find(n=>n.startsWith('tolu-')));return (await c.keys()).map(r=>new URL(r.url).pathname)});
  assert.ok(offlineURLs.includes('/lib/readout.js'));
- assert.equal(offlineURLs.some(p=>p.includes('.mp3')||p.includes('/api/')),false);
+ assert.deepEqual(offlineURLs.filter(p=>p.includes('.mp3')||p.includes('/api/')),['/assets/voice/shopping-hi.mp3']);
  assert.match(await say(),/397/);
  assert.equal(results.calls.length,0);
  assert.deepEqual(await page.evaluate(()=>window.testAudio),['/assets/voice/en.mp3']);
  await stop();
- pass('Exact 7 kg sample bypasses paid speech, no audio preload');
+ pass('Exact 7 kg sample bypasses paid speech, no automatic readout downloads');
  await loc('#need').fill('8');await loc('#item').fill('Private example');
  await compare();
  assert.equal(await loc('#pay').textContent(),'₹397');
@@ -193,7 +193,7 @@ try{
  await go('/bill/?demo=atta&lang=hi');
  let caption=await say();assert.match(caption,/119 रुपये.*पंक्ति 2/);assert.ok(caption.includes(offlineNotice('hi')));
  await loc('#total').fill('517');assert.equal(await loc('.tolu-read-status').innerText(),'');
- assert.equal(results.calls.length,online);assert.equal(results.assets.length,0);
+ assert.equal(results.calls.length,online);assert.deepEqual(results.assets,['/assets/voice/shopping-hi.mp3']);
  pass('Disconnected exact sample, 11 languages, Hindi bill and stale-caption cleanup');
  assert.deepEqual(results.unhandled,[]);assert.deepEqual(results.external,[]);assert.deepEqual(results.unexpectedRequests,[]);
 } catch(e){await shot('failed');throw e}

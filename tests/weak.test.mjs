@@ -109,10 +109,11 @@ test('only approved GETs read the cache, and query strings never enter it',async
   const before=[...w.saved];
   for(const path of before){
     assert.match(path,/^\/(?!\/)/);
+    if(path==='/assets/voice/shopping-hi.mp3')continue; // Public, bundled example only.
     assert.doesNotMatch(path,/[?#]|^\/(?:api|mcp)(?:\/|$)|\.(?:mp3|mp4|wav)$/);
   }
   assert.equal(await w.get('/bill/?cart=1&lang=hi'),'/bill/');
-  for(const path of ['/api/speak','/mcp','/private.jpg','/assets/launch.mp4','https://other.example/packs/']){
+  for(const path of ['/api/speak','/mcp','/private.jpg','/assets/voice/en.mp3','/assets/voice/offer-hi.mp3','/assets/launch.mp4','https://other.example/packs/']){
     assert.equal(w.get(path),undefined);
   }
   for(const method of ['POST','HEAD','DELETE'])assert.equal(w.get('/packs/',method),undefined);

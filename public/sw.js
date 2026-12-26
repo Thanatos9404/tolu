@@ -1,11 +1,11 @@
-const CACHE='tolu-2026.12.26-v22';
+const CACHE='tolu-2026.12.26-v23';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
   '/family/','/family/app.js','/family/family.css','/family/family-words.js','/lib/errand.js',
   '/family/milk.svg','/family/tea.svg','/family/soap.svg','/family/cover.jpg',
   '/demo/','/demo/demo.css','/demo/app.js','/assets/share.jpg',
   '/practice/','/practice/shop.css','/practice/shop.js','/lib/practice.js','/assets/milk-carton.svg',
-  '/list/shared-note.js','/list/note-words.js','/list/note.js','/list/note.css','/lib/note-list.js',
+  '/list/saved-clip.js','/assets/voice/shopping-hi.mp3','/list/shared-note.js','/list/note-words.js','/list/note.js','/list/note.css','/lib/note-list.js',
   '/list/','/list/list.css','/list/app.js','/list/words.js','/lib/list.js','/lib/list-target.js','/lib/trip-words.js',
   '/packs/shelf-book.js','/lib/shelf-samples.js','/lib/example-words.js',
   '/assets/scripts/arabic.woff2','/assets/scripts/meetei-mayek.woff2','/assets/scripts/ol-chiki.woff2',
@@ -41,6 +41,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
   const r=event.request,url=new URL(r.url);
   if(r.method!=='GET'||url.origin!==self.location.origin||!CORE.includes(url.pathname))return;
+  // Only the public Hindi example is eligible for audio caching.
   // Never cache API requests, user data, query strings, or private media.
   event.respondWith((async()=>{
     const c=await caches.open(CACHE);
