@@ -98,6 +98,10 @@
             <div class="subtotal"><span data-msg="calculated">Calculated total</span><strong id="estimate">—</strong></div>
             <label class="printed" for="total"><span data-msg="printed">Printed total</span><span class="money-field"><span aria-hidden="true">₹</span><input id="total" inputmode="decimal" placeholder="0.00" maxlength="16" data-path="total"></span></label>
           </div>
+          <label id="copy-check" hidden>
+            <input id="lines-verified" type="checkbox">
+            <span><strong id="copied-label"></strong><span id="confirm-label"></span></span>
+          </label>
           <p class="form-error" id="error" role="alert" hidden></p>
           <button class="primary" id="check" type="submit"><span data-msg="check">Check bill</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
         </form>

@@ -42,6 +42,7 @@
 .tolu-dialog .tolu-preview button[aria-pressed=true]{border-color:#075837;background:#e8f5e5}
 .tolu-dialog .tolu-preview button span:last-child{white-space:nowrap}
 .tolu-dialog .tolu-preview .tolu-missing{background:#fff0ce;border:1px solid #bc6418}
+.tolu-actions .tolu-local,.tolu-dialog .tolu-reminder{margin:0;padding:11px 13px;background:#eff5ea;border-radius:12px;color:#164830;font-size:14px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}
 .tolu-dialog .tolu-check{margin:0;padding:14px 16px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
 .tolu-dialog .tolu-original{background:#f3f7ef;padding:7px 11px;border-radius:11px;max-width:100%;overflow-wrap:anywhere}
 .tolu-dialog .tolu-original summary{cursor:pointer;padding:5px 0;min-height:35px;font-weight:780;color:#075837;font-size:14px}

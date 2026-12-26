@@ -2,6 +2,7 @@ import { audit, BillError, billLimits, lineAmount, parseMoney, parseQuantity, ma
 import { getLang, mountLanguages } from '../lib/language.js';
 import { mountAssist, bindSpeech } from '../lib/assist.js';
 import { words } from './words.js';
+import { receiptCheck, pendingCheck, compareTotals } from './confirmation.js';
 import { cashierView, mountCashier } from './cashier.js';
 import { listWords } from '../list/words.js';
 
@@ -49,7 +50,7 @@ function rawRows(rows) {
 const empty = () => ({ name: '', qty: '1', price: '' });
 const clean = () => ({
   items: [empty()], expected: [], total: '', fees: '', discount: '',
-  source: 'manual', checked: false, sampleEdited: false
+  source: 'manual', checked: false, sampleEdited: false, copied:false, linesVerified:false
 });
 const sample = () => ({
   ...clean(), source: 'sample', checked: true,
@@ -79,6 +80,13 @@ function restore() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(savedKey));
     if (safeState(saved)) {
+      // Older sessions did not record if planned rows were copied. Ask the
+      // shopper before treating a resumed checkout as line-verified.
+      if (typeof saved.copied!=='boolean') {
+        saved.copied=!!(saved.expected.length && saved.items.some(nonempty) &&
+          (saved.source==='cart' || JSON.stringify(saved.items)===JSON.stringify(saved.expected)));
+        saved.linesVerified=false;
+      }
       // Header navigation resumes the current receipt. A new example or
       // checkout replaces it, but the shopper can undo that switch.
       if (!explicit || navigation === 'reload' || navigation === 'back_forward') {
@@ -150,6 +158,7 @@ function hydrateRow(section, data, index) {
   remove.addEventListener('click', () => {
     remember();
     state[section].splice(index, 1);
+    if(section==='items') state.linesVerified=false;
     if (!state[section].length) {
       if (section === 'items') state.items.push(empty());
       else switchPanel('expected', false);
@@ -176,6 +185,7 @@ function add(section) {
   remember();
   const index = state[section].length;
   state[section].push(empty());
+  if(section==='items')state.linesVerified=false;
   $(section).append(hydrateRow(section, state[section][index], index));
   onEdit();
   field(section + '.' + index + '.name').focus();
@@ -354,6 +364,19 @@ function renderChanges(result) {
   }));
   $('name-hint').hidden = !result.differences.some(d => ['missing', 'unplanned'].includes(d.kind));
 }
+function presentComparison(result) {
+  const { amount, tone, meaning, baseline, label }=compareTotals(result);
+  $('answer').dataset.tone=tone;
+  $('figure').textContent=money(amount);
+  $('figure').classList.toggle('long',money(amount).length>6);
+  $('meaning').textContent=meaning==='equal'?t.matches:t[meaning];
+  $('breakdown').replaceChildren(metric(t[label],baseline),metric(t.printed,result.total));
+  $('finding').hidden=false;
+  $('finding').textContent=receiptCheck[lang][2];
+  $('changes').replaceChildren();
+  $('linked').replaceChildren();
+  $('name-hint').hidden=true;
+}
 function present(result) {
   const { total, calculated, expected, mathDelta, planDelta, differences, repeats } = result;
   const mathOff = mathDelta !== 0;
@@ -423,19 +446,27 @@ function refresh() {
   try { last = compute(); } catch { /* Surface errors when the user asks for a check. */ }
   $('estimate').textContent = money(last?.calculated);
   const display = state.checked && last?.total != null;
+  const pending=pendingCheck(state);
+  $('copy-check').hidden=!state.copied;
+  $('lines-verified').checked=state.linesVerified===true;
+  $('copied-label').textContent=receiptCheck[lang][0];
+  $('confirm-label').textContent=receiptCheck[lang][1];
+  $('check').querySelector('span').textContent=pending?receiptCheck[lang][3]:t.check;
+  $('speak').hidden=pending;
   $('welcome').hidden = display;
   $('details').hidden = !display;
   $('answer').setAttribute('aria-labelledby', display ? 'verdict' : 'welcome-title');
   workspace.classList.toggle('checked', state.checked);
-  if (display) present(last);
+  if (display && pending) presentComparison(last);
+  else if (display) present(last);
   else {
     delete $('answer').dataset.tone;
     const fromCart = state.expected.length && !state.items.some(nonempty);
     $('welcome-title').textContent = fromCart ? t.ready : t.welcome;
     $('welcome-text').textContent = fromCart ? t.readyText : t.welcomeText;
   }
-  publishSpeech(display ? last : null);
-  setCashier(display ? cashierView(last) : null, lang, state.source === 'sample');
+  publishSpeech(display && !pending ? last : null);
+  setCashier(display && !pending ? cashierView(last) : null, lang, state.source === 'sample');
   if (readyToCheck) persist();
 }
 function onEdit() {
@@ -501,6 +532,7 @@ function editField(event) {
   if (index == null) state[area] = event.target.value;
   else {
     state[area][index][key] = event.target.value;
+    if(area==='items')state.linesVerified=false;
     if (area === 'items' && key === 'name') delete state.items[index].match;
     if (area === 'expected' && key === 'name') suggestions();
   }
@@ -549,9 +581,16 @@ $('edit').addEventListener('click', () => locate('items', 0, 'name'));
 $('copy-plan').addEventListener('click', () => {
   remember();
   state.items = clone(state.expected);
+  state.copied=true;
+  state.linesVerified=false;
   drawRows('items');
   onEdit();
   $('total').focus();
+});
+$('lines-verified').addEventListener('change',()=>{
+  if(!state.copied)return;
+  state.linesVerified=$('lines-verified').checked;
+  refresh();
 });
 function closePlan() {
   resetErrors();
@@ -599,7 +638,7 @@ restore();
 translate(lang);
 mountLanguages($('language'), translate);
 mountAssist($('assist'), { kind: 'bill', onResult: applyAssisted });
-const stopSpeech = bindSpeech($('speak'), () => last && state.checked ? {
+const stopSpeech = bindSpeech($('speak'), () => last && state.checked && !pendingCheck(state) ? {
   kind: 'bill', ...speechNumbers(last)
 } : null);
 readyToCheck = true;

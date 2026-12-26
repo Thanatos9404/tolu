@@ -26,11 +26,26 @@ Try **Stock limits** with the cartons, 1 L needed and ₹70 to spend. Set only t
 
 The [BigBasket Eggoz Brown Eggs listing](https://bbnow.bigbasket.com/pd/40211593/eggoz-brown-farm-fresh-eggs-high-bio-available-protein-with-no-ddgs-hormone-steroids-6-pcs/) shows six eggs for ₹78.96 and ten for ₹121.82. Compare just these two packs. A target of 16 eggs costs **₹200.78**. With ₹200 you can buy at most 12 for ₹157.92.
 
-With ₹201, choose **Check this basket against a bill**. Select **Use my planned items**, change the quantity of 6-packs to **2** and enter **₹279.74** as the printed total. Select **Check bill**. That simulated receipt adds up. Bill Check flags **one extra 6-pack worth ₹78.96** against the plan. Check what actually went into the bag before asking for a correction.
+With ₹201, choose **Check this basket against a bill**. Select **Use my planned items**, change the quantity of 6-packs to **2** and enter **₹279.74** as the printed total. Verify the copied rows against this simulated receipt, mark the confirmation and select **Check bill**. That simulated receipt adds up. Bill Check flags **one extra 6-pack worth ₹78.96** against the plan. Check what actually went into the bag before asking for a correction.
+
+## Is ₹40 enough for a 50 g recipe?
+
+A [shopper on r/Frugal_Ind](https://www.reddit.com/r/Frugal_Ind/comments/1epkfqg/smaller_packets_are_more_vfm_is_it_just_me/) reported two garam masala prices in August 2024. A 12 g packet was ₹10, and a 50 g pack was ₹60. These are anecdotal prices. The recipe, budgets and receipt below are our own test scenario.
+
+Open [a blank shelf](https://tolu.ringback-cloud.workers.dev/packs/?new&lang=en), choose grams, enter 50 as your target and add the two prices above.
+
+| ₹40 available | ₹50 available | ₹60 on a sample receipt |
+| --- | --- | --- |
+| Four packets weigh 48 g. Still 2 g short. | Five weigh 60 g. The 10 g extra costs less than the big pack. | The receipt adds up. Its sixth small packet explains the ₹10 gap. |
+| <img src="field/masala-short.png" width="230" alt="Four 12 gram packets cost 40 rupees and leave a 2 gram shortfall."> | <img src="field/masala-enough.png" width="230" alt="Five packets cost 50 rupees and supply 60 grams."> | <img src="field/masala-counter.png" width="230" alt="A sixth packet explains the difference of ten rupees."> |
+
+Send the ₹50 mix to Bill Check, copy your planned items and type ₹60 as the printed total. The app compares those two amounts. It can't verify quantities from a copied list. For this simulated receipt, enter six 12 g packets on the first line. Confirm the quantities and prices once you have checked each against the receipt. The [private checkout view](field/masala-private.png) shows only the line number, planned and billed count, price difference and a polite request. Custom grocery names stay off this view.
+
+These [four screens](../tests/field-browser.mjs) were captured in a 375 px Chrome viewport with the network disabled after loading the app. The same test ran at 1,250 px.
 
 ## How to verify
 
-Run `node --test tests/field.test.mjs` from the project directory. The [six regression tests](../tests/field.test.mjs) use fixed inputs and work offline.
+Run `node --test tests/field.test.mjs` from the project directory. Start `npm run dev`, then run `npm run test:field` from a second terminal to check the masala flow in Chrome. The [six regression tests](../tests/field.test.mjs) use fixed inputs and work offline.
 
 We also ran these examples through the local app in Chrome using Playwright at a 375 × 812 viewport. The results matched the calculations above. Splitting the two 6-packs into rows labelled “Eggs 6 pcs” and “Eggs ६pcs” kept the ₹78.96 difference and added a repeated-line warning.
 

@@ -45,6 +45,7 @@ function friendly(err) {
   return t['err_'+err?.message]||t['err_'+err?.name]||t.err_unavailable;
 }
 async function api(name,body,signal){
+  if(navigator.onLine===false)throw new Error('offline');
   const r=await fetch('/api/'+name,{method:'POST',signal,headers:{'Content-Type':'application/json','X-Tolu':'1'},body:JSON.stringify(body),cache:'no-store'});
   const data=await r.json();
   if(!r.ok)throw new Error(data.error||'unavailable');
@@ -98,6 +99,7 @@ export function mountAssist(host,{kind,onResult,onManual}) {
     }
   }
   function open(i){
+    if(navigator.onLine===false){labels();return;}
     release();state=new AbortController();pane.inert=false;pane.removeAttribute('aria-busy');
     title.textContent=tr(i);
     const t=words();close.setAttribute('aria-label',t.close);
@@ -107,9 +109,24 @@ export function mountAssist(host,{kind,onResult,onManual}) {
     dialog.showModal();focusStep();
   }
   function labels(){
+    if(navigator.onLine===false){
+      const local=el('p','tolu-local',words().err_unavailable);
+      local.setAttribute('role','status');
+      actions.replaceChildren(local);
+      return;
+    }
     actions.replaceChildren(...[0,1,2].map(i=>{const b=button(tr(i),()=>open(i));b.prepend(icon(i));return b;}));
   }
   labels();document.addEventListener('tolu:language',labels);
+  window.addEventListener('online',()=>{
+    labels();
+    if(dialog.open&&message.textContent===words().err_unavailable)show();
+  });
+  window.addEventListener('offline',()=>{
+    labels();
+    if(dialog.open)show(words().err_unavailable,true);
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted)labels();});
 
   function textEntry(transcript='',fromSpeech=false){
     const t=words(),example=packs?t.packExample:t.billExample;
@@ -165,7 +182,7 @@ export function mountAssist(host,{kind,onResult,onManual}) {
       return;
     }
     if(draft.checkSizes)pane.append(el('p','tolu-message bad',t.sizeWarning));
-    else if(draft.advisory)pane.append(el('p','tolu-message bad',draft.advisory==='amount'?t.caution:t.mixed));
+    else if(draft.advisory)pane.append(el('p','tolu-message tolu-reminder',draft.advisory==='amount'?t.caution:t.mixed));
     const list=el('div','tolu-preview');
     list.setAttribute('role','region');list.setAttribute('aria-label',t.draft);list.tabIndex=0;
     if(packs)pane.append(el('p','',[draft.name,draft.need&&draft.unit?sizeLabel(draft.need,draft.unit,t):t.setAmount,draft.budget!=null?t.budget+' '+rs(draft.budget):''].filter(Boolean).join(' · ')));

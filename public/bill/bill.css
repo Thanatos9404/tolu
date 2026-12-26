@@ -523,3 +523,14 @@ html:not(:lang(en)) .line.labels { font-size: 12px }
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important }
 }
 
+
+/* Planned rows are a starting point. Their arithmetic is not a verified bill. */
+.answer[data-tone="pending"] { background:#fffbee; border-color:#d8c997 }
+#copy-check {
+  display:flex; align-items:flex-start; gap:12px; cursor:pointer;
+  border-radius:16px; background:#fff1cb; margin-top:14px; padding:13px;
+  font-size:14px; line-height:1.5; font-weight:650; color:#493810;
+}
+#copy-check:has(:checked) { background:#eef5eb; color:#164830 }
+#copy-check input { margin:2px 0 0; width:21px; height:21px; flex-shrink:0; accent-color:var(--green) }
+#copied-label { display:block; font-weight:850; margin-bottom:2px }

@@ -50,6 +50,8 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:readout` | 10 browser checks of partial quantities, changed budgets and bills, interrupted playback, service limits and offline captions in 11 languages. The numeric formatter runs locally. Network speech and audio playback are simulated. |
 | `npm run test:questions` | Ten different clarification screens in each of 11 interface languages, keyboard focus, manual stock entry, undo, corrected note and privacy of the original. |
 | `npm run test:shelf` | 79 recorded drafts run through the mobile UI with current local checks. This includes 58 comparisons, 20 incomplete or unsupported requests and one complete request held for an uncertain budget. No upstream requests. |
+| `npm run test:confirmation` | Five mobile and desktop navigation checks, all 11 languages offline, provisional totals, verified line counts, rechecking edited rows, reconnection and preservation of unsent text. |
+| `npm run test:field` | Type two reported masala packet prices while offline, change the spending limit, bring the expected quantity to the bill, verify an extra scan and open the private card. |
 | `npm run test:cashier` | Offline checkout and back navigation, 23 fixed questions, 172 layouts and mixed script confirmations. Tests also check hiding household totals and free text on the private card. |
 | `npm run test:dialogs` | 22 assistance flows, 154 layout states and 44 simulated responses. These check the interface, not provider accuracy. |
 | `npm run test:demo` | Playback and chapters from 320 to 1,360 CSS pixels, English captions, offline transcript and a route back to the calculator. |

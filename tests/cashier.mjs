@@ -312,6 +312,9 @@ try {
   await fill('items.1.qty','2');
   await fill('total','516');
   await click('check');
+  await concealed();
+  assert.equal(await id('speak').isVisible(),false);
+  await click('lines-verified');
   await open();
   assert.equal(await read('counter-quantity'),'Atta · 2 kg');
   assert.equal(await read('counter-price'),'+₹119');

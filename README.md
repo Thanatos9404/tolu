@@ -26,13 +26,15 @@ Tolu helps a household choose packs at the shelf, stay within a budget and check
 
 **Noisy counter?** Choose **Show shopkeeper** in [Pack Picker](https://tolu.ringback-cloud.workers.dev/packs/?round=tight&lang=hi). Switch the card to the language the shopkeeper reads. The large print shows just the selected packs, quantity, prices, total and a short question. It marks a partial purchase. Your budget, balance and any custom text stay off the card. Closing it returns to the full comparison. Keep your phone in your hand.
 
+**Only have the printed total?** Choose **Use my planned items** and type the amount. Tolu compares totals. A matching amount can still hide a missing item and an extra one. Review each line against the receipt and tick the confirmation before checking individual changes. Editing a line clears that confirmation.
+
 **Showing a bill at the counter?** Open [the ₹516 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta), then **Show cashier**. It shows just line 2, the planned and billed counts, and the ₹119 line difference. Choose a polite question in any of 22 scheduled Indian languages or English, even without connectivity after first load. If the match is ambiguous, the card stays hidden.
 
 **Changed your mind?** Add the [₹397 plan](https://tolu.ringback-cloud.workers.dev/packs/?round=atta) to your list. Go back to Pack Picker, lower the budget to ₹390 and add the revised plan. The list shows **Replace · ₹357** and **Keep both · ₹754** before you decide. Undo brings back the previous list. A ticked pack stays put until you untick it.
 
 **Try a change of plan.** [Pick the packs yourself](https://tolu.ringback-cloud.workers.dev/practice/) in Hindi or English. Tap the large bag and see how the lowest rate per kilo can cost more than you have. Try ₹390, then see what changes when the last small carton of milk sells out. These four practice situations work offline once cached.
 
-These are fictional shelf and till examples. [Dated retail examples](docs/field-examples.md) show when small packs win, when bulk wins, and what changes if a store runs out. See [what we tested](docs/verification.md) for live service evidence, offline checks and limits.
+These are fictional shelf and till examples. [Dated retail examples](docs/field-examples.md) show when small packs win, when bulk wins, and what changes if a store runs out. The [₹40 masala test](docs/field-examples.md#is-40-enough-for-a-50-g-recipe) follows a shopper-reported pair of prices through an offline checkout. See [what we tested](docs/verification.md) for live service evidence, offline checks and limits.
 
 ## Start locally
 

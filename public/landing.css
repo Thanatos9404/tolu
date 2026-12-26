@@ -446,7 +446,9 @@ video { width: 100%; aspect-ratio: 16/9; max-height: 78svh; display: block; }
 }
 @media (max-width: 760px) {
   header { height: 76px; }
-  header nav { display: none; }
+  header nav { display:flex; gap:0; font-size:14px; }
+  header nav a { display:none; }
+  header nav a[href="/list/"] { display:inline-flex; min-height:44px; align-items:center; padding:0 6px; }
   .brand { font-size: 27px; gap: 6px; }
   .brand img { width: 36px; height: 36px; }
   .watch { font-size: 13px; border-radius: 13px; padding: 11px 15px; gap: 6px; }
@@ -501,6 +503,11 @@ video { width: 100%; aspect-ratio: 16/9; max-height: 78svh; display: block; }
   .hear { padding-inline: 13px; }
 }
 @media (max-width: 355px) {
+  header nav { font-size:13px; }
+  header nav a[href="/list/"] { padding-inline:3px; }
+  header .watch { padding-inline:10px; gap:4px; }
+  header .brand { font-size:23px; gap:4px; }
+  header .brand img { width:32px; height:32px; }
   .button { padding-inline: 12px; gap: 5px; font-size: 13px; }
   .actions { gap: 7px; }
   .actions .icon { width: 16px; }

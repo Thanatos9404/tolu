@@ -105,6 +105,8 @@ await test('keyboard',async p=>{
   await p.waitForURL('**/bill/?cart=1**');
   await p.focus('#copy-plan');await p.keyboard.press('Enter');assert(await focus(p,'#total'));
   await p.keyboard.type('397');await p.keyboard.press('Enter');assert(await focus(p,'#answer'));
+  assert.equal(await p.locator('#answer').getAttribute('data-tone'),'pending');
+  await p.focus('#lines-verified');await p.keyboard.press('Space');
   assert.equal(await p.locator('#answer').getAttribute('data-tone'),'good');
   await p.focus('#edit');await p.keyboard.press('Enter');assert(await focus(p,'[data-path="items.0.name"]'));
 },{width:1366,height:790});
@@ -178,10 +180,19 @@ await test('handoff',async p=>{
   await go(p,'/packs/?demo=atta');await p.click('#send');await p.waitForURL('**/bill/?cart=1**');
   assert.equal(await txt(p,'#plan-total'),'₹397');
   await p.click('#copy-plan');await p.fill('#total','397');await checkBill(p,'₹397');
+  assert.equal(await p.locator('#answer').getAttribute('data-tone'),'pending');
+  assert.match(await txt(p,'#finding'),/Only the totals/);
+  await p.check('#lines-verified');
   assert.equal(await p.locator('#answer').getAttribute('data-tone'),'good');
-  await field(p,1,'qty').fill('2');await p.fill('#total','516');await checkBill(p,'₹119');assert.match(await txt(p,'#changes'),/2 kg/);
+  await field(p,1,'qty').fill('2');await p.fill('#total','516');await checkBill(p,'₹119');
+  assert.equal(await p.isChecked('#lines-verified'),false);
+  assert.equal(await txt(p,'#changes'),'');
+  await p.check('#lines-verified');assert.match(await txt(p,'#changes'),/2 kg/);
   await p.click('#changes .change');assert(await field(p,1,'qty').evaluate(e=>e===document.activeElement));
   await field(p,1,'name').fill('आटा २ किलो');await checkBill(p,'₹119');
+  assert.equal(await p.isChecked('#lines-verified'),false);
+  assert.equal(await p.isVisible('.match-suggestion'),false);
+  await p.check('#lines-verified');
   assert(await p.isVisible('.match-suggestion'));await p.click('.match-suggestion');assert.match(await txt(p,'#linked'),/आटा/);
   await snapshot(p,'bill-cross-script',true);
   await p.reload();assert.match(await txt(p,'#linked'),/आटा/);
@@ -318,7 +329,7 @@ await test('manual-list',async p=>{
   await go(p,'/bill/');await p.click('#plan-toggle');await p.click('#plan-done');assert(!await p.isVisible('#plan-edit'));
   await p.click('#plan-toggle');await field(p,0,'name','expected').fill('Rice');await p.click('#plan-done');assert(await p.isVisible('#plan-error'));
   await field(p,0,'price','expected').fill('25');await p.click('#plan-done');assert.equal(await txt(p,'#plan-total'),'₹25');
-  await p.click('#copy-plan');await field(p,0,'name').fill('Wheat');await p.fill('#total','25');await checkBill(p,'₹25');
+  await p.click('#copy-plan');await field(p,0,'name').fill('Wheat');await p.check('#lines-verified');await p.fill('#total','25');await checkBill(p,'₹25');
   assert.equal(await p.locator('#answer').getAttribute('data-tone'),'review');
   assert.equal(await p.locator('#changes .change').count(),2);
   await p.click('#plan-toggle');await p.click('#plan-clear');assert.equal(await txt(p,'#plan-total'),'');
@@ -383,6 +394,8 @@ await test('handoff-variants',async p=>{
     await p.click('#send');await p.waitForSelector('#copy-plan');
     assert.equal(await val(p,'#language'),'ml');assert.equal(await txt(p,'#plan-total'),value);
     await p.click('#copy-plan');await p.fill('#total',value.slice(1));await checkBill(p,value);
+    assert.equal(await p.locator('#answer').getAttribute('data-tone'),'pending');
+    await p.check('#lines-verified');
     assert.equal(await p.locator('#answer').getAttribute('data-tone'),'good');
   }
 });
@@ -393,7 +406,7 @@ await test('offline',async(p,ctx)=>{
   log.notes.push(['offline','cached resources',keys.length]);await ctx.setOffline(true);
   await go(p,'/packs/?demo=atta&lang=hi');await checkPack(p,'₹397');
   await p.fill('#budget','390');await checkPack(p,'₹357');await p.fill('#budget','400');await checkPack(p,'₹397');
-  await p.click('#send');await p.click('#copy-plan');await field(p,1,'qty').fill('२');await p.fill('#total','५१६');await checkBill(p,'₹119');
+  await p.click('#send');await p.click('#copy-plan');await field(p,1,'qty').fill('२');await p.check('#lines-verified');await p.fill('#total','५१६');await checkBill(p,'₹119');
   await p.click('#ask-shopkeeper summary');const sel=p.locator('#ask-shopkeeper label select');
   const codes=await sel.locator('option').evaluateAll(options=>options.map(o=>o.value));
   assert.equal(codes.length,23);
