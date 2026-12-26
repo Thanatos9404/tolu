@@ -95,3 +95,7 @@
 }
 .tolu-clip span{padding-inline:7px}
 .tolu-clip audio{display:block; min-width:0; width:100%; max-width:100%}
+
+.tolu-dialog .tolu-preview .tolu-basis { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; text-align:left }
+.tolu-dialog .tolu-preview .tolu-basis span:last-child { white-space:normal; overflow-wrap:anywhere }
+.tolu-basis small { display:block; color:#633e16; line-height:1.5; margin-top:5px }

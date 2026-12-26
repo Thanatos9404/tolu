@@ -2,6 +2,9 @@ import { builtInNote, fixedQuestion, questionChoices, showQuestion } from './cou
 import { deviceVoice, recordingLabel } from './check-example.js';
 import { readout, offlineNotice } from './readout.js';
 import { helpWords } from './help-words.js';
+import { amountWords } from '../bill/amount-words.js';
+import { replayWords } from '../bill/replay-words.js';
+import { keyFor } from './audit.js';
 import { reviewOf } from './review.js';
 import { questions } from './questions.js';
 import { getLang, allLanguages, langTag } from './language.js';
@@ -276,12 +279,15 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
       if(draft.budget!=null)head.append(' · '+t.budget+' '+rs(draft.budget));
       pane.append(head);
     }
+    const pricing=amountWords[getLang()]||amountWords.en;
     const entries=packs?draft.offers:draft.items;
+    const seenLabels=new Set();let repeated=false;
     if(canvas&&draft.boxes?.some(Boolean))pane.append(el('p','',t.highlight));
     const original=canvas?.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
     entries.forEach((item,i)=>{
       const name=packs?sizeLabel(item.size,draft.unit,t):(item.name||t.item)+' × '+(item.qty??'?');
       const box=draft.boxes?.[i];
+      const key=packs?'':keyFor(item.name);
       const line=canvas&&box?button('',()=>{
         const p=canvas.getContext('2d');p.putImageData(original,0,0);
         const y=box[0]*canvas.height,h=(box[1]-box[0])*canvas.height;
@@ -290,13 +296,28 @@ export function mountAssist(host,{kind,onResult,onManual,notes,book}) {
       }):el('p');
       if(canvas&&box)line.setAttribute('aria-pressed','false');
       if(draft.checkSizes?.rows?.includes(i))line.classList.add('tolu-missing');
+      if(key&&seenLabels.has(key)){line.classList.add('tolu-missing');repeated=true;}
+      if(key)seenLabels.add(key);
       const label=el('span','',name+'  ');label.dir='auto';
       const amount=rs(item.price);
-      line.append(label,el('span','',packs?amount:t.each.replace('{price}',amount)));
+      const numbers=packs?amount:t.each.replace('{price}',amount);
+      if(!packs && ['line','review'].includes(item.basis)){
+        line.classList.add('tolu-basis');
+        const totals=el('span','',(item.basis==='review'?numbers+' · ':'')+replayWords[getLang()].totalLine+' '+rs(item.lineAmount));
+        if(item.basis==='review') {
+          line.classList.add('tolu-missing');
+          totals.append(el('small','',pricing.basis));
+        }
+        line.append(label,totals);
+      } else line.append(label,el('span','',numbers));
       list.append(line);
     });
     pane.append(list);
-    if(!packs)pane.append(el('p','',t.printed+' '+rs(draft.total)+' · '+t.fees+' '+rs(draft.fees)+' · '+t.discount+' '+rs(draft.discount)));
+    if(!packs){
+      if(repeated)pane.append(el('p','tolu-message tolu-reminder',replayWords[getLang()].duplicate));
+      const round=draft.roundOff?' · '+pricing.round.replace(/,?\s*₹$/u,'')+' '+(draft.roundOff<0?'−':'+')+rs(Math.abs(draft.roundOff)):'';
+      pane.append(el('p','',t.printed+' '+rs(draft.total)+' · '+t.fees+' '+rs(draft.fees)+' · '+t.discount+' '+rs(draft.discount)+round));
+    }
     pane.append(row(button(t.back,back),button(tr(3),()=>{dialog.close();onResult(draft,terms,savedCode);},'tolu-primary')));
     dialog.scrollTop=0;
   }

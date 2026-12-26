@@ -1,4 +1,4 @@
-import { normalDigits, billLimits } from '../public/lib/audit.js';
+import { normalDigits, billLimits, BillError, lineAmount, parseRoundOff } from '../public/lib/audit.js';
 import { reasons } from '../public/lib/review.js';
 import { packText, guardMeasures, guardNote } from './pack-text.js';
 import { listInstructions, listIssue, cleanList } from './note.js';
@@ -77,10 +77,12 @@ const BILL = object({
   items:array(object({
     name:str('Product with size and bundle count exactly as printed, no shop or person details.'),
     qty:num('Number of selling units charged. One billed multipack counts as one.'),
-    price:num('Net INR per selling unit after item discounts. Exclude MRP and per-weight comparisons. If only the line amount is known, divide by quantity only if exact to paise, otherwise use -1.')
+    price:num('Stated selling rate per billed unit in INR. Exclude MRP and comparison prices. Never divide a line total. Use -1 if absent.'),
+    lineAmount:num('Final INR for this whole row after any item discount, only if stated. Never multiply the rate. Use -1 if absent.')
   })),
   fees:num('Total taxes and fees added separately in rupees, 0 if absent.'),
-  discount:num('Total separate deduction as positive rupees, 0 if absent.'),
+  discount:num('Separate invoice deduction as positive rupees. Exclude item discounts and round-off. Use 0 if absent.'),
+  roundOff:str('Explicit invoice round-off in rupees including its sign, e.g. (-)0.60. Never infer it. Use an empty string if absent.'),
   total:num('Printed or spoken grand total payable in rupees. Ignore cash tendered, change and payment splits. -1 if missing.')
 });
 
@@ -126,6 +128,34 @@ function adjustment(value,discount=false) {
   return n;
 }
 
+function billItem(row, name) {
+  const qty = amount(row?.qty,1000000,1000,1);
+  const item = {name,qty:qty==null?null:qty/1000,price:money(row?.price)};
+  if (row?.lineAmount == null || row.lineAmount === -1) return item;
+  const printed = money(row.lineAmount);
+  if (printed == null) throw new ServiceError('unreadable');
+  if (row.price == null || row.price === -1) return {...item,basis:'line',lineAmount:printed};
+  if (item.price == null) throw new ServiceError('unreadable');
+  // Preserve both readings if an item discount, missing quantity or oversized
+  // extension prevents confirmation. Only an explicit choice resolves them.
+  if (item.qty != null) {
+    try {
+      if (lineAmount(item.qty,item.price) === printed) return item;
+    } catch (e) {
+      if (!(e instanceof BillError) || e.code !== 'large') throw e;
+    }
+  }
+  return {...item,basis:'review',lineAmount:printed};
+}
+
+function invoiceRoundOff(value) {
+  try { return parseRoundOff(value) ?? 0; }
+  catch (e) {
+    if (!(e instanceof BillError)) throw e;
+    throw new ServiceError('unreadable');
+  }
+}
+
 export function cleanDraft(kind,data) {
   if (kind==='packs') {
     if (!Array.isArray(data?.offers) || data.offers.length<1) throw new ServiceError('empty');
@@ -141,14 +171,13 @@ export function cleanDraft(kind,data) {
   if (!Array.isArray(data?.items) || data.items.length<1) throw new ServiceError('empty');
   if (data.items.length>24) throw new ServiceError('too_many');
   const labels = billNames(data.items);
-  return {items:data.items.map((o,i)=>{
-    const qty=amount(o?.qty,1000000,1000,1);
-    return {name:labels[i],qty:qty==null?null:qty/1000,price:money(o?.price)};
-  }), total:money(data.total), fees:adjustment(data.fees), discount:adjustment(data.discount,true)};
+  return {items:data.items.map((row,i)=>billItem(row,labels[i])),
+    total:money(data.total), fees:adjustment(data.fees), discount:adjustment(data.discount,true),
+    roundOff:invoiceRoundOff(data.roundOff)};
 }
 
 const packInstructions = 'Extract ONE grocery and all its comparable pack offers. Never infer a budget or target from a pack. Match size with price, not price per unit. 1 kg is 1000 g. 1 litre is 1000 ml. Keep count products in pieces. A 2 x 500 g bundle at Rs 80 is ONE 1000 g offer at Rs 80. If product, dimension or conditions differ flag caution. Exclude loyalty, card and coupon prices unless the shopper states they qualify. Do not invent prices. No offers means empty array.';
-const billInstructions = 'Extract grocery bill rows, qty and price EACH in rupees. Always include the pack size in the product name, e.g. Atta 2 kg. Carry the product name forward if the next line only changes the pack size. Two 2 kilo packs of atta for Rs 119 each with line total 238 means name Atta 2 kg, qty 2 price 119. Keep repeated product rows. Omit all contact, personal, payment and store information. Do not double count included tax or per-row discount. Leave total -1 if not supplied. No products means empty array.';
+const billInstructions = 'Extract grocery rows with pack size in each name, e.g. Atta 2 kg. Carry the name forward if the next line only changes size. Keep repeated rows. Each sold item is ONE row, even if described in multiple sentences. Copy the selling rate into price and whole row amount after item discounts into lineAmount, even when they disagree. Attach a following item discount and its stated final price to the same item. Never create an extra row for a discount, a subtotal or a final price. Three packets for 100 total means qty 3, price -1, lineAmount 100. Two packs at 119 each means qty 2, price 119, lineAmount -1 unless explicitly stated. Never derive either amount. An item discount (such as a cut on soap) is not a bill discount. Unless a separate deduction applies to the ENTIRE BILL, discount is 0. Exclude included tax, item discounts and round-off from invoice fees and discount. For signed paise use decimal rupees with the same sign. Leave roundOff empty unless explicitly stated and total -1 if absent. Omit personal, payment and store details. No products means empty array.';
 export function normalizeMoney(text) {
   // Fold only explicit rupee/paise pairs. A price followed by a count is
   // intentionally left alone. Native digits share the manual entry parser.
@@ -246,7 +275,7 @@ export async function readBill(key,bytes) {
       // Only relay row coordinates, never document identifiers, raw OCR or metadata.
       draft.boxes=draft.items.map((_,index)=>{
         const row=first.annotations?.items?.[index]||{};
-        const boxes=['name','qty','price'].map(k=>row[k]?.sources?.[0]?.bbox_norm)
+        const boxes=['name','qty','price','lineAmount'].map(k=>row[k]?.sources?.[0]?.bbox_norm)
           .filter(b=>Array.isArray(b)&&b.length===4&&b.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
         return boxes.length?[Math.min(...boxes.map(b=>b[1])),Math.max(...boxes.map(b=>b[3]))]:null;
       });

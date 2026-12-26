@@ -76,13 +76,14 @@
           <span id="badge" class="badge" hidden></span>
         </div>
         <div id="assist"></div>
+        <button id="try-paper" type="button" class="link" hidden><svg aria-hidden="true"><use href="#slip"/></svg><span></span></button>
         <p class="review" id="review" data-msg="review" tabindex="-1" hidden>Check each number against your receipt. Fix anything that looks off.</p>
         <button class="link from-plan" id="copy-plan" type="button" hidden><svg aria-hidden="true"><use href="#basket"/></svg><span data-msg="copy">Use my planned items</span></button>
 
         <form id="receipt-form" autocomplete="off" novalidate inert>
           <datalist id="suggestions"></datalist>
           <div class="line labels" aria-hidden="true">
-            <span data-msg="item">Item</span><span data-msg="qty">Qty</span><span data-msg="each">₹ each</span><span data-msg="amount">Amount</span>
+            <span data-msg="item">Item</span><span data-msg="qty">Qty</span><span id="price-heading" data-msg="pricing">Price, ₹</span><span data-msg="amount">Amount</span>
           </div>
           <div id="items" class="rows"></div>
           <div class="row-buttons">
@@ -92,6 +93,15 @@
           <div id="extras" hidden>
             <label><span data-msg="discount">Discount (₹)</span><input id="discount" inputmode="decimal" placeholder="0" maxlength="16" data-path="discount"></label>
             <label><span data-msg="fees">Extra charges (₹)</span><input id="fees" inputmode="decimal" placeholder="0" maxlength="16" data-path="fees"></label>
+            <div class="round-panel">
+              <label for="roundOff" data-msg="round">Round-off, ₹</label>
+              <div class="round-field">
+                <button type="button" id="round-sign" data-msg="sign" aria-controls="roundOff">Change the sign</button>
+                <input id="roundOff" inputmode="decimal" placeholder="0.00" maxlength="16" aria-describedby="round-help round-alert" data-path="roundOff">
+              </div>
+              <strong id="round-alert" data-msg="largeRound" role="status" hidden></strong>
+              <small id="round-help" data-msg="roundHint">Only if printed. Enter −0.45 to subtract 45 paise or +0.45 to add it.</small>
+            </div>
             <small data-msg="extrasHint">Only include charges or discounts outside the item prices.</small>
           </div>
           <div class="tally">
@@ -137,6 +147,14 @@
             <div id="ask-shopkeeper"></div>
           </div>
         </section>
+        <details class="paper" id="paper" hidden open>
+          <summary><svg aria-hidden="true"><use href="#slip"/></svg><strong></strong><span></span></summary>
+          <p></p>
+          <a target="_blank" rel="noopener" href="/assets/bill-179.jpg">
+            <img id="paper-photo" alt="">
+            <span id="paper-text" aria-hidden="true"></span>
+          </a>
+        </details>
         <section class="plan" aria-labelledby="plan-heading">
           <div class="section-title">
             <svg aria-hidden="true"><use href="#basket"/></svg>

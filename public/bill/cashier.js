@@ -33,7 +33,7 @@ function knownPack(name) {
 }
 
 export function cashierView(audit) {
-  if (!audit || audit.total == null || audit.total !== audit.calculated ||
+  if (!audit || audit.hasLineAmounts || audit.total == null || audit.total !== audit.calculated ||
       audit.expected == null || audit.repeats.length || audit.differences.length !== 1) return null;
   const d = audit.differences[0];
   if (!['extra','fewer'].includes(d.kind) || d.billedLines.length !== 1 || d.plannedLines.length !== 1 ||
@@ -51,7 +51,7 @@ export function cashierView(audit) {
   }
   return {
     line: index + 1, planned: d.plannedQty, billed: d.quantity, pack,
-    delta: !audit.fees && !audit.discount && d.delta ? d.delta : null
+    delta: !audit.fees && !audit.discount && !audit.roundOff && d.delta ? d.delta : null
   };
 }
 

@@ -1,4 +1,7 @@
-import { audit, BillError, billLimits, lineAmount, parseMoney, parseQuantity, matchChoices } from '../lib/audit.js';
+import { paperReading } from './paper.js';
+import { helpWords } from '../lib/help-words.js';
+import { replayWords } from './replay-words.js';
+import { audit, keyFor, BillError, billLimits, rowAmount, parseRoundOff, parseMoney, parseQuantity, matchChoices } from '../lib/audit.js';
 import { getLang, mountLanguages } from '../lib/language.js';
 import { mountAssist, bindSpeech } from '../lib/assist.js';
 import { words } from './words.js';
@@ -10,7 +13,7 @@ const $ = id => document.getElementById(id);
 const field = path => document.querySelector('[data-path="' + path + '"]');
 const workspace = document.querySelector('.workspace');
 const keys = ['name', 'qty', 'price'];
-const adjustments = ['total', 'fees', 'discount'];
+const adjustments = ['total', 'fees', 'discount', 'roundOff'];
 const currency = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 const savedKey = 'tolu.bill.v1', cartKey = 'tolu.cart.v1';
 const url = new URL(location.href);
@@ -40,16 +43,95 @@ function asRupees(value) {
   return Number.isSafeInteger(value) && value >= 0 && value <= billLimits.paise ?
     String(value / 100) : '';
 }
+// "3 for ₹100" has no exact price per unit. Keep independent fields so
+// switching the basis can never silently reinterpret ₹100 as ₹100 each.
 function rawRows(rows) {
-  return rows.map(row => ({
-    name: typeof row?.name === 'string' ? row.name.slice(0, billLimits.name) : '',
-    qty: Number.isFinite(row?.qty) ? String(row.qty) : '',
-    price: asRupees(row?.price)
-  }));
+  return rows.map(row => {
+    const value = {
+      name: typeof row?.name === 'string' ? row.name.slice(0, billLimits.name) : '',
+      qty: Number.isFinite(row?.qty) ? String(row.qty) : '',
+      price: asRupees(row?.price)
+    };
+    if (row?.basis === 'line') return {...value, basis:'line', price:asRupees(row.lineAmount)};
+    if (row?.basis === 'review') return {...value, basis:'review', price:'',
+      readings:{each:value.price,line:asRupees(row.lineAmount)}};
+    return value;
+  });
+}
+function parsedItem(row, path) {
+  const qty = parseQuantity(row.qty, path+'.qty');
+  if (qty == null) throw new BillError('missingQty', path+'.qty');
+  if (row.basis === 'review') throw new BillError('basis', path+'.price');
+  const value = parseMoney(row.price, path+'.price'), line = row.basis === 'line';
+  if (value == null) throw new BillError(line ? 'missingLine' : 'missingPrice', path+'.price');
+  return { name:row.name.trim(), qty, match:row.match,
+    ...(line ? { basis:'line', price:null, lineAmount:value } : { price:value }) };
+}
+function chooseBasis(index, next) {
+  const item = state.items[index], old = item.basis ?? 'each';
+  if (next === old) return;
+  remember();
+  const readings = item.readings ?? {};
+  if (old !== 'review') readings[old] = item.price;
+  item.price = readings[next] ?? '';
+  item.basis = next;
+  item.readings = readings;
+  state.linesVerified = false;
+  const row = $('items').children[index];
+  row.querySelector('.price').value = item.price;
+  onEdit();
+  row.querySelector('.price').focus();
+}
+function basisControl(index) {
+  const group = node('div',null,'basis-control');
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label',t.receipt+' '+(index+1)+' · '+t.mode);
+  const hint = node('small',null,'basis-hint');
+  hint.id = 'basis-hint-'+index;
+  group.append(hint);
+  for (const mode of ['each','line']) {
+    const button = node('button',null,'basis-option');
+    button.type = 'button';
+    button.dataset.basis = mode;
+    button.addEventListener('click',()=>chooseBasis(index,mode));
+    group.append(button);
+  }
+  return group;
+}
+function describeBasis(item,row,index) {
+  const basis = item.basis ?? 'each', pending = basis === 'review';
+  const control = row.querySelector('.basis-control'), hint=control.querySelector('small');
+  const input = row.querySelector('.price');
+  const label = basis === 'line' ? t.line : pending ? t.pricing : t.each;
+  const caption = row.querySelector('.mobile-price');
+  if (caption.textContent !== label) caption.textContent = label;
+  input.setAttribute('aria-label',t.receipt+' '+(index+1)+' · '+label);
+  input.disabled = pending;
+  input.placeholder = pending ? '—' : '0.00';
+  let qty = null;
+  try { qty=parseQuantity(item.qty); } catch { /* Editing. */ }
+  control.hidden = basis === 'each' && !item.readings && (qty == null || qty === 1);
+  if (control.hidden) return;
+  control.classList.toggle('choose-price',pending);
+  hint.hidden = basis === 'each';
+  hint.textContent = pending ? t.basis : t.totalHint;
+  for (const b of control.querySelectorAll('button')) {
+    const k=b.dataset.basis;
+    b.setAttribute('aria-pressed',String(basis===k));
+    const saved = k===basis ? '' : item.readings?.[k];
+    let amount = '';
+    if (saved) {
+      try { amount = money(parseMoney(saved)); } catch { /* An unfinished field has no amount. */ }
+    }
+    b.textContent = !amount ? t[k] : k==='each' ? helpWords(lang).each.replace('{price}',amount) :
+      replayWords[lang].totalLine+' · '+amount;
+    if (pending) b.setAttribute('aria-describedby',hint.id);
+    else b.removeAttribute('aria-describedby');
+  }
 }
 const empty = () => ({ name: '', qty: '1', price: '' });
 const clean = () => ({
-  items: [empty()], expected: [], total: '', fees: '', discount: '',
+  items: [empty()], expected: [], total: '', fees: '', discount: '', roundOff: '',
   source: 'manual', checked: false, sampleEdited: false, copied:false, linesVerified:false
 });
 const sample = () => ({
@@ -69,6 +151,65 @@ function milkSample(){
   };
 }
 
+function draftState(data) {
+  return {
+    ...clean(), source: 'assist', items: data.items.length ? rawRows(data.items) : [empty()],
+    total: asRupees(data.total), fees: asRupees(data.fees), discount: asRupees(data.discount),
+    roundOff: data.roundOff ? (data.roundOff < 0 ? '−' : '+') + asRupees(Math.abs(data.roundOff)) : ''
+  };
+}
+const paperSample = () => ({...draftState(paperReading),source:'sample',example:'paper'});
+const hasPaper = () => state.source==='sample' && state.example==='paper';
+function paperCaption() {
+  const w = replayWords[lang];
+  $('paper').querySelector('summary span').textContent = $('paper').open ? w.hide : w.source;
+}
+function paperLabels() {
+  const w = replayWords[lang];
+  $('try-paper').querySelector('span').textContent=w.title;
+  $('paper').querySelector('summary strong').textContent=w.saved;
+  $('paper').querySelector('p').textContent=w.descrip;
+  $('paper-photo').alt = w.receiptAlt;
+  $('paper').querySelector('a').setAttribute('aria-label',w.receiptAlt);
+  $('paper-text').textContent=w.receiptAlt;
+  paperCaption();
+}
+// The reference is above the form on narrow screens. Keep it first for
+// keyboard navigation too, including after a change of orientation.
+const compactPaper = matchMedia('(max-width: 820px)');
+function placePaper() {
+  const paper=$('paper'), active=paper.contains(document.activeElement) ? document.activeElement : null;
+  if (compactPaper.matches) workspace.prepend(paper);
+  else $('answer').after(paper);
+  active?.focus({preventScroll:true});
+}
+compactPaper.addEventListener('change',placePaper);
+placePaper();
+function renderPaper() {
+  const active=hasPaper();
+  $('try-paper').hidden=hasChanges() || state.source!=='manual';
+  $('paper').hidden=!active;
+  workspace.classList.toggle('show-paper',active);
+  if (active && !$('paper-photo').hasAttribute('src')) {
+    $('paper-photo').src='/assets/bill-179.jpg';
+  }
+}
+$('paper').addEventListener('toggle',paperCaption);
+$('paper-photo').addEventListener('error',()=>{
+  $('paper-photo').hidden=true;
+  $('paper').querySelector('a').removeAttribute('href');
+  $('paper-text').removeAttribute('aria-hidden');
+});
+$('try-paper').addEventListener('click',()=>{
+  if (hasChanges()) remember();
+  state=paperSample();
+  $('paper').open=true;
+  showNotice('');
+  redraw();
+  $('paper').querySelector('summary').focus({preventScroll:true});
+  $('paper').scrollIntoView({block:'nearest'});
+});
+
 let lang = getLang(), t = words(lang);
 let state = clean(), undo = [], last = null, previousSpeech = '';
 let notice = '', hasStorage = true, readyToCheck = false;
@@ -79,16 +220,19 @@ function showNotice(code) {
   $('notice').hidden = !code;
 }
 function safeState(value) {
-  const valid = row => row && keys.every(k => typeof row[k] === 'string' && row[k].length <= (k === 'name' ? 80 : 16));
+  const valid = row => row && (row.basis == null || ['each','line','review'].includes(row.basis)) &&
+    (row.readings == null || ['each','line'].every(k=>row.readings[k] == null ||
+      typeof row.readings[k] === 'string' && row.readings[k].length <= 16)) && keys.every(k => typeof row[k] === 'string' && row[k].length <= (k === 'name' ? 80 : 16));
   return value && ['manual', 'sample', 'assist', 'cart'].includes(value.source) &&
     ['items', 'expected'].every(k => Array.isArray(value[k]) && value[k].length <= billLimits.rows && value[k].every(valid)) &&
     value.items.length > 0 && adjustments.every(k => typeof value[k] === 'string' && value[k].length <= 16);
 }
 function restore() {
   const navigation = performance.getEntriesByType('navigation')[0]?.type;
-  const explicit = ['atta','milk'].includes(url.searchParams.get('demo')) || url.searchParams.get('cart') === '1';
+  const explicit = ['atta','milk','paper'].includes(url.searchParams.get('demo')) || url.searchParams.get('cart') === '1';
   try {
     const saved = JSON.parse(sessionStorage.getItem(savedKey));
+    if (saved && typeof saved === 'object' && saved.roundOff == null) saved.roundOff='';
     if (safeState(saved)) {
       // Older sessions did not record if planned rows were copied. Ask the
       // shopper before treating a resumed checkout as line-verified.
@@ -106,7 +250,8 @@ function restore() {
       undo.push(saved);
     }
   } catch { /* The manual form also works without storage. */ }
-  if (url.searchParams.get('demo') === 'milk') state = milkSample();
+  if (url.searchParams.get('demo') === 'paper') state = paperSample();
+  else if (url.searchParams.get('demo') === 'milk') state = milkSample();
   else if (url.searchParams.get('demo') === 'atta') state = sample();
   else if (url.searchParams.get('cart') === '1') {
     try {
@@ -136,7 +281,7 @@ function remember() {
   undo = [...undo.slice(-9), clone(state)];
 }
 function nonempty(row) {
-  return Boolean(row.name.trim() || row.price.trim() || (row.qty.trim() && row.qty.trim() !== '1'));
+  return Boolean(row.name.trim() || row.readings || row.basis === 'line' || row.price.trim() || (row.qty.trim() && row.qty.trim() !== '1'));
 }
 function hasChanges() {
   return state.items.length > 1 || state.items.some(nonempty) || state.expected.length > 0 ||
@@ -163,6 +308,14 @@ function hydrateRow(section, data, index) {
       if (section === 'items') input.setAttribute('list', 'suggestions');
     }
     if (key === 'qty') input.placeholder = '1';
+  }
+  if (section === 'items') {
+    row.append(basisControl(index));
+    if (state.source === 'assist') {
+      const notice=node('span',replayWords[lang].duplicate,'duplicate-note');
+      notice.hidden=true;
+      row.append(notice);
+    }
   }
   const remove = row.querySelector('.remove');
   remove.setAttribute('aria-label', t.remove + ' ' + (index + 1) + ' · ' + area);
@@ -203,20 +356,14 @@ function add(section) {
   field(section + '.' + index + '.name').focus();
 }
 function readRows(section) {
-  return state[section].map((row, index) => {
-    const path = section + '.' + index;
-    const qty = parseQuantity(row.qty, path + '.qty');
-    const price = parseMoney(row.price, path + '.price');
-    if (qty == null) throw new BillError('missingQty', path + '.qty');
-    if (price == null) throw new BillError('missingPrice', path + '.price');
-    return { name: row.name.trim(), qty, price, match: row.match };
-  });
+  return state[section].map((row, index) => parsedItem(row,section+'.'+index));
 }
 function compute() {
   const items = readRows('items'), expected = readRows('expected');
   return audit({
     items, expected, total: parseMoney(state.total, 'total'),
-    fees: parseMoney(state.fees, 'fees') ?? 0, discount: parseMoney(state.discount, 'discount') ?? 0
+    fees: parseMoney(state.fees, 'fees') ?? 0, discount: parseMoney(state.discount, 'discount') ?? 0,
+    roundOff: parseRoundOff(state.roundOff) ?? 0
   });
 }
 function resetErrors() {
@@ -224,30 +371,44 @@ function resetErrors() {
   $('plan-error').hidden = true;
   document.querySelectorAll('[data-path][aria-invalid]').forEach(input => {
     input.removeAttribute('aria-invalid');
-    input.removeAttribute('aria-describedby');
+    if(input.id==='roundOff') input.setAttribute('aria-describedby','round-help');
+    else input.removeAttribute('aria-describedby');
   });
 }
 function report(error) {
   const path = error.field ?? 'items';
   const planned = path.startsWith('expected');
   if (planned) switchPanel('expected', true);
-  if (path === 'fees' || path === 'discount') switchPanel('extras', true);
+  if (path === 'fees' || path === 'discount' || path === 'roundOff') switchPanel('extras', true);
   const box = $(planned ? 'plan-error' : 'error');
   const code = error.code ?? 'missing';
-  box.textContent = t['err' + code[0].toUpperCase() + code.slice(1)] ?? t[code] ?? t.errMissing;
+  box.textContent = path === 'roundOff' && code === 'money' ? t.roundError :
+    t['err' + code[0].toUpperCase() + code.slice(1)] ?? t[code] ?? t.errMissing;
   box.hidden = false;
   const input = field(path);
-  if (input) {
+  if (input?.disabled && code === 'basis') {
+    input.closest('.shopping-line').querySelector('.basis-option').focus();
+  } else if (input) {
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', box.id);
     input.focus();
   } else box.scrollIntoView({ block: 'nearest' });
 }
 function renderAmounts() {
+  const seen = new Set();
+  $('price-heading').textContent = state.items.some(item=>item.basis==='review'||item.basis==='line') ? t.pricing : t.each;
   for (let i = 0; i < state.items.length; i++) {
     const item = state.items[i];
     let value = null;
-    try { value = lineAmount(parseQuantity(item.qty), parseMoney(item.price)); } catch { /* A partial entry has no amount. */ }
+    const row = $('items').children[i];
+    const duplicate = row.querySelector('.duplicate-note');
+    if (duplicate) {
+      const label = keyFor(item.name);
+      duplicate.hidden = !label || !seen.has(label);
+      if (label) seen.add(label);
+    }
+    describeBasis(item,row,i);
+    try { value = rowAmount(parsedItem(item,'items.'+i)); } catch { /* A partial entry has no amount. */ }
     $('items').children[i].querySelector('output').textContent = money(value);
   }
 }
@@ -268,10 +429,13 @@ function renderPlan() {
     $('copy-plan').hidden = state.items.some(nonempty);
     for (const row of items) {
       const line = node('div', null, 'plan-line');
-      line.append(node('span', row.qty + ' × ' + row.name), node('span', money(lineAmount(row.qty, row.price))));
+      line.append(node('span', row.qty + ' × ' + row.name), node('span', money(rowAmount(row))));
       list.append(line);
     }
-  } catch { list.textContent = t.errMissing; }
+  } catch (error) {
+    if (!(error instanceof BillError)) throw error;
+    list.textContent = t.errMissing;
+  }
 }
 function metric(label, value) {
   const row = node('div');
@@ -295,7 +459,7 @@ function linkLabels(index, name) {
 }
 function matchControl(index) {
   const row = state.items[index];
-  const { choices, suggested } = matchChoices({ ...row, price: parseMoney(row.price) }, readRows('expected'));
+  const { choices, suggested } = matchChoices(row, readRows('expected'));
   const container = node('div', null, 'match-choice');
   if (suggested) {
     const oneTap = node('button', t.sameItem + '  ' + suggested, 'match-suggestion');
@@ -323,6 +487,8 @@ function itemChange(diff) {
       t.billed + ' ' + showRates(diff.billedRates);
   } else if (diff.kind === 'rounding') {
     explanation = t.rounding + ' · ' + money(diff.plannedAmount) + ' → ' + money(diff.amount);
+  } else if (diff.kind === 'amount') {
+    explanation = t.change + ' · ' + money(diff.plannedAmount) + ' → ' + money(diff.amount);
   } else if (diff.kind === 'price') {
     explanation = t.price + ' · ' + money(diff.plannedAmount) + ' → ' + money(diff.amount);
   } else if (diff.kind === 'unplanned' || diff.kind === 'missing') {
@@ -332,7 +498,9 @@ function itemChange(diff) {
     const prices = (lines, rows) => [...new Set(lines.map(index => parseMoney(rows[index].price)))].sort((a,b) => a-b);
     const before = prices(diff.plannedLines, state.expected), after = prices(diff.billedLines, state.items);
     const span = values => values.length === 1 ? money(values[0]) : money(values[0]) + '–' + money(values.at(-1));
-    if (span(before) !== span(after)) {
+    if (diff.lineBased) {
+      explanation += ' · ' + money(diff.plannedAmount) + ' → ' + money(diff.amount);
+    } else if (span(before) !== span(after)) {
       explanation += ' · ' + t.price + ' ' + span(before) + ' → ' + span(after);
     }
   }
@@ -343,7 +511,7 @@ function itemChange(diff) {
   button.append(top, meta);
   button.addEventListener('click', () => {
     if (!diff.billedLines.length) locate('expected', diff.plannedLines[0], 'name');
-    else locate('items', diff.billedLines[0], ['price','rates','rounding'].includes(diff.kind) ? 'price' : diff.kind === 'unplanned' ? 'name' : 'qty');
+    else locate('items', diff.billedLines[0], ['price','rates','rounding','amount'].includes(diff.kind) ? 'price' : diff.kind === 'unplanned' ? 'name' : 'qty');
   });
   if (diff.kind !== 'unplanned') return button;
   const group = node('div', null, 'unmatched');
@@ -358,12 +526,13 @@ function renderChanges(result) {
     button.addEventListener('click', () => locate('items', repeat.lines[0], 'qty'));
     changes.push(button);
   }
-  if (result.expected != null && (result.fees !== result.discount)) {
-    const extra = node('button', t.adjustments + '  ' + money(result.fees - result.discount, true), 'repeat');
+  const adjustment = result.fees - result.discount + result.roundOff;
+  if (result.expected != null && adjustment) {
+    const extra = node('button', t.adjustments + '  ' + money(adjustment, true), 'repeat');
     extra.type = 'button';
     extra.addEventListener('click', () => {
       switchPanel('extras', true);
-      $(result.fees > result.discount ? 'fees' : 'discount').focus();
+      $(result.roundOff ? 'roundOff' : result.fees > result.discount ? 'fees' : 'discount').focus();
     });
     changes.push(extra);
   }
@@ -399,7 +568,8 @@ function presentComparison(result) {
 function present(result) {
   const { total, calculated, expected, mathDelta, planDelta, differences, repeats } = result;
   const mathOff = mathDelta !== 0;
-  const mismatch = mathOff || planDelta > 0 || differences.length || repeats.length;
+  const largeRound = Math.abs(result.roundOff) > 100;
+  const mismatch = largeRound || mathOff || planDelta > 0 || differences.length || repeats.length;
   $('answer').dataset.tone = mismatch ? 'review' : 'good';
   let amount = total, meaning = 'matches';
   if (mathOff) {
@@ -409,9 +579,11 @@ function present(result) {
     amount = Math.abs(planDelta);
     meaning = planDelta > 0 ? 'more' : 'less';
   } else if (expected !== null) {
-    const priceOnly=differences.length && differences.every(d=>d.kind==='rates'||d.kind==='price');
-    meaning=priceOnly?'samePricesTotal':differences.length?'same':'equal';
+    const costOnly=differences.length && differences.every(d=>['rates','price','amount','rounding'].includes(d.kind));
+    const byLine=differences.some(d=>d.kind==='amount'||d.kind==='rounding');
+    meaning=costOnly ? byLine ? 'differentLines' : 'samePricesTotal' : differences.length?'same':'equal';
   }
+  if (largeRound && !mathOff && !planDelta && !differences.length) meaning='checkRound';
   $('figure').textContent = money(amount);
   $('figure').classList.toggle('long', money(amount).length > 6);
   $('meaning').textContent = t[meaning];
@@ -422,10 +594,13 @@ function present(result) {
   );
   const finding = $('finding');
   finding.replaceChildren();
-  finding.hidden = !mathOff && expected === null && !repeats.length;
-  if (!mathOff) finding.append(icon('tick'));
+  finding.hidden = !mathOff && expected === null && !repeats.length && !result.hasLineAmounts && !result.roundOff;
+  if (!mathOff && !largeRound) finding.append(icon('tick'));
   const description = node('span', mathOff ? t.mathOff : t.mathOK);
   if (mathOff && expected != null) description.append(' ' + t.planned + ' ' + money(expected) + '.');
+  if (result.roundOff) description.append(' '+t.round.replace(/,?\s*₹$/u,'')+' '+money(result.roundOff,true)+'.');
+  if (largeRound) description.append(' '+t.largeRound);
+  if (result.hasLineAmounts) description.append(' '+t.unknownRate);
   finding.append(description);
   renderChanges(result);
 }
@@ -434,7 +609,7 @@ function speechNumbers(value) {
   const detail = { total, calculated, expected };
   // A single matched row can be identified without sending the item name.
   // Avoid attributing changes to a row when several lines are grouped.
-  const change = differences.length === 1 ? differences[0] : null;
+  const change = !value.hasLineAmounts && Math.abs(value.roundOff)<=100 && differences.length === 1 ? differences[0] : null;
   if (total === calculated && expected != null &&
       (change?.kind === 'extra' || change?.kind === 'fewer') &&
       change.billedLines.length === 1 && change.plannedLines.length === 1 &&
@@ -469,11 +644,15 @@ function refresh() {
   $('clear').hidden = !hasChanges();
   $('example').hidden = state.source === 'sample' && !state.sampleEdited;
   $('example').querySelector('span').textContent = state.source === 'sample' ? t.reset : t.try;
+  renderPaper();
   renderPlan();
   renderAmounts();
   last = null;
   try { last = compute(); } catch { /* Surface errors when the user asks for a check. */ }
   $('estimate').textContent = money(last?.calculated);
+  try { $('round-alert').hidden = !(Math.abs(parseRoundOff(state.roundOff))>100); }
+  catch { $('round-alert').hidden = true; }
+  $('roundOff').setAttribute('aria-describedby',$('round-alert').hidden?'round-help':'round-help round-alert');
   const display = state.checked && last?.total != null;
   const pending=pendingCheck(state);
   $('copy-check').hidden=!state.copied;
@@ -495,7 +674,7 @@ function refresh() {
     $('welcome-text').textContent = fromCart ? t.readyText : t.welcomeText;
   }
   publishSpeech(display && !pending ? last : null);
-  setCashier(display && !pending ? cashierView(last) : null, lang, state.source === 'sample' || state.exampleCart === true);
+  setCashier(display && !pending && Math.abs(last.roundOff)<=100 ? cashierView(last) : null, lang, state.source === 'sample' || state.exampleCart === true);
   if (readyToCheck) persist();
 }
 function onEdit() {
@@ -510,7 +689,7 @@ function redraw(resetPanels = true) {
   resetErrors();
   for (const k of adjustments) $(k).value = state[k];
   if (resetPanels) {
-    switchPanel('extras', Boolean(state.fees || state.discount));
+    switchPanel('extras', Boolean(state.fees || state.discount || state.roundOff));
     switchPanel('expected', false);
   }
   drawRows('items');
@@ -526,6 +705,7 @@ function goToAnswer() {
 function translate(nextLang) {
   lang = nextLang;
   t = words(lang);
+  paperLabels();
   document.documentElement.lang = (lang === 'od' ? 'or' : lang) + '-IN';
   document.title = t.bill + ' — Tolu';
   document.querySelectorAll('[data-msg]').forEach(el => { el.textContent = t[el.dataset.msg]; });
@@ -543,11 +723,7 @@ function applyAssisted(data) {
     report(new BillError('rows', 'items')); return;
   }
   if (hasChanges()) remember();
-  state = {
-    ...clean(), source: 'assist', items: data.items.length ? rawRows(data.items) : [empty()],
-    total: asRupees(data.total), fees: asRupees(data.fees), discount: asRupees(data.discount),
-    expected: state.expected
-  };
+  state = { ...draftState(data), expected:state.expected };
   showNotice('');
   redraw();
   $('review').focus({ preventScroll:true });
@@ -560,7 +736,10 @@ function editField(event) {
   const [area, index, key] = path.split('.');
   if (index == null) state[area] = event.target.value;
   else {
-    state[area][index][key] = event.target.value;
+    const row = state[area][index];
+    if (area==='items' && key==='name' && row.basis!=='review' &&
+        keyFor(row.name)!==keyFor(event.target.value)) delete row.readings;
+    row[key] = event.target.value;
     if(area==='items')state.linesVerified=false;
     if (area === 'items' && key === 'name') delete state.items[index].match;
     if (area === 'expected' && key === 'name') suggestions();
@@ -582,10 +761,13 @@ $('receipt-form').addEventListener('submit', event => {
 });
 $('example').addEventListener('click', () => {
   if (hasChanges()) remember();
-  state = state.source === 'sample' && state.example === 'milk' ? milkSample() : sample();
+  state = hasPaper() ? paperSample() : state.source === 'sample' && state.example === 'milk' ? milkSample() : sample();
   showNotice('');
   redraw();
-  goToAnswer();
+  if (hasPaper()) {
+    $('paper').open=true;
+    $('paper').querySelector('summary').focus();
+  } else goToAnswer();
 });
 $('clear').addEventListener('click', () => {
   state = clean();
@@ -601,10 +783,34 @@ $('clear').addEventListener('click', () => {
   $('example').focus({ preventScroll: true });
 });
 $('undo').addEventListener('click', () => {
-  if (undo.length) { state = undo.pop(); redraw(); }
+  if (!undo.length) return;
+  state = undo.pop();
+  redraw();
+  if ($('undo').hidden) {
+    const firstChoice=$('items').querySelector('.choose-price .basis-option');
+    const next=firstChoice ?? (state.checked && !$('details').hidden ? $('answer') : field('items.0.name'));
+    next?.focus({preventScroll:false});
+  }
 });
 $('add').addEventListener('click', () => add('items'));
 $('plan-add').addEventListener('click', () => add('expected'));
+$('round-sign').addEventListener('click',()=>{
+  const input = $('roundOff');
+  let v = input.value.trim();
+  try {
+    const cents = parseRoundOff(v);
+    v = cents == null ? '−' : (cents < 0 ? '+' : '−') + asRupees(Math.abs(cents));
+  } catch {
+    if (v === '−' || v === '-') v = '+';
+    else if (v === '+') v = '−';
+    else { report(new BillError('money','roundOff')); return; }
+  }
+  remember();
+  input.value = state.roundOff = v;
+  onEdit();
+  input.focus();
+  input.setSelectionRange(v.length,v.length);
+});
 $('extras-toggle').addEventListener('click', () => switchPanel('extras', $('extras').hidden));
 $('edit').addEventListener('click', () => locate('items', 0, 'name'));
 $('copy-plan').addEventListener('click', () => {

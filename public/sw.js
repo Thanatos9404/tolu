@@ -1,4 +1,4 @@
-const CACHE='tolu-2026.12.26-v24';
+const CACHE='tolu-2026.12.26-v25';
 const CORE=[
   '/', '/packs/','/bill/','/privacy/','/manifest.webmanifest',
   '/family/','/family/app.js','/family/family.css','/family/family-words.js','/lib/errand.js',
@@ -10,10 +10,10 @@ const CORE=[
   '/packs/shelf-book.js','/lib/shelf-samples.js','/lib/example-words.js',
   '/assets/scripts/arabic.woff2','/assets/scripts/meetei-mayek.woff2','/assets/scripts/ol-chiki.woff2',
   '/landing.css','/landing.js','/landing-words.js','/packs/packs.css','/packs/counter.css','/packs/counter.js','/packs/app.js','/packs/words.js',
-  '/bill/bill.css','/bill/cashier.css','/bill/cashier.js','/bill/confirmation.js','/bill/app.js','/bill/words.js','/privacy/privacy.css','/privacy/clear.js',
+  '/bill/bill.css','/bill/cashier.css','/bill/cashier.js','/bill/confirmation.js','/bill/app.js','/bill/words.js','/bill/amount-words.js','/bill/replay-words.js','/bill/paper.js','/privacy/privacy.css','/privacy/clear.js',
   '/lib/check-example.js','/lib/counter-questions.js','/lib/language.js','/lib/media.js','/lib/assist.js','/lib/review.js','/lib/questions.js','/lib/readout.js','/lib/help-words.js','/lib/assist.css','/lib/optimizer.js','/lib/audit.js',
   ...['font.woff2','title.woff2','logo.svg','landing-market.svg','landing-atta.svg','tolu.webp',
-    'detective.webp','icon-192.png','icon-512.png','voice/atta.json','cashier.json','bill.jpg','shelf.jpg'].map(x=>'/assets/'+x)
+    'detective.webp','icon-192.png','icon-512.png','voice/atta.json','cashier.json','bill.jpg','bill-179.jpg','shelf.jpg'].map(x=>'/assets/'+x)
 ];
 // A failed image, font or install icon must not block offline shopping.
 // Keep documents, code and the saved language data on one atomic version.

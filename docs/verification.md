@@ -126,6 +126,23 @@ The [isolated ₹62 example](https://tolu.ringback-cloud.workers.dev/bill/?demo=
 
 For the simple two-pack case, the **Hear the check** caption includes the three individual prices. The speech formatter accepts only numeric prices for this message. The item name stays on the phone. The screenshots show the offline captions.
 
+## When a price applies to the whole line
+
+[Try the printed bill](https://tolu.ringback-cloud.workers.dev/bill/?demo=paper) · [Original example image](../public/assets/bill-179.jpg) · [Saved reading](../public/bill/paper.js) · [Hindi comparison](../tests/synthetic-bill-hi.json)
+
+On 26 December we passed one synthetic example image to Sarvam Document AI. The service supplied three biscuit packets for ₹100 without a unit price. It gave both ₹42 each and a line total of ₹77 for two soaps. The printed ₹7 discount explains the difference. It also read the ₹2.45 bag fee and the −₹0.45 round-off. Only the soap row had usable coordinates. The replay shows the source image and stored figures locally. It makes no extraction call.
+
+| What you select | Biscuits | Soap | Fee | Round-off | Calculated | Compared with ₹179 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| ₹42 each | ₹100 | ₹84 | +₹2.45 | −₹0.45 | ₹186 | Check the ₹7 gap |
+| ₹77 for the entire line | ₹100 | ₹77 | +₹2.45 | −₹0.45 | ₹179 | Adds up |
+
+<img src="field/bill-179.png" width="760" alt="Bill Check offline. The receipt shows two soaps at ₹42 with a ₹7 line discount. The shopper is asked to choose the ₹42 rate or the printed ₹77 line.">
+
+A separate Hindi text trial exposed a mistake. The first response separated the item discount from the soap and supplied the adjustment as `-45 पैसे`. The original parser stopped there. After a prompt and parser change the new draft preserved the adjustment and repeated the soap, once with a ₹42 rate and again with a ₹35 rate and a ₹77 line. It also placed the ₹2.45 bag on its own row. Selecting ₹77 alone still gave ₹263. Removing the duplicate ₹84 line after checking the source gave ₹179. The app now highlights repeats in both the draft preview and editor. The shopper must decide whether they really bought two identical items.
+
+These two examples test different input formats. They cannot establish broader model accuracy. The [browser check](../tests/receipt-amounts.mjs) runs the Hindi response as a local fixture and demonstrates the correction. The [arithmetic checks](../tests/receipt-amount.test.mjs) include 2,000 generated baskets. Prices use integer paise. Switching a field to line pricing keeps the per-unit value separate. A line without a unit rate suppresses the simple cashier claim. Tolu only applies an explicit adjustment and never erases a one-paisa difference. A round-off above ₹1 in either direction triggers a review as a product precaution.
+
 ## Similar labels at the till
 
 [Open the ₹516 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta) and edit the second item. The sample plan calls for one 2 kg bag of atta.
@@ -189,6 +206,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | `npm run test:handoff` | Eleven transfers between different interface languages at 320 px, using a simulated clipboard. Completed items, repeated imports, recipient budgets, local processing and undo. |
 | `npm run test:keep` | Keep a required amount, edit the preference, switch languages, undo and send a priced basket to Bill Check offline. |
 | `npm run test:book` | Cached text samples, 161 layouts across 23 languages, all 11 interfaces, restored edits, right-to-left text and one failing then two successful simulated requests. |
+| `npm run test:amounts` | 88 offline layouts in 11 languages, an unresolved price choice, explicit signed rounding, Undo and an ₹84 duplicate corrected from a saved Hindi draft. |
 | `npm run test:labels` | 66 receipt comparisons across 11 interfaces at 320 px offline. Try conflicting products, bundle markings, unit conversion, long labels, reload and undo. |
 | `npm run test:rates` | 55 bill layouts across 11 languages. Check an equal total, offsetting prices, an edited receipt, one paisa of rounding and offline numerical captions. |
 | `npm run test:counts` | 34 layouts. Confirm three soaps at ₹34 or keep the number in the name. Import a Tolu checklist with 0.5 kg and enter a new price. |

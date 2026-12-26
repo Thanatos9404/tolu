@@ -28,14 +28,14 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). With Google Chrome installed, run
 
 | Shopper action | Service and implementation |
 | --- | --- |
-| Say the sizes, prices and budget | [Saaras v4](src/sarvam.js#L218) transcribes a short voice note. The shopper edits the transcript before extraction. |
-| Read out a receipt | [Dictate](src/sarvam.js#L212) keeps line breaks and repeated items for a second look. |
-| Turn words into rows | [Sarvam 105B Conversations](src/sarvam.js#L163) produces constrained JSON. A rupee and paise normalizer preserves “501 रुपये 50 पैसे” as ₹501.50. |
-| Check for a catch | [Sarvam Prism](src/sarvam.js#L196) looks for conditional prices and mixed goods in pack text. For incomplete or conditional offers, Tolu asks a [specific question](public/lib/questions.js) and keeps the original note available for correction. |
-| Photograph the shelf | A separate [Token Factory vision call](src/sarvam.js#L170) reads the pack labels. The shelf only supplies products, sizes and prices. The shopper enters the target and budget. |
-| Inspect a receipt | [Document AI Extract](src/sarvam.js#L229) reads quantities, unit prices, fees and discounts. Source coordinates link results to the photo. |
-| Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js#L260) translate fixed questions. All [four questions](public/lib/counter-questions.js) work offline in the 22 scheduled Indian languages and English. |
-| Hear the result | [Bulbul](src/sarvam.js#L268) reads a [short summary](public/lib/readout.js) of quantities, shortages, costs and bill differences. The exact 7 kg demonstration uses pre-generated audio. Offline, Tolu looks for a matching voice installed on the phone and keeps a readable caption. |
+| Say the sizes, prices and budget | [Saaras v4](src/sarvam.js#L247) transcribes a short voice note. The shopper edits the transcript before extraction. |
+| Read out a receipt | [Dictate](src/sarvam.js#L241) keeps line breaks and repeated items for a second look. |
+| Turn words into rows | [Sarvam 105B Conversations](src/sarvam.js#L192) produces constrained JSON. A rupee and paise normalizer preserves “501 रुपये 50 पैसे” as ₹501.50. |
+| Check for a catch | [Sarvam Prism](src/sarvam.js#L225) looks for conditional prices and mixed goods in pack text. For incomplete or conditional offers, Tolu asks a [specific question](public/lib/questions.js) and keeps the original note available for correction. |
+| Photograph the shelf | A separate [Token Factory vision call](src/sarvam.js#L199) reads the pack labels. The shelf only supplies products, sizes and prices. The shopper enters the target and budget. |
+| Inspect a receipt | [Document AI Extract](src/sarvam.js#L258) reads quantities, unit prices, fees and discounts. Source coordinates link rows to the photo when available. [Check a saved ₹179 reading](https://tolu.ringback-cloud.workers.dev/bill/?demo=paper) against the original sample. |
+| Speak to the cashier | [Mayura and Sarvam Translate](src/sarvam.js#L289) translate fixed questions. All [four questions](public/lib/counter-questions.js) work offline in the 22 scheduled Indian languages and English. |
+| Hear the result | [Bulbul](src/sarvam.js#L297) reads a [short summary](public/lib/readout.js) of quantities, shortages, costs and bill differences. The exact 7 kg demonstration uses pre-generated audio. Offline, Tolu looks for a matching voice installed on the phone and keeps a readable caption. |
 | Learn how it works in Hindi | [Content Studio dubbing](integrations/studio/) turns the synthetic English narration into a Hindi soundtrack. The landing page lets you switch audio at the same point in the film. This is a production step, so a viewer never triggers a dubbing job. |
 | Change your budget mid-conversation | A private [Sarvam Voice Agents test](integrations/voice/) called [Pack Picker](src/mcp.js) twice in Hindi. The same 7 kg request had a different answer at ₹390. |
 | Recheck a shelf when stock runs out | [Tolu Pantry Planner in Sarvam Cowork](docs/cowork.md) used the [same tool](src/mcp.js) on each turn of a private Hindi test. Losing one carton changed the affordable quantity from 1 L to 500 ml. |
@@ -90,6 +90,8 @@ For a count, write `3 × साबुन`. If you paste `3 साबुन`, Tol
 **Only have the printed total?** Choose **Use my planned items** and type the amount. Tolu compares totals. A matching amount can still hide a missing item and an extra one. Review each line against the receipt and tick the confirmation before checking individual changes. Editing a line clears that confirmation.
 
 **Showing a bill at the counter?** Open [the ₹516 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=atta), then **Show cashier**. It shows just line 2, the planned and billed counts, and the ₹119 line difference. Choose a polite question in any of 22 scheduled Indian languages or English, even without connectivity after first load. If the match is ambiguous, the card stays hidden.
+
+**Three for ₹100?** [Open a saved Document AI example](https://tolu.ringback-cloud.workers.dev/bill/?demo=paper). The three biscuit packets stay at ₹100. The soap row shows ₹42 each and ₹77 after a discount. Pick the ₹77 line, then check the bill. The ₹2.45 fee and −₹0.45 round-off give **₹179**. [See why a Hindi reading needed a correction](docs/verification.md#when-a-price-applies-to-the-whole-line).
 
 **Even a matching total can hide a change.** [Check this ₹62 receipt](https://tolu.ringback-cloud.workers.dev/bill/?demo=milk). Two milk pouches were planned at ₹31 each. One rings up at ₹25 and the other at ₹37. The total is still ₹62. Tolu shows both prices for review. There is no extra charge in this example.
 

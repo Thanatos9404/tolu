@@ -39,6 +39,27 @@ export function parseMoney(raw, field = 'price') {
   return decimal(raw, 2, field, 'money', billLimits.paise);
 }
 
+// Only the invoice round-off can have either sign. Some printed bills use
+// "(-) 0.60". Do not infer a sign from a discrepancy or a trailing mark.
+export function parseRoundOff(raw, field = 'roundOff') {
+  if (raw == null) return null;
+  if (typeof raw !== 'string' && typeof raw !== 'number') throw new BillError('money', field);
+  const value = normalDigits(raw).trim();
+  if (!value) return null;
+  if (value.length > 48 || /[\r\n]/u.test(value)) throw new BillError('money', field);
+  // A spoken or copied adjustment can be in paise already. Recognize only
+  // whole subunits, with at most one unambiguous sign and no rupee symbol.
+  const subunits = /^([+\-−]|\([+\-−]\)|minus|plus|माइनस|प्लस)?\s*(\d{1,9})\s*(?:पैसे|पैसा|paise|paisa|পয়সা|পয়সা|પૈસા|ਪੈਸੇ|ಪೈಸೆ|പൈസ|பைசா|పైసలు|ପଇସା|پیسے)$/iu.exec(value);
+  if (subunits) {
+    const cents = Number(subunits[2]);
+    return cents && /[-−]|minus|माइनस/iu.test(subunits[1]) ? -cents : cents;
+  }
+  const m = /^(?:(₹|Rs\.?|INR)\s*)?([+\-−]|\([+\-−]\))?\s*(?:(₹|Rs\.?|INR)\s*)?([\d.,٫٬]*\d)$/iu.exec(value);
+  if (!m || (m[1] && m[3])) throw new BillError('money', field);
+  const amount = parseMoney(m[4], field);
+  return amount && /[-−]/u.test(m[2]) ? -amount : amount;
+}
+
 export function parseQuantity(raw, field = 'qty') {
   const q = decimal(raw, 3, field, 'quantity', billLimits.qty * 1000);
   if (q === 0) throw new BillError('quantity', field);
@@ -69,7 +90,25 @@ export function lineAmount(qty, price, field = 'items') {
   return value;
 }
 
-function keyFor(name) {
+// Both modes use the same visible amount field. In line mode the printed
+// amount already covers the whole quantity. Never round it to a unit price.
+export function rowAmount(row, field = 'items') {
+  if (row?.basis === 'line') {
+    thousandths(row.qty, field + '.qty');
+    return paise(row.lineAmount, field + '.price');
+  }
+  if (row?.basis != null && row.basis !== 'each') throw new BillError('basis', field + '.price');
+  if (row?.basis == null && row?.lineAmount != null && row.price == null) {
+    throw new BillError('basis', field + '.price');
+  }
+  const amount = lineAmount(row?.qty, row?.price, field);
+  if (row.basis == null && row.lineAmount != null && row.lineAmount !== amount) {
+    throw new BillError('basis', field + '.price');
+  }
+  return amount;
+}
+
+export function keyFor(name) {
   // Only match repeated labels and obvious spacing/unit variants. Never guess
   // that two different flavours or pack sizes are interchangeable.
   return normalDigits(name).toLowerCase().trim().replace(/\s+/gu, ' ')
@@ -137,12 +176,13 @@ export function matchChoices(item, expected) {
 function summarize(lines, field, needsName) {
   if (!Array.isArray(lines) || lines.length > billLimits.rows) throw new BillError('rows', field);
   const groups = new Map();
-  let sum = 0;
+  let sum = 0, hasLineAmounts = false;
   for (let i = 0; i < lines.length; i++) {
     const row = lines[i], at = field + '.' + i;
     if (!row || typeof row.name !== 'string' || row.name.length > billLimits.name ||
         (needsName && !row.name.trim())) throw new BillError('name', at + '.name');
-    const amount = lineAmount(row.qty, row.price, at);
+    const amount = rowAmount(row, at);
+    if (row.basis === 'line') hasLineAmounts = true;
     sum += amount;
     if (sum > billLimits.paise) throw new BillError('large', at + '.price');
     const name = row.name.trim();
@@ -151,30 +191,37 @@ function summarize(lines, field, needsName) {
     const group = groups.get(key) ?? { name, units: 0, cost: 0, lines: [], rates: new Map() };
     const units = Math.round(row.qty * 1000);
     group.units += units;
-    group.rates.set(row.price, (group.rates.get(row.price) || 0) + units);
+    if (row.basis === 'line') group.lineBased = true;
+    else group.rates.set(row.price, (group.rates.get(row.price) || 0) + units);
     group.cost += amount;
     group.lines.push(i);
     groups.set(key, group);
   }
-  return { sum, groups };
+  return { sum, groups, hasLineAmounts };
 }
 
 /**
- * audit({items, total?, fees?, discount?, expected?})
- * - items and expected are lists of {name, qty, price} in paise per unit.
+ * audit({items, total?, fees?, discount?, roundOff?, expected?})
+ * - Use {name, qty, price} in paise per unit or {name, qty, basis:'line',
+ *   lineAmount} in paise for the whole row. Resolve 'review' before auditing.
  * - total is the final printed amount. A missing total is different from zero.
  * - fees are additional charges only. Discount is a positive amount to subtract.
+ * - roundOff is an explicit signed adjustment in paise, never a tolerance.
  * - expected is a pre-adjustment list. Equal totals can hide different items.
  * - For different scripts, set item.match to an existing planned name only
  *   after confirmation. An outdated match cannot hide a missing item.
  * - A positive mathDelta means the receipt's total exceeds the computed total.
  * - A positive planDelta means the printed amount exceeds the basket cost.
  */
-export function audit({ items, total = null, fees = 0, discount = 0, expected = [] } = {}) {
+export function audit({ items, total = null, fees = 0, discount = 0, roundOff = 0, expected = [] } = {}) {
   if (!Array.isArray(items) || !items.length) throw new BillError('empty', 'items');
   if (total !== null) paise(total, 'total');
   paise(fees, 'fees');
   paise(discount, 'discount');
+  roundOff ??= 0;
+  if (!Number.isSafeInteger(roundOff) || Math.abs(roundOff) > billLimits.paise) {
+    throw new BillError('money', 'roundOff');
+  }
   const plan = summarize(expected, 'expected', true);
   const hasPlan = expected.length > 0;
   const links = [];
@@ -187,9 +234,12 @@ export function audit({ items, total = null, fees = 0, discount = 0, expected = 
     return { ...row, name };
   });
   const bill = summarize(resolved, 'items', hasPlan);
-  const calculated = bill.sum + fees - discount;
-  if (calculated < 0) throw new BillError('negative', 'discount');
-  if (calculated > billLimits.paise) throw new BillError('large', 'fees');
+  const base = bill.sum + fees - discount;
+  if (base < 0) throw new BillError('negative', 'discount');
+  if (base > billLimits.paise) throw new BillError('large', 'fees');
+  const calculated = base + roundOff;
+  if (calculated < 0) throw new BillError('negative', 'roundOff');
+  if (calculated > billLimits.paise) throw new BillError('large', 'roundOff');
   const differences = [], repeats = [];
   const keys = new Set([...bill.groups.keys(), ...plan.groups.keys()]);
   for (const key of keys) {
@@ -201,6 +251,12 @@ export function audit({ items, total = null, fees = 0, discount = 0, expected = 
     const amount = billed?.cost ?? 0, plannedAmount = planned?.cost ?? 0;
     let kind = !planned ? 'unplanned' : !billed ? 'missing' :
       quantity > plannedQty ? 'extra' : quantity < plannedQty ? 'fewer' : 'price';
+    const lineBased = Boolean(planned?.lineBased || billed?.lineBased);
+    if (kind === 'price' && lineBased) {
+      // One unknown rate makes the whole group's rate distribution unknown.
+      if (amount === plannedAmount) continue;
+      kind = 'amount';
+    }
     if (kind === 'price') {
       // Two at ₹31 and one each at ₹25 and ₹37 both add up to ₹62.
       // Compare quantity per selling price, independent of receipt order.
@@ -215,6 +271,7 @@ export function audit({ items, total = null, fees = 0, discount = 0, expected = 
       amount, plannedAmount, delta: amount - plannedAmount,
       billedLines: billed?.lines ?? [], plannedLines: planned?.lines ?? []
     };
+    if (lineBased) diff.lineBased = true;
     if (kind === 'rates' || (kind === 'price' && (billed.rates.size>1 || planned.rates.size>1))) {
       const buckets = group => [...group.rates].sort(([a],[b])=>a-b)
         .map(([price,units])=>({qty:units/1000,price}));
@@ -224,7 +281,8 @@ export function audit({ items, total = null, fees = 0, discount = 0, expected = 
     differences.push(diff);
   }
   return {
-    subtotal: bill.sum, fees, discount, calculated, total,
+    subtotal: bill.sum, fees, discount, roundOff, calculated, total,
+    hasLineAmounts: bill.hasLineAmounts || plan.hasLineAmounts,
     expected: hasPlan ? plan.sum : null,
     mathDelta: total === null ? null : total - calculated,
     planDelta: hasPlan && total !== null ? total - plan.sum : null,

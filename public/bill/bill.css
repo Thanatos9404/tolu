@@ -126,7 +126,9 @@ body {
 }
 #example { background: #ffe698; border-color: #f6cd62; box-shadow: 0 3px 0 #dab34f }
 #example svg { width: 21px; color: #705116 }
-.subtle:hover, .audio:hover, .primary:hover { transform: translateY(-2px) }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .subtle:hover, .audio:hover, .primary:hover { transform: translateY(-2px) }
+}
 .subtle:active, .audio:active, .primary:active { transform: translateY(1px); box-shadow: none }
 .link { min-height: 42px; font-size: 14px; font-weight: 750; color: var(--green); line-height: 1.3; gap: 6px }
 .link:hover { color: var(--green-dark); text-decoration: underline; text-underline-offset: .22em }
@@ -534,3 +536,83 @@ html:not(:lang(en)) .line.labels { font-size: 12px }
 #copy-check:has(:checked) { background:#eef5eb; color:#164830 }
 #copy-check input { margin:2px 0 0; width:21px; height:21px; flex-shrink:0; accent-color:var(--green) }
 #copied-label { display:block; font-weight:850; margin-bottom:2px }
+
+/* Per-unit and whole-line prices are separate fields in a single editor. */
+.basis-control {
+  grid-column:1/-1;
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  padding-bottom:4px;
+  justify-content:flex-end;
+  align-items:center;
+  overflow-wrap:anywhere;
+}
+.basis-hint { flex:1 1 160px; font-size:12px; line-height:1.5; color:var(--muted); font-weight:600 }
+.choose-price { background:#fff3d7; border-radius:13px; padding:10px }
+.choose-price .basis-hint { flex-basis:100%; color:#75431a; font-size:14px }
+.basis-option, #round-sign {
+  border-radius:10px;
+  border:1px solid #cbdcc1;
+  background:#f8faf3;
+  color:var(--green-dark);
+  font-size:13px;
+  line-height:1.3;
+  font-weight:750;
+  padding:8px 11px;
+  min-height:40px;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.basis-option[aria-pressed="true"] { background:var(--green-dark); color:white; border-color:var(--green-dark) }
+.basis-option[aria-pressed="true"]::before { content:"✓ "; font-weight:800 }
+.basis-option:hover:not([aria-pressed="true"]),#round-sign:hover { background:#e2f7da }
+.shopping-line input:disabled { color:var(--muted); background:#fff3d7 }
+.round-panel { grid-column:1/-1; display:grid; gap:6px }
+#round-alert { color:#843d19; background:#fff3d7; padding:7px 9px; border-radius:9px; overflow-wrap:anywhere }
+.round-field { display:flex; align-items:stretch; gap:8px }
+#round-sign { flex:0 0 auto; max-width:52% }
+#extras #roundOff { margin-top:0; flex:1 }
+@media (max-width:560px) {
+  .row-buttons { flex-wrap:wrap; align-items:center; row-gap:4px }
+  .row-buttons .link { text-align:left; max-width:100%; overflow-wrap:anywhere }
+  .basis-control { justify-content:stretch }
+  .basis-option { flex:1 0 min(100%,96px); min-height:44px }
+  .basis-hint { flex-basis:100% }
+}
+
+/* Keep the saved printed example close to its own input fields. */
+#try-paper { display:flex; gap:7px; margin:5px auto -4px; font-size:14px }
+.workspace.show-paper:not(.checked) .answer { display:none }
+.paper {
+  grid-column:1/-1;
+  background:#fff6d6;
+  color:var(--ink);
+  border:1px solid #ebda9f;
+  border-radius:20px;
+  padding:8px clamp(12px,2vw,22px);
+  font-size:14px;
+  line-height:1.5;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.paper summary { display:flex; gap:5px 9px; flex-wrap:wrap; align-items:center; min-height:44px; list-style:none; cursor:pointer }
+.paper summary::-webkit-details-marker { display:none }
+.paper summary svg { width:20px; height:20px; color:var(--green-dark) }
+.paper summary span { margin-left:auto; font-weight:700; color:var(--green-dark); text-decoration:underline; text-underline-offset:3px }
+.paper p { font-weight:570; color:#624a19; margin:3px 0 11px }
+.paper a { display:block; padding-bottom:10px; color:var(--ink) }
+.paper img { display:block; border-radius:7px; width:100%; height:auto; box-shadow:0 4px 14px #77512917 }
+#paper-text { display:block; font-size:16px; line-height:1.55; font-weight:580 }
+@media (min-width: 461px) {
+  #paper-photo:not([hidden]) + #paper-text { display:none }
+}
+@media (max-width: 460px) {
+  #paper-photo:not([hidden]) + #paper-text { margin-top:12px }
+  .paper a { text-decoration:none }
+}
+.duplicate-note { grid-column:1/-1; padding:8px 12px; background:#fff4d5; color:#673b14; border-radius:10px; font-size:14px; font-weight:650; overflow-wrap:anywhere }
+@media (max-width:820px) {
+  .paper { order:-1 }
+  .workspace.show-paper.checked .answer { order:-2 }
+}

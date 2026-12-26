@@ -1,3 +1,5 @@
+import { amountWords } from './amount-words.js';
+
 const en = {
   "samePricesTotal": "Same total, different prices",
   "rounding": "Rounding on separate lines",
@@ -820,6 +822,7 @@ const te = {
 };
 
 export const dictionaries = { en, hi, bn, gu, kn, ml, mr, od, pa, ta, te };
+for (const [code,labels] of Object.entries(dictionaries)) Object.assign(labels, amountWords[code]);
 export function words(lang) {
   return { ...en, ...dictionaries[lang] };
 }
