@@ -78,6 +78,7 @@ Install Node.js 22.13 or newer, Chrome and the locked npm packages. Run `npm tes
 | Check | What is covered |
 | --- | --- |
 | `npm test` | Whole-pack optimization against exhaustive search, paise arithmetic, discounts, repeated rows, language coverage, list state, stream ranges, request validation, quota reservations and expiry. |
+| `npm run test:home` | All 11 landing-page languages at 37 widths plus the 320 px receipt in each script. Separate audio choice, restored preferences, denied storage and an offline transfer to the ₹493 list. |
 | `npm run test:browser` | Chrome suites covering keyboard, focus after input errors, offline storage, failed assistance, narrow and wide viewports, stress cases and 240 layout states. Live calls are blocked. |
 | `npm run test:practice` | English and Hindi, four shelf scenarios, six widths including 320 pixels, keyboard controls and offline handoff without overwriting an earlier draft. |
 | `npm run test:counter` | 265 layouts of the shopkeeper card across 11 languages, 6 widths, keyboard navigation, offline use, partial purchases and absence of household budget or unrecognized free text. |

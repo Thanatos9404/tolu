@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "test:home": "node tests/home-browser.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:shelf": "node tests/shelf-bench/browser.mjs",
     "test:questions": "node tests/questions.mjs",
